@@ -161,6 +161,14 @@ Every input is kept in the link history with what it became, or why it failed.
 See `Routes()` in `engine/plays/service.go`. Reads are open to the allowed origins; writes need
 the local desk or the webhook secret, like the rest of m24d.
 
+`GET /api/plays/daily` (`engine/plays/daily.go`) is the paper record by day, read by the Daily
+page (`daily.html`, `src/daily/`): every New York calendar day with the plays opened and closed
+on it, wins and losses, the dollars realized that day and the running total, newest first, plus
+the plays still open and what they cost. A rung sold on Tuesday counts on Tuesday; the close
+counts what the rungs before it had not. It reads the plays' own fills and results, the record
+the scoreboard sums, so the two agree. Not in it yet: what open plays are worth right now
+(unrealized P&L needs a live quote per open play), and the prediction and meme desks' own books.
+
 ## 6. The public demo
 
 With no runner set up, the public site (money24.dogs.red) opens every app page on a recorded

@@ -33,6 +33,12 @@
       "section": "SCORES"
     },
     {
+      "id": "daily",
+      "href": "daily.html",
+      "label": "Daily",
+      "section": "DAILY P&L"
+    },
+    {
       "id": "news",
       "href": "feed.html",
       "label": "News",

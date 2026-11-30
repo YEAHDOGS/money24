@@ -20,10 +20,11 @@
   import ChartCandlestick from '@lucide/svelte/icons/chart-candlestick';
   import Newspaper from '@lucide/svelte/icons/newspaper';
   import ListOrdered from '@lucide/svelte/icons/list-ordered';
+  import CalendarDays from '@lucide/svelte/icons/calendar-days';
 
   /**
    * @type {{
-   *   page: 'home' | 'plays' | 'desk' | 'deck' | 'markets' | 'news' | 'wallet' | 'scoreboard' | 'terms',
+   *   page: 'home' | 'plays' | 'desk' | 'deck' | 'markets' | 'news' | 'wallet' | 'scoreboard' | 'daily' | 'terms',
    *   tools?: import('svelte').Snippet,
    *   status?: string,
    *   service?: 'runner' | 'news',
@@ -33,7 +34,7 @@
   let { page, tools, status = '', service = 'runner' } = $props();
 
   const HOME = './';
-  const ICONS = { home: House, plays: Zap, markets: ChartCandlestick, news: Newspaper, wallet: Wallet, scoreboard: ListOrdered };
+  const ICONS = { home: House, plays: Zap, markets: ChartCandlestick, news: Newspaper, wallet: Wallet, scoreboard: ListOrdered, daily: CalendarDays };
   /** A tab is the current one on its own page and on the pages filed under it (the journal, under Plays). */
   const owns = (/** @type {any} */ p) => p.id === page || (p.also ?? []).includes(page);
   const STORE_STATUS = 'm24.status.';
