@@ -95,6 +95,26 @@ func TestDailyKeepsNewYorkDaysAcrossClockChanges(t *testing.T) {
 	}
 }
 
+// A rung and the close on one day, and a rung in the same instant as the close: the day shows the trade once.
+func TestDailyCountsARungAndTheCloseOnOneDayOnce(t *testing.T) {
+	later := TEST_NOW.Add(time.Hour)
+	p := dailyPlay("g")
+	p.Status = STATUS_CLOSED
+	p.Fills = []Fill{{At: TEST_NOW.Add(time.Minute), Qty: 1, Price: 1.5, Reason: REASON_TARGET, PnLUSD: DAILY_TEST_RUNG},
+		{At: later, Qty: 0.5, Price: 1.2, Reason: REASON_TARGET, PnLUSD: 10},
+		{At: later, Qty: 0.5, Price: 1.7, Reason: REASON_TARGET, PnLUSD: DAILY_TEST_TOTAL}}
+	p.Result = &Result{At: later, PnLUSD: DAILY_TEST_TOTAL, PnLPct: 60, Reason: REASON_TARGET}
+
+	got := BuildDaily([]Play{p}, later.Add(time.Hour))
+	if len(got.Days) != 1 || len(got.Days[0].Plays) != 1 {
+		t.Fatalf("want one day with one line: %+v", got.Days)
+	}
+	day, line := got.Days[0], got.Days[0].Plays[0]
+	if day.RealizedUSD != DAILY_TEST_TOTAL || got.RealizedUSD != DAILY_TEST_TOTAL || line.PnLUSD != DAILY_TEST_TOTAL || !line.Opened || !line.Sold || !line.Closed || day.Wins != 1 {
+		t.Errorf("day %+v line %+v", day, line)
+	}
+}
+
 func TestDailyRouteAnswersEmptyListsNotNull(t *testing.T) {
 	store, err := OpenStore(t.TempDir())
 	if err != nil {

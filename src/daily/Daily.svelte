@@ -118,7 +118,7 @@
           {#each record.days as day, i (day.date)}
             <li class="cal-rise border-b border-line" style:--i={Math.min(i, STAGGER_MAX)}>
               <details class="group" open={i === 0}>
-                <summary class="spring {ROW} cursor-pointer {PAD} py-2.5 hover:bg-white/5 focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-neon-red">
+                <summary class="spring {ROW} cursor-pointer list-none {PAD} py-2.5 hover:bg-white/5 [&::-webkit-details-marker]:hidden focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-neon-red">
                   <span class="flex min-w-0 items-center gap-1.5 text-base font-bold tv:text-2xl">
                     <ChevronDown class="size-4 shrink-0 text-muted transition-transform duration-150 group-open:rotate-180 tv:size-6" aria-hidden="true" />
                     {dayName(day.date)}

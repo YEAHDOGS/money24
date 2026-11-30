@@ -1,6 +1,6 @@
 import strings from './strings.json';
 import { stored, STORE_RUNNER, DEFAULT_RUNNER } from '../lib/demo.js';
-import { fill, pnl, usd } from '../plays/play-format.js';
+import { fill, pnl, signedPct, usd } from '../plays/play-format.js';
 
 const API_PATH = '/api/plays/daily';
 const TONE_UP = 'text-ok';
@@ -9,6 +9,7 @@ const TONE_FLAT = 'text-white';
 const SEPARATOR = ' · ';
 // The runner names each day as a New York date (YYYY-MM-DD); UTC keeps that date as written.
 const DAY = new Intl.DateTimeFormat(undefined, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+// A fill's day is read in New York, the zone the runner's days are in (its zone data is built in).
 const SHORT_DAY = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', timeZone: 'America/New_York' });
 
 /** Reads the paper record by day from the configured runner. */
@@ -53,6 +54,8 @@ export function describe(/** @type {any} */ play) {
   const parts = [];
   if (play.opened) parts.push(fill(strings.openedFor, { cost: usd(play.cost_usd) }));
   if (play.closed) parts.push(fill(strings.closedBy, { reason: play.reason || strings.missing }));
+  // The line's dollars are this day's share; the whole trade says why a red day can still be a win.
+  if (play.closed && Number.isFinite(play.pnl_pct)) parts.push(fill(strings.wholeTrade, { pct: signedPct(play.pnl_pct) }));
   if (play.sold && !play.closed) parts.push(strings.soldPart);
   return parts.join(SEPARATOR);
 }
