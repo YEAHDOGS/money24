@@ -1,0 +1,60 @@
+{
+  "label": "Software update",
+  "release": "Release {tag}",
+  "ready": {
+    "title": "Update ready",
+    "text": "{tag} is built and waiting on the server. Installing it takes a few seconds.",
+    "more": "and {count} more",
+    "install": "Update now",
+    "later": "Later"
+  },
+  "installing": {
+    "title": "Updating",
+    "text": "The server is switching to the new release. This page reloads by itself when it is back."
+  },
+  "done": {
+    "title": "Updated",
+    "text": "Money 24 is now on {tag}.",
+    "probation": "It is watched for its first three minutes and goes back by itself if it is not healthy.",
+    "ok": "OK"
+  },
+  "stale": {
+    "title": "New release running",
+    "text": "The server moved to {tag} while this page was open.",
+    "reload": "Reload"
+  },
+  "rolledBack": {
+    "title": "Update rolled back",
+    "text": "{tag} did not stay healthy, so the server went back to {current}.",
+    "ok": "OK"
+  },
+  "problem": {
+    "title": "Update not installed",
+    "refused": "Updates are installed from the desk on the server itself, or on a PC connected to it.",
+    "offline": "The server did not answer. Try again in a moment.",
+    "slow": "The server has not come back yet. Check it, or wait and reload.",
+    "failed": "The new release did not build, so the running one stays.",
+    "ok": "OK"
+  },
+  "menu": {
+    "title": "Software",
+    "state": {
+      "idle": "Up to date",
+      "checking": "Checking",
+      "building": "Building update",
+      "ready": "Update ready",
+      "installing": "Updating",
+      "failed": "Update failed",
+      "probation": "On probation"
+    },
+    "check": "Check for updates",
+    "install": "Update to {tag}",
+    "checked": "Last checked {time}",
+    "never": "Not checked yet",
+    "auto": "Install updates automatically",
+    "autoHint": "Off: every device's desk asks first.",
+    "back": "Go back to {tag}",
+    "backConfirm": "Press again to go back",
+    "notify": "New release"
+  }
+}

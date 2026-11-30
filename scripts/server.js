@@ -1,11 +1,12 @@
 // Money 24 as a server: the spare desktop at home today, a Linux box (EC2) later. One install, then it
-// runs for good and keeps itself on the newest signed release (scripts/updater.js, docs/SERVER.md).
+// runs for good, builds each newer signed release by itself and installs it when the owner presses Update
+// in the desk, or at once when set to (scripts/updater.js, scripts/self-update.js, docs/SERVER.md).
 //   node scripts/server.js install [--from FILE] [--no-start]   pin the release key, build the newest signed
 //                                     release, start at boot (Windows logon task, or a systemd user unit), start now
 //   node scripts/server.js run        the launcher the boot entry runs: keeps the supervisor running, starts it
 //                                     again after an update, and rolls back when a new one cannot even start
 //   node scripts/server.js status     the release, the one before, and every service
-//   node scripts/server.js update     check for a signed release now instead of in a few minutes
+//   node scripts/server.js update     install the newest signed release now, without waiting for Update in the desk
 //   node scripts/server.js rollback   go back to the release before
 //   node scripts/server.js pack       on the old machine, services stopped: .env, the data and key files in
 //                                     one file to carry to the new machine (it holds secrets: keep it private)
@@ -210,7 +211,8 @@ async function install() {
   }
   if (!existsSync(ENV_FILE)) console.log(`No .env here: the services run with defaults, and no tunnel. Copy .env from your old machine, or install with ${FLAG.from} ${PACK_NAME}.`);
   registerBoot(startNow);
-  console.log(`\nMoney 24 is installed as a server. It checks for signed releases every few minutes.
+  console.log(`\nMoney 24 is installed as a server. It checks for signed releases every few minutes, builds each one,
+and offers it in the desk: press Update there, or switch on automatic updates in the account menu.
   Status     node scripts/server.js status
   Desk       http://127.0.0.1:8025/desk/ here, or your tunnel's address
   Docs       docs/SERVER.md`);
@@ -296,7 +298,7 @@ async function pack() {
   console.log(`\nWrote ${out}: ${items.map((i) => i.name).join(', ')}.\nIt holds your secrets (tunnel token, broker keys, sessions): carry it privately and delete it once it is restored.\nOn the new machine: deploy/install.ps1 -From <path to it>   or   deploy/install.sh --from <path to it>`);
 }
 
-const COMMANDS = { install, run: launch, status, pack, update: () => ask(UPDATE_NOW_FILE, 'check for a signed release now'),
+const COMMANDS = { install, run: launch, status, pack, update: () => ask(UPDATE_NOW_FILE, 'install the newest signed release now'),
   rollback: () => ask(ROLLBACK_NOW_FILE, 'roll back to the release before') };
 const command = /** @type {keyof typeof COMMANDS} */ (process.argv[2]);
 if (!COMMANDS[command]) fail(`Usage: node scripts/server.js ${Object.keys(COMMANDS).join(' | ')}\nSee docs/SERVER.md.`);

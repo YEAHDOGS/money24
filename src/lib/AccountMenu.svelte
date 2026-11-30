@@ -1,7 +1,8 @@
 <script>
   /**
-   * The account button at the end of the header and its panel. For now the account holds one thing:
-   * how the site looks (Auto follows the sun, or Light, or Dark). It sits in the header's row 1 on phones
+   * The account button at the end of the header and its panel. The account holds how the site looks
+   * (Auto follows the sun, or Light, or Dark) and, on a server install, the software: the release running
+   * and its updates (./update/UpdateMenu.svelte). It sits in the header's row 1 on phones
    * and at the end of the row from tablet up, and its panel floats, so opening it moves nothing.
    * The choice and the sunset math live in ./theme.js.
    */
@@ -16,6 +17,8 @@
   import LockKeyhole from '@lucide/svelte/icons/lock-keyhole';
   import { isMobileLock, lockApp } from './app-lock/session.js';
   import lockStrings from './app-lock/strings.json';
+  import UpdateMenu from './update/UpdateMenu.svelte';
+  import { updates } from './update/update.svelte.js';
 
   const ICONS = { auto: SunMoon, light: Sun, dark: Moon };
   const TIME_FORMAT = { hour: 'numeric', minute: '2-digit' };
@@ -50,7 +53,7 @@
   });
 </script>
 
-<HeaderPopover icon={CircleUser} label={strings.button} tour="account">
+<HeaderPopover icon={CircleUser} label={strings.button} tour="account" badge={updates.ready ? 1 : 0}>
   <div class="p-3 tv:p-5">
     {#if isMobileLock()}
       <button type="button" onclick={lockApp} class="spring mb-3 flex min-h-11 w-full items-center gap-2 border-b border-line pb-3 text-sm font-bold text-white hover:text-neon-red focus-visible:outline focus-visible:outline-offset-2 focus-visible:outline-neon-red">
@@ -81,5 +84,6 @@
         </button>
       {/if}
     {/if}
+    <UpdateMenu />
   </div>
 </HeaderPopover>
