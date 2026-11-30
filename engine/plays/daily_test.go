@@ -42,7 +42,7 @@ func TestDailySplitsRungsAndCloseAcrossDays(t *testing.T) {
 	if mon.Date != "2026-11-16" || mon.Opened != 1 || mon.RealizedUSD != 0 || !mon.Plays[0].Opened {
 		t.Errorf("monday: %+v", mon)
 	}
-	if tue.RealizedUSD != DAILY_TEST_RUNG || tue.RunningUSD != DAILY_TEST_RUNG || tue.Closed != 0 {
+	if tue.RealizedUSD != DAILY_TEST_RUNG || tue.RunningUSD != DAILY_TEST_RUNG || tue.Closed != 0 || !tue.Plays[0].Sold || mon.Plays[0].Sold {
 		t.Errorf("tuesday: %+v", tue)
 	}
 	if wed.RealizedUSD != DAILY_TEST_TOTAL-DAILY_TEST_RUNG || wed.RunningUSD != DAILY_TEST_TOTAL || wed.Closed != 1 || wed.Wins != 1 || !wed.Plays[0].Closed {
@@ -76,6 +76,22 @@ func TestDailyUsesNewYorkDaysAndSkipsWhatNeverTraded(t *testing.T) {
 	}
 	if got.RealizedUSD != -DAILY_TEST_RUNG {
 		t.Errorf("realized %v, want the stop loss less the open play's rung", got.RealizedUSD)
+	}
+}
+
+// New York changes its clock twice a year; a fill late in the evening stays on its own day either side.
+func TestDailyKeepsNewYorkDaysAcrossClockChanges(t *testing.T) {
+	// 2026-11-01 the clocks go back: 04:30 UTC on the 2nd is 23:30 on the 1st (it would be 00:30 on the old clock).
+	afterFallBack := time.Date(2026, 11, 2, 4, 30, 0, 0, time.UTC)
+	// 2026-03-08 the clocks go forward: 04:30 UTC on the 9th is 00:30 on the 9th (it would be 23:30 on the old clock).
+	afterSpringForward := time.Date(2026, 3, 9, 4, 30, 0, 0, time.UTC)
+	fall, spring := dailyPlay("f"), dailyPlay("s")
+	fall.ArmedAt, fall.Filled.At = afterFallBack, afterFallBack
+	spring.ArmedAt, spring.Filled.At = afterSpringForward, afterSpringForward
+
+	got := BuildDaily([]Play{fall, spring}, afterFallBack.Add(time.Hour))
+	if got.Zone != DAILY_ZONE || len(got.Days) != 2 || got.Days[0].Date != "2026-11-01" || got.Days[1].Date != "2026-03-09" {
+		t.Errorf("zone %q days %+v", got.Zone, got.Days)
 	}
 }
 

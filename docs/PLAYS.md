@@ -165,8 +165,9 @@ the local desk or the webhook secret, like the rest of m24d.
 page (`daily.html`, `src/daily/`): every New York calendar day with the plays opened and closed
 on it, wins and losses, the dollars realized that day and the running total, newest first, plus
 the plays still open and what they cost. A rung sold on Tuesday counts on Tuesday; the close
-counts what the rungs before it had not. It reads the plays' own fills and results, the record
-the scoreboard sums, so the two agree. Not in it yet: what open plays are worth right now
+counts what the rungs before it had not. It reads the plays' own fills and results, so each
+play's dollars are the ones the scoreboard sums; it holds every traded play, hand-made ones included,
+while the scoreboard holds only the plays a desk found. Not in it yet: what open plays are worth right now
 (unrealized P&L needs a live quote per open play), and the prediction and meme desks' own books.
 
 ## 6. The public demo

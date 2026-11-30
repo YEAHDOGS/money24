@@ -13,7 +13,6 @@ const (
 	DAILY_ZONE  = "America/New_York" // a day here is a New York calendar day, weekends included
 	DAILY_DAY   = "2006-01-02"
 	DAILY_BASIS = "paper"
-	DAILY_CENTS = 100
 )
 
 // DailyPlay is one play as a day shows it: what it cost, and what it made or lost on that day.
@@ -29,6 +28,7 @@ type DailyPlay struct {
 	CostUSD  float64   `json:"cost_usd"`
 	Opened   bool      `json:"opened"`            // the entry filled on this day
 	Closed   bool      `json:"closed"`            // the trade closed on this day
+	Sold     bool      `json:"sold"`              // part of it was sold on this day, before the close
 	PnLUSD   float64   `json:"pnl_usd"`           // realized on this day; in the open list, realized so far
 	PnLPct   float64   `json:"pnl_pct,omitempty"` // the whole trade, once it closed
 	Reason   string    `json:"reason,omitempty"`  // why it closed
@@ -46,8 +46,9 @@ type DailyDay struct {
 	Plays       []DailyPlay `json:"plays"`
 }
 
-// Daily is the paper record by day, newest first. It reads the plays' own fills and results, the
-// same record the scoreboard sums, so the two can never disagree.
+// Daily is the paper record by day, newest first. It reads the plays' own fills and results, so each
+// play's dollars are the ones the scoreboard sums. It holds every traded play; the scoreboard holds
+// only the plays a desk found, so the two totals differ by the hand-made ones.
 type Daily struct {
 	At          time.Time   `json:"at"`
 	Zone        string      `json:"zone"`
@@ -64,11 +65,12 @@ type Daily struct {
 // BuildDaily groups every traded play by the New York day its money moved. A rung sold on Tuesday
 // counts on Tuesday; the close counts what the rungs before it had not already counted.
 func BuildDaily(all []Play, now time.Time) Daily {
+	// The zone data is built in (the import above); should it ever fail, the answer names the zone it used.
 	zone, err := time.LoadLocation(DAILY_ZONE)
 	if err != nil {
 		zone = time.UTC
 	}
-	out := Daily{At: now.UTC(), Zone: DAILY_ZONE, Basis: DAILY_BASIS, Open: []DailyPlay{}, Days: []DailyDay{}}
+	out := Daily{At: now.UTC(), Zone: zone.String(), Basis: DAILY_BASIS, Open: []DailyPlay{}, Days: []DailyDay{}}
 	days := make(map[string]*DailyDay)
 	// row returns the play's line on the day of at, making the day and the line on first use.
 	row := func(at time.Time, base DailyPlay) (*DailyDay, *DailyPlay) {
@@ -110,12 +112,13 @@ func BuildDaily(all []Play, now time.Time) Daily {
 		sold := 0.0
 		for _, f := range rungs {
 			day, line := row(f.At, base)
+			line.Sold = true
 			line.PnLUSD += f.PnLUSD
 			day.RealizedUSD += f.PnLUSD
 			sold += f.PnLUSD
 		}
 		if p.Result == nil {
-			base.PnLUSD = math.Round(sold*DAILY_CENTS) / DAILY_CENTS
+			base.PnLUSD = math.Round(sold*CENT) / CENT
 			out.Open = append(out.Open, base)
 			out.OpenCostUSD += base.CostUSD
 			continue
@@ -143,16 +146,16 @@ func BuildDaily(all []Play, now time.Time) Daily {
 	for i := range out.Days {
 		day := &out.Days[i]
 		out.RealizedUSD += day.RealizedUSD
-		day.RealizedUSD = math.Round(day.RealizedUSD*DAILY_CENTS) / DAILY_CENTS
-		day.RunningUSD = math.Round(out.RealizedUSD*DAILY_CENTS) / DAILY_CENTS
+		day.RealizedUSD = math.Round(day.RealizedUSD*CENT) / CENT
+		day.RunningUSD = math.Round(out.RealizedUSD*CENT) / CENT
 		slices.SortFunc(day.Plays, func(a, b DailyPlay) int { return cmp.Compare(a.ID, b.ID) })
 		for j := range day.Plays {
-			day.Plays[j].PnLUSD = math.Round(day.Plays[j].PnLUSD*DAILY_CENTS) / DAILY_CENTS
+			day.Plays[j].PnLUSD = math.Round(day.Plays[j].PnLUSD*CENT) / CENT
 		}
 	}
 	slices.Reverse(out.Days)
 	slices.SortFunc(out.Open, func(a, b DailyPlay) int { return cmp.Compare(a.ID, b.ID) })
-	out.RealizedUSD = math.Round(out.RealizedUSD*DAILY_CENTS) / DAILY_CENTS
-	out.OpenCostUSD = math.Round(out.OpenCostUSD*DAILY_CENTS) / DAILY_CENTS
+	out.RealizedUSD = math.Round(out.RealizedUSD*CENT) / CENT
+	out.OpenCostUSD = math.Round(out.OpenCostUSD*CENT) / CENT
 	return out
 }

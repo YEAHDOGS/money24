@@ -71,8 +71,9 @@
     </header>
 
     {#if record}
-      <dl class="grid shrink-0 grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] gap-x-3 border-b border-line {PAD} py-2 landscape-phone:py-1 tv:py-5">
-        <div class="min-w-0">
+      <!-- A narrow phone gives the total its own line, so a long figure never runs into the next one. -->
+      <dl class="grid shrink-0 grid-cols-2 gap-x-3 gap-y-1 border-b border-line {PAD} py-2 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(0,1fr)] landscape-phone:py-1 tv:py-5">
+        <div class="col-span-2 flex min-w-0 flex-wrap items-baseline justify-between gap-x-3 sm:col-span-1 sm:block">
           <dt class={LABEL}>{strings.total}</dt>
           <dd class="{FIGURE} text-xl sm:text-3xl landscape-phone:text-lg tv:text-5xl {tone(record.realized_usd)}">{money(record.realized_usd)}</dd>
         </div>
@@ -130,7 +131,7 @@
                   {#each day.plays as play (play.id)}
                     <li class="{ROW} {PAD} py-2 pl-6 lg:pl-9 tv:pl-14">
                       <span class="text-sm font-semibold break-words tv:text-xl">{play.title}</span>
-                      <span class="{AMOUNT} text-sm tv:text-xl {tone(play.pnl_usd)}">{play.closed || play.pnl_usd !== 0 ? money(play.pnl_usd) : strings.missing}</span>
+                      <span class="{AMOUNT} text-sm tv:text-xl {tone(play.pnl_usd)}">{play.closed || play.sold ? money(play.pnl_usd) : strings.missing}</span>
                       <span class="{NOTE} col-span-2">{describe(play)}</span>
                     </li>
                   {/each}

@@ -53,6 +53,6 @@ export function describe(/** @type {any} */ play) {
   const parts = [];
   if (play.opened) parts.push(fill(strings.openedFor, { cost: usd(play.cost_usd) }));
   if (play.closed) parts.push(fill(strings.closedBy, { reason: play.reason || strings.missing }));
-  if (!play.closed && play.pnl_usd !== 0) parts.push(strings.soldPart);
+  if (play.sold && !play.closed) parts.push(strings.soldPart);
   return parts.join(SEPARATOR);
 }

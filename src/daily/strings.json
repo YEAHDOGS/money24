@@ -6,7 +6,7 @@
   "closed": "Closed plays",
   "record": "{wins} won · {losses} lost",
   "open": "Open now",
-  "atWork": "{cost} at work",
+  "atWork": "cost {cost}",
   "openNow": "Open plays",
   "openLine": "Opened {day} · cost {cost}",
   "soFar": "realized so far",
