@@ -14,7 +14,7 @@
   "running": "Running total",
   "openedFor": "Opened, cost {cost}",
   "closedBy": "Closed: {reason}",
-  "wholeTrade": "whole trade {pct}",
+  "wholeTrade": "whole trade {usd}",
   "soldPart": "Sold part",
   "list": "Paper results by day",
   "days": "New York days, newest first. A day counts the dollars realized on it: part sold on Tuesday counts on Tuesday.",

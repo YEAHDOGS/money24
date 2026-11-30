@@ -1,6 +1,6 @@
 import strings from './strings.json';
 import { stored, STORE_RUNNER, DEFAULT_RUNNER } from '../lib/demo.js';
-import { fill, pnl, signedPct, usd } from '../plays/play-format.js';
+import { fill, pnl, usd } from '../plays/play-format.js';
 
 const API_PATH = '/api/plays/daily';
 const TONE_UP = 'text-ok';
@@ -55,7 +55,7 @@ export function describe(/** @type {any} */ play) {
   if (play.opened) parts.push(fill(strings.openedFor, { cost: usd(play.cost_usd) }));
   if (play.closed) parts.push(fill(strings.closedBy, { reason: play.reason || strings.missing }));
   // The line's dollars are this day's share; the whole trade says why a red day can still be a win.
-  if (play.closed && Number.isFinite(play.pnl_pct)) parts.push(fill(strings.wholeTrade, { pct: signedPct(play.pnl_pct) }));
+  if (play.closed && Number.isFinite(play.trade_usd)) parts.push(fill(strings.wholeTrade, { usd: money(play.trade_usd) }));
   if (play.sold && !play.closed) parts.push(strings.soldPart);
   return parts.join(SEPARATOR);
 }

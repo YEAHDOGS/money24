@@ -45,7 +45,7 @@ func TestDailySplitsRungsAndCloseAcrossDays(t *testing.T) {
 	if tue.RealizedUSD != DAILY_TEST_RUNG || tue.RunningUSD != DAILY_TEST_RUNG || tue.Closed != 0 || !tue.Plays[0].Sold || mon.Plays[0].Sold {
 		t.Errorf("tuesday: %+v", tue)
 	}
-	if wed.RealizedUSD != DAILY_TEST_TOTAL-DAILY_TEST_RUNG || wed.RunningUSD != DAILY_TEST_TOTAL || wed.Closed != 1 || wed.Wins != 1 || !wed.Plays[0].Closed {
+	if wed.RealizedUSD != DAILY_TEST_TOTAL-DAILY_TEST_RUNG || wed.RunningUSD != DAILY_TEST_TOTAL || wed.Closed != 1 || wed.Wins != 1 || !wed.Plays[0].Closed || wed.Plays[0].TradeUSD != DAILY_TEST_TOTAL {
 		t.Errorf("wednesday: %+v", wed)
 	}
 }

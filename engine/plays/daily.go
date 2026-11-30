@@ -31,6 +31,7 @@ type DailyPlay struct {
 	Sold     bool      `json:"sold"`              // part of it was sold on this day, before the close
 	PnLUSD   float64   `json:"pnl_usd"`           // realized on this day; in the open list, realized so far
 	PnLPct   float64   `json:"pnl_pct,omitempty"` // the whole trade, once it closed
+	TradeUSD float64   `json:"trade_usd"`         // the whole trade's dollars, on the line of the day it closed
 	Reason   string    `json:"reason,omitempty"`  // why it closed
 }
 
@@ -94,6 +95,8 @@ func BuildDaily(all []Play, now time.Time) Daily {
 		if p.Status == STATUS_DRAFT || void || (p.Filled == nil && p.ArmedAt.IsZero() && p.Result == nil) {
 			continue
 		}
+		// On paper, arming is the entry: it fills whole, at its limit (Service.paper). A play armed before
+		// fills were recorded has no Filled, so its armed time and expected cost stand in, as in record().
 		base := DailyPlay{ID: p.ID, Title: p.Title, FoundBy: p.FoundBy, Category: p.Category,
 			OpenedAt: p.ArmedAt, Qty: p.Qty, Entry: p.Entry, CostUSD: p.Qty * p.Entry * p.Multiplier()}
 		if p.Filled != nil {
@@ -125,6 +128,7 @@ func BuildDaily(all []Play, now time.Time) Daily {
 		}
 		day, line := row(p.Result.At, base)
 		line.Closed, line.ClosedAt, line.PnLPct, line.Reason = true, p.Result.At, p.Result.PnLPct, p.Result.Reason
+		line.TradeUSD = p.Result.PnLUSD
 		line.PnLUSD += p.Result.PnLUSD - sold
 		day.RealizedUSD += p.Result.PnLUSD - sold
 		day.Closed++
