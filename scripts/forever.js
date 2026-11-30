@@ -506,10 +506,11 @@ async function supervise() {
   rmSync(STOP_FILE, { force: true });
   writeFileSync(PID_FILE, String(process.pid));
   say(`Supervisor started (pid ${process.pid})`);
-  for (const svc of services) start(svc);
-  startTray();
+  // Before the services: the first state the runner serves already says which release this is.
   startUpdates({ env: serviceEnv, say, log: (text) => log(SUPERVISOR, text), stopServices, finish, stopping: () => stopping,
     services: () => services, changed: () => { if (!stopping) saveState(); } }, span);
+  for (const svc of services) start(svc);
+  startTray();
 
   process.on('SIGINT', () => shutdown(0));
   process.on('SIGTERM', () => shutdown(0));
