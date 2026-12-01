@@ -128,7 +128,7 @@ func BuildDaily(all []Play, now time.Time) Daily {
 		}
 		day, line := row(p.Result.At, base)
 		line.Closed, line.ClosedAt, line.PnLPct, line.Reason = true, p.Result.At, p.Result.PnLPct, p.Result.Reason
-		line.TradeUSD = p.Result.PnLUSD
+		line.TradeUSD = math.Round(p.Result.PnLUSD*CENT) / CENT
 		line.PnLUSD += p.Result.PnLUSD - sold
 		day.RealizedUSD += p.Result.PnLUSD - sold
 		day.Closed++
