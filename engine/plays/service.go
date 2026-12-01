@@ -335,6 +335,7 @@ func writeErr(w http.ResponseWriter, status int, err error) {
 //	GET    /api/plays/finder          the stock finder's last pass
 //	GET    /api/plays/crypto          the crypto desk's last pass: what it decided about every coin
 //	GET    /api/plays/flow            the flow desk's last pass: the top contract on every name it reads
+//	GET    /api/plays/daily           the paper record by New York day: realized P&L, wins, losses, each day's plays
 //	GET    /api/plays/scout           the scout's board: open plays best first, closed ones, each setup's record
 func (s *Service) Routes() map[string]http.Handler {
 	guard := func(h http.HandlerFunc) http.Handler {
@@ -361,6 +362,10 @@ func (s *Service) Routes() map[string]http.Handler {
 	}
 
 	return map[string]http.Handler{
+		DAILY_ROUTE: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			s.sync()
+			writeJSON(w, http.StatusOK, BuildDaily(s.Store.Plays(), time.Now()))
+		}),
 		"GET /api/plays": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			s.sync()
 			all, rules, now := s.Store.Plays(), s.Store.Rules(), time.Now()
