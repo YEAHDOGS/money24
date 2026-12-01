@@ -83,6 +83,11 @@ const HEALTH_TIMEOUT_MS = 5000;
 const HEALTH_MISSES_MAX = 3; // in a row: a hung process, or a laptop back from sleep with dead sockets
 const HEALTH_PATH = '/healthz';
 const STALE_AFTER_MS = 3 * HEALTH_EVERY_MS; // a pid file whose supervisor has not written in this long is left over
+// Linux's id for this boot. A state file written in an earlier boot is left over whatever its pid
+// and time say: after a restart the same pid often belongs to another program, and the clock may
+// still be settling, so the stale check alone kept a server from starting for minutes.
+const BOOT_ID_FILE = '/proc/sys/kernel/random/boot_id';
+const BOOT_ID = existsSync(BOOT_ID_FILE) ? readFileSync(BOOT_ID_FILE, 'utf8').trim() : '';
 const LOG_MAX_BYTES = 5 * 1024 * 1024; // then the file becomes <name>.log.1 and a new one starts
 const STOP_POLL_MS = 1000;
 const SERVICE_GRACE_MS = 8000; // how long a service gets to close its files before it is killed
@@ -229,6 +234,7 @@ async function supervisorPid() {
   const pid = existsSync(PID_FILE) ? Number(readFileSync(PID_FILE, 'utf8').trim()) : 0;
   const state = readState();
   if (!pid || !pidAlive(pid) || state?.pid !== pid) return 0;
+  if (state.boot && state.boot !== BOOT_ID) return 0;
   if (Date.now() - state.beat_at < STALE_AFTER_MS) return pid;
   return (await busyPorts()).length ? pid : 0;
 }
@@ -237,6 +243,7 @@ async function supervisorPid() {
 function saveState() {
   const state = {
     pid: process.pid,
+    boot: BOOT_ID, // '' off Linux
     started_at: startedAt,
     beat_at: Date.now(),
     url: `http://${HOST}:${RUNNER_PORT}${DESK_PATH}/`,
