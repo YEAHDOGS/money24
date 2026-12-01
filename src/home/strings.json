@@ -2,7 +2,7 @@
   "title": "Money 24 Home",
   "paper": "Book",
   "paperNote": "The desk's own book. No real money is held or moved.",
-  "offline": "The runner isn't running. Start the desktop app, or run m24d.",
+  "offline": "The runner isn't running. Start the Money 24 server (npm run forever), or run m24d.",
   "offlineLink": "Runner settings",
   "loading": "Reading the runner…",
   "positions": {
@@ -200,6 +200,6 @@
     "moreRow": "More on the News page",
     "empty": "No headlines in this category.",
     "emptyLive": "Waiting for the first headlines…",
-    "offline": "The news service isn't running. Start the desktop app, or run newsd."
+    "offline": "The news service isn't running. Start the Money 24 server (npm run forever), or run newsd."
   }
 }

@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "mobile-lock",
+  "description": "The phone app's lock (src/mobile_lock.rs), from the app's own pages",
+  "platforms": ["android", "iOS"],
+  "windows": ["main"],
+  "permissions": ["allow-mobile-lock-session", "allow-mobile-unlock-session", "allow-mobile-lock"]
+}

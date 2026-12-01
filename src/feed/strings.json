@@ -13,7 +13,7 @@
   "pollFloor": "Slower floors:",
   "newPosts": "new",
   "emptyLive": "Waiting for the first posts…",
-  "emptyOffline": "The news engine isn't running. Start the desktop app, or run newsd.",
+  "emptyOffline": "The news engine isn't running. Start the Money 24 server (npm run forever), or run newsd.",
   "emptyFilter": "No posts match this filter yet.",
   "clearFilter": "Clear",
   "tabNetwork": "Network",

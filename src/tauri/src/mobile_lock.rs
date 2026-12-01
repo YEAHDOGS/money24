@@ -5,7 +5,8 @@ use tauri::{Manager, State, Window, WindowEvent};
 
 const KEY_BYTES: usize = 32;
 const LOCK_SCRIPT: &str = "window.dispatchEvent(new Event('m24-app-lock'))";
-pub const INIT_SCRIPT: &str = "Object.defineProperty(window, '__M24_MOBILE_LOCK__', { value: true })";
+pub const INIT_SCRIPT: &str =
+    "Object.defineProperty(window, '__M24_MOBILE_LOCK__', { value: true })";
 
 pub struct MobileLock(Mutex<Session>);
 

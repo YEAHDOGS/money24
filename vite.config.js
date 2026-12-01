@@ -26,7 +26,7 @@ const PAGES = {
   daily: 'daily.html', // paper profit and loss by day (src/daily/)
   deck: 'deck.html',
   wallet: 'wallet.html',
-  pocket: 'pocket.html', // the desktop app's status window over the tray (src/pocket/, src/tauri/src/pocket.rs)
+  pocket: 'pocket.html', // a small status page for the services (src/pocket/)
   terms: 'terms.html',
 }
 // The path the pages are served under. "/" everywhere except the build the runner serves itself, which

@@ -1,0 +1,10 @@
+{
+  "title": "Desktop app",
+  "minimize": "When minimized",
+  "options": {
+    "taskbar": { "label": "Taskbar", "hint": "Minimize to the taskbar, like any window" },
+    "tray": { "label": "Tray", "hint": "Minimize to an icon in the system tray; click it to bring the window back" }
+  },
+  "note": "Closing the window quits the app. Nothing stays running.",
+  "failed": "Could not save the choice."
+}

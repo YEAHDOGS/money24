@@ -1,4 +1,4 @@
-// A tiny GET for the local services' health and status routes, standard library only: one HTTP/1.0
+// A tiny GET to see whether the server on this machine serves the desk, standard library only: one HTTP/1.0
 // request per connection, so the answer is never chunked and needs no parsing beyond the status line.
 
 use std::io::{Read, Write};
@@ -10,15 +10,9 @@ const CONNECT_TIMEOUT: Duration = Duration::from_millis(800);
 const READ_TIMEOUT: Duration = Duration::from_secs(3);
 const HEADER_END: &[u8] = b"\r\n\r\n";
 const STATUS_OK: &str = "200";
-pub const HEALTH_PATH: &str = "/healthz";
 
 fn address(port: u16) -> SocketAddr {
     SocketAddr::from((LOOPBACK, port))
-}
-
-/// Whether anything at all listens on 127.0.0.1:port.
-pub fn listening(port: u16) -> bool {
-    TcpStream::connect_timeout(&address(port), CONNECT_TIMEOUT).is_ok()
 }
 
 /// The body of GET path on 127.0.0.1:port when it answers 200; None for any other answer or none.
@@ -45,14 +39,4 @@ pub fn get(port: u16, path: &str) -> Option<Vec<u8>> {
         return None;
     }
     Some(raw.split_off(split + HEADER_END.len()))
-}
-
-/// GET path as JSON, None when it does not answer 200 with JSON.
-pub fn get_json(port: u16, path: &str) -> Option<serde_json::Value> {
-    serde_json::from_slice(&get(port, path)?).ok()
-}
-
-/// Whether the service on port answers its health check.
-pub fn healthy(port: u16) -> bool {
-    get(port, HEALTH_PATH).is_some()
 }

@@ -111,6 +111,10 @@ npm run dev
 npm run desktop
 ```
 
+The desktop app is a client: a window onto the services `npm start` or `npm run forever` runs. It
+starts none of its own. Closing it quits it; minimizing goes to the taskbar, or to the tray if you
+pick that under Desktop app in the account panel.
+
 **On a server with Docker**, for the two services only:
 
 ```sh
@@ -173,11 +177,9 @@ On macOS start it with `caffeinate -i npm run forever`; on Linux desktops with
 
 ### With the desktop app
 
-The desktop app starts its own `newsd` and `m24d` on the same two ports. With the supervisor
-running those two cannot start: the app's log shows them exiting with "address already in use",
-and the window shows the supervisor's services instead, because its pages ask the same local
-addresses. So the app becomes a monitor window. Quitting it stops nothing. The other way round,
-`npm run forever` refuses to start while the desktop app is open: quit the app first.
+The desktop app is a window onto the supervisor's services and runs none of its own, so the two
+never compete. The supervisor's tray icon is the server's; its "Open the desk" opens the desktop
+app when it is built. Quitting the app stops nothing.
 
 ### Watching it from your phone
 

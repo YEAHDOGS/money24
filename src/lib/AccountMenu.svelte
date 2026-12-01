@@ -2,7 +2,8 @@
   /**
    * The account button at the end of the header and its panel. The account holds how the site looks
    * (Auto follows the sun, or Light, or Dark) and, on a server install, the software: the release running
-   * and its updates (./update/UpdateMenu.svelte). It sits in the header's row 1 on phones
+   * and its updates (./update/UpdateMenu.svelte), and in the desktop app where its window minimizes to
+   * (./desktop/ClientMenu.svelte). It sits in the header's row 1 on phones
    * and at the end of the row from tablet up, and its panel floats, so opening it moves nothing.
    * The choice and the sunset math live in ./theme.js.
    */
@@ -18,6 +19,7 @@
   import { isMobileLock, lockApp } from './app-lock/session.js';
   import lockStrings from './app-lock/strings.json';
   import UpdateMenu from './update/UpdateMenu.svelte';
+  import ClientMenu from './desktop/ClientMenu.svelte';
   import { updates } from './update/update.svelte.js';
 
   const ICONS = { auto: SunMoon, light: Sun, dark: Moon };
@@ -84,6 +86,7 @@
         </button>
       {/if}
     {/if}
+    <ClientMenu />
     <UpdateMenu />
   </div>
 </HeaderPopover>

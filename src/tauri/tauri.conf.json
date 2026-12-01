@@ -6,8 +6,8 @@
   "build": {
     "devUrl": "http://localhost:5173",
     "frontendDist": "../../dist",
-    "beforeDevCommand": { "script": "npm run engine:build && npm run dev", "cwd": "../.." },
-    "beforeBuildCommand": { "script": "npm run engine:build && npm run build", "cwd": "../.." }
+    "beforeDevCommand": { "script": "npm run dev", "cwd": "../.." },
+    "beforeBuildCommand": { "script": "npm run build", "cwd": "../.." }
   },
   "app": {
     "windows": [],
@@ -20,7 +20,6 @@
   "bundle": {
     "active": true,
     "targets": ["nsis"],
-    "externalBin": ["binaries/newsd", "binaries/m24d"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
     "shortDescription": "Money 24 live news and trading",
     "windows": { "nsis": { "installMode": "currentUser" } }

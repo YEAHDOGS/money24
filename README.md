@@ -60,7 +60,7 @@ Man fuck this world. Vocabulary doesn't pay my fucking bills. And I've seen what
 | Part | What it does | Where | Status |
 |---|---|---|---|
 | Landing / client (`src/`) | Svelte 5 + Vite + Tailwind v4 landing page, plus the live feed at `feed.html` | [Cloudflare Pages](https://pages.cloudflare.com) · [Tauri](https://tauri.app) desktop | Live |
-| `newsd` (`engine/cmd/newsd`) | Polls news, filings, central-bank, macro and [Polymarket](https://polymarket.com) feeds; tags against the watchlist; stores in SQLite; streams over SSE | Desktop sidecar · Linux server | Running |
+| `newsd` (`engine/cmd/newsd`) | Polls news, filings, central-bank, macro and [Polymarket](https://polymarket.com) feeds; tags against the watchlist; stores in SQLite; streams over SSE | Money 24 server (Windows or Linux) | Running |
 | `m24d` + signals (`engine/`) | The trading runner. The signals package reads callout sources ([X](https://x.com), [Telegram](https://telegram.org), wallets, webhooks), parses them and trades with our own exits | Same as `newsd` | Webhook runner; adapters next: [notes/trading-service.md](notes/trading-service.md) |
 
 Everything server-side is one Go module in `engine/` (see
@@ -106,12 +106,16 @@ Then `npm run dev` and open http://localhost:5173/feed.html. The API is on
 `127.0.0.1:8024`. **SEC and BLS reject requests until `USER_AGENT` includes
 a contact email.**
 
-### newsd: Windows desktop app
+### Windows desktop app (client)
 
 ```sh
-npm run desktop          # dev: Tauri starts newsd as a sidecar
+npm run desktop          # dev window
 npm run desktop:build    # installer
 ```
+
+The app is a client only: a window onto the Money 24 server (`npm run forever`, docs/SERVER.md). It
+starts no services, and closing it quits it. Minimizing goes to the taskbar or, if you pick it in the
+account panel, to the tray.
 
 Data lives in `%AppData%\red.dogs.money24\news\news.db`.
 
@@ -136,7 +140,7 @@ runner works the same headless.
 
 | Where | How |
 |---|---|
-| Windows desktop | `npm run desktop` starts `newsd` and `m24d` as sidecars. The window opens on News, and **Trading →** switches to the desk |
+| Windows desktop | `npm run forever` runs the server; `npm run desktop` opens the client window onto it |
 | Any OS, by hand | `cd engine && go run ./cmd/m24d --data ./data/trading`, then `npm run dev` → http://localhost:5173/trading.html |
 | Linux server | `npm run engine:linux`, then `engine/deploy/m24d.service` under systemd (headless) |
 | Docker | the `trading` service in `docker-compose.yml` (port 8025) |
