@@ -63,12 +63,13 @@
   }
 </script>
 
-<!-- Always in the page, so a screen reader hears the card arrive; empty and out of the way until there is news. -->
+<!-- Always in the page, so a screen reader hears the card arrive; empty and out of the way until there is news.
+     On phones it sits above a page's bottom tabs, and under the header's panels (z-40) everywhere. -->
 <div role="status" aria-live="polite" aria-label={strings.label}
-  class="update-toast pointer-events-none fixed inset-x-2 bottom-2 z-50 flex justify-end sm:inset-x-auto sm:right-4 sm:bottom-4 tv:right-10 tv:bottom-10">
+  class="pointer-events-none fixed inset-x-2 bottom-22 z-40 flex justify-end short:bottom-2 sm:inset-x-auto sm:right-4 sm:bottom-4 tv:right-10 tv:bottom-10">
   {#if view}
     {#key view}
-      <section class="update-card pointer-events-auto w-full max-w-sm overflow-hidden rounded-sm border border-line bg-card shadow-lg sm:w-88 tv:w-[34rem] tv:max-w-none">
+      <section class="update-card pointer-events-auto w-full overflow-hidden rounded-sm border border-line bg-card shadow-lg sm:w-88 tv:w-[34rem]">
         <div class="update-bar h-0.5 bg-current {TONE[view]} {view === 'installing' ? 'is-running' : ''}" aria-hidden="true"></div>
         <div class="px-3.5 py-3 short:py-2 tv:px-6 tv:py-5">
           <h2 class="flex items-center gap-2 text-sm font-extrabold tracking-wide text-white uppercase tv:text-xl">
