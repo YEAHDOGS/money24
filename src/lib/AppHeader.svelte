@@ -2,7 +2,8 @@
   /**
    * The one header every Money 24 page wears, the Terms of Use included: the work-in-progress
    * notice, then the wordmark (home) and the page's section, the page's own tools (a search box),
-   * the connection status, and the same nav to every app in the same order.
+   * the connection status, and the same nav to every app in the same order. It also carries the update
+   * notice, which floats in the corner when the server has a newer release waiting.
    * Nothing in it changes size from page to page: the row has one height, the tabs are equally wide
    * and the status keeps the width of its longest label. So moving between pages moves nothing.
    * One slim row from tablet up; on phones the nav goes full width under the wordmark and the
@@ -13,6 +14,7 @@
   import AccountMenu from './AccountMenu.svelte';
   import PitBell from './PitBell.svelte';
   import Tour from './tour/Tour.svelte';
+  import UpdateToast from './update/UpdateToast.svelte';
   import { demoHref } from './demo.js';
   import House from '@lucide/svelte/icons/house';
   import Zap from '@lucide/svelte/icons/zap';
@@ -120,6 +122,8 @@
     </div>
   </header>
 </div>
+
+<UpdateToast />
 
 <!-- The demo's first-run tour. The Terms of Use are read, not toured. -->
 {#if page !== nav.terms.id}

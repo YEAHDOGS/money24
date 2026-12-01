@@ -11,9 +11,11 @@
 // Needs Node and Go on PATH. Settings are read from .env when there is one (see .env.example).
 // Nothing here can place a real order.
 // On a machine installed as a server (scripts/server.js install), the supervisor also keeps itself
-// up to date: it checks for a newer signed release every few minutes, builds it beside the running
-// one, switches to it and exits with EXIT_RESTART for the launcher to start the new supervisor, which
-// watches the new release's first minutes and rolls back on its own if it is not healthy (docs/SERVER.md).
+// up to date (scripts/self-update.js): it checks for a newer signed release every few minutes, builds it
+// beside the running one, and switches to it when the owner presses Update in the desk, or at once when
+// updates are set to automatic. It then exits with EXIT_RESTART for the launcher to start the new
+// supervisor, which watches the release's first minutes and rolls back on its own if it is not healthy
+// (docs/SERVER.md).
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { connect } from 'node:net';
@@ -21,7 +23,8 @@ import { userInfo } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DESK_PATH, WEB_ENV } from './desk-build.js';
-import { confirm, newestRelease, readRelease, rollback, stage, swapIn } from './updater.js';
+import { EXIT_RESTART, REQUEST_FILES, crashed, startUpdates, updateState } from './self-update.js';
+import { readRelease } from './updater.js';
 
 const SCRIPT = fileURLToPath(import.meta.url);
 const ROOT = resolve(dirname(SCRIPT), '..');
@@ -49,21 +52,10 @@ const RUNNER = 'm24d';
 const SUPERVISOR = 'forever'; // the supervisor's own log
 const FLAG = { noBuild: '--no-build', stop: '--stop', status: '--status', install: '--install', uninstall: '--uninstall', dryRun: '--dry-run', noTray: '--no-tray', launcher: '--launcher' };
 // Exit codes the launcher (scripts/server.js run) acts on; it keeps its own copy, since importing this file runs it.
-const EXIT_RESTART = 75; // switched release or rolled back: start the supervisor again at once
+// EXIT_RESTART (scripts/self-update.js): switched release or rolled back, so start the supervisor again at once.
 const EXIT_BUSY = 3; // already running, or the ports are taken: starting again would not help
 const LAUNCHER = join(ROOT, 'scripts', 'server.js');
 const LAUNCHER_RUN = 'run';
-// Signed updates (server installs only).
-const UPDATE_NOW_FILE = join(RUN_DIR, 'update.now'); // server.js update: check now
-const ROLLBACK_NOW_FILE = join(RUN_DIR, 'rollback.now'); // server.js rollback: go back to the release before
-const ENV_UPDATE_MINUTES = 'M24_UPDATE_MINUTES'; // how often to check; 0 or off checks only when asked
-const UPDATE_MINUTES_DEFAULT = 5;
-const UPDATES_OFF = ['0', 'off', 'no', 'false'];
-const BUILD_RETRY_MS = 60 * 60 * 1000; // a release that did not build is tried again after this long
-// A new release must keep newsd and m24d answering, with no restart, for this long (three health
-// checks), or it is rolled back.
-const PROBATION_MS = 3 * 60 * 1000 + 5000;
-const PROBATION_CRASHES = 2; // exits of newsd or m24d on probation that roll the release back at once
 // Both services exit on their own when this pipe closes, so a supervisor that dies leaves nothing behind.
 const EXIT_WITH_STDIN = '--exit-with-stdin';
 // The desk lives under this path, here (http://127.0.0.1:8025/desk/) and on money24.dogs.red/desk/.
@@ -266,6 +258,7 @@ function saveState() {
       name: s.name, port: s.port, pid: s.child?.pid ?? 0, started_at: s.startedAt, restarts: s.restarts,
       misses: s.misses, health: s.health, last_exit: s.lastExit,
     })),
+    update: updateState(), // null unless this machine is a server install; the runner serves it at /api/update
   };
   writeFileSync(`${STATE_FILE}.tmp`, JSON.stringify(state, null, 1));
   renameSync(`${STATE_FILE}.tmp`, STATE_FILE);
@@ -350,11 +343,8 @@ function gone(/** @type {Service} */ svc, /** @type {import('node:child_process'
   svc.restarts += 1;
   say(`${svc.name} stopped (${how}) after ${span(ran)}: restart ${svc.restarts} in ${span(wait)}`);
   saveState();
-  // A release on probation that keeps crashing goes back at once, without waiting out the probation.
-  if (onProbation && !svc.exe && svc.restarts >= PROBATION_CRASHES) {
-    rollbackNow(`${svc.name} crashed ${svc.restarts} times on the new release (${how})`);
-    if (stopping) return; // the rollback began; otherwise an update holds the lock and the restart below goes ahead
-  }
+  crashed(svc, how);
+  if (stopping) return; // a release on probation that keeps crashing is being rolled back
   svc.timer = setTimeout(() => start(svc), wait);
 }
 
@@ -472,7 +462,7 @@ async function stopServices() {
 
 /** Removes the supervisor's files and exits. */
 function finish(/** @type {number} */ code) {
-  for (const file of [PID_FILE, STOP_FILE, STATE_FILE, UPDATE_NOW_FILE, ROLLBACK_NOW_FILE]) rmSync(file, { force: true });
+  for (const file of [PID_FILE, STOP_FILE, STATE_FILE, ...REQUEST_FILES]) rmSync(file, { force: true });
   say(code === EXIT_RESTART ? 'Stopped, for the launcher to start the supervisor again.' : 'Stopped.');
   process.exit(code);
 }
@@ -481,103 +471,6 @@ async function shutdown(/** @type {number} */ code) {
   if (stopping) return;
   await stopServices();
   finish(code);
-}
-
-/** Set while an update is checked, built or switched to, or a rollback runs, so two never overlap. */
-let updating = false;
-/** The running release was just switched to and has not yet passed its probation. */
-let onProbation = false;
-/** @type {Map<string, number>} releases that did not build, and when they were tried */
-const failedBuilds = new Map();
-
-/**
- * Checks for a newer signed release; when there is one, builds it beside the running release while
- * the services keep running, then stops them, switches, and exits for the launcher to start the new
- * supervisor. A release that does not build leaves everything as it was.
- */
-async function updateNow(/** @type {boolean} */ asked) {
-  if (updating || stopping) return;
-  updating = true;
-  try {
-    const found = await newestRelease(say);
-    if (found.error) {
-      say(`Update check: ${found.error}`);
-      return;
-    }
-    const release = found.release;
-    if (!release) {
-      if (asked) say(`Update check: ${readRelease()?.tag} is the newest signed release`);
-      return;
-    }
-    if (!asked && Date.now() - (failedBuilds.get(release.tag) ?? 0) < BUILD_RETRY_MS) return;
-    say(`Update: ${release.tag} is signed by the pinned release key. Building it beside the running release...`);
-    const built = await stage(release, (text) => log(SUPERVISOR, `update ${release.tag}: ${text}`));
-    if (!built.ok) {
-      failedBuilds.set(release.tag, Date.now());
-      say(`Update: ${release.tag} did not build, so the running release stays. ${built.reason}`);
-      return;
-    }
-    say(`Update: switching to ${release.tag}`);
-    await stopServices();
-    await swapIn(release);
-    finish(EXIT_RESTART);
-  } catch (err) {
-    say(`Update failed: ${err instanceof Error ? err.message : err}`);
-    if (stopping) finish(EXIT_RESTART); // the services were stopped: the launcher starts whatever is in place
-  } finally {
-    updating = false;
-  }
-}
-
-/** Goes back to the release before (a failed probation, or server.js rollback) and exits for the launcher. */
-async function rollbackNow(/** @type {string} */ reason) {
-  if (updating || stopping) return;
-  updating = true;
-  say(`Rolling back: ${reason}`);
-  await stopServices();
-  try {
-    if (!(await rollback(reason))) say('There is no earlier release to go back to: starting this one again.');
-  } catch (err) {
-    say(`Rollback failed: ${err instanceof Error ? err.message : err}`);
-  }
-  finish(EXIT_RESTART);
-}
-
-/**
- * On a server install: the update timer, the update and rollback requests, and the probation of a
- * release just switched to. The tunnel is left out of probation: Cloudflare being slow is no fault of
- * the release.
- */
-function startUpdates() {
-  const state = readRelease();
-  if (!state) return;
-  const minutes = serviceEnv[ENV_UPDATE_MINUTES] ?? String(UPDATE_MINUTES_DEFAULT);
-  const every = UPDATES_OFF.includes(minutes.toLowerCase()) ? 0 : Number(minutes) * SECONDS_PER_MINUTE * MS_PER_SECOND;
-  say(`Release ${state.tag}${state.pending ? ', on probation' : ''}. ${every ? `Checking for signed updates every ${span(every)}.` : 'Automatic updates are off.'}`);
-  if (every > 0) setInterval(() => updateNow(false), every);
-  setInterval(() => {
-    if (existsSync(ROLLBACK_NOW_FILE)) {
-      rmSync(ROLLBACK_NOW_FILE, { force: true });
-      rollbackNow('asked for with server.js rollback');
-    } else if (existsSync(UPDATE_NOW_FILE)) {
-      rmSync(UPDATE_NOW_FILE, { force: true });
-      updateNow(true);
-    }
-  }, STOP_POLL_MS);
-  if (!state.pending) return;
-  onProbation = true;
-  setTimeout(() => {
-    if (stopping) return;
-    const own = services.filter((s) => !s.exe);
-    const sick = own.filter((s) => !s.health?.ok || s.restarts > 0 || !s.child);
-    if (sick.length) {
-      rollbackNow(`${state.tag} was not healthy in its first ${span(PROBATION_MS)} (${sick.map((s) => s.name).join(', ')})`);
-      return;
-    }
-    confirm();
-    onProbation = false;
-    say(`Release ${state.tag} passed its probation and stays.`);
-  }, PROBATION_MS);
 }
 
 /** The default mode: build, start both services, and watch them until told to stop. */
@@ -613,9 +506,11 @@ async function supervise() {
   rmSync(STOP_FILE, { force: true });
   writeFileSync(PID_FILE, String(process.pid));
   say(`Supervisor started (pid ${process.pid})`);
+  // Before the services: the first state the runner serves already says which release this is.
+  startUpdates({ env: serviceEnv, say, log: (text) => log(SUPERVISOR, text), stopServices, finish, stopping: () => stopping,
+    services: () => services, changed: () => { if (!stopping) saveState(); } }, span);
   for (const svc of services) start(svc);
   startTray();
-  startUpdates();
 
   process.on('SIGINT', () => shutdown(0));
   process.on('SIGTERM', () => shutdown(0));

@@ -2,6 +2,7 @@
   /**
    * An icon button at the end of the header and the panel it opens (the account menu, the Pit). The
    * panel floats, so opening it moves nothing; Escape and a press outside close it. Same size on every page.
+   * A panel taller than the window scrolls inside itself, so its last row is reachable on the smallest screen.
    */
   /** @type {{ icon: any, label: string, tour?: string, badge?: number, onopen?: () => void, children: import('svelte').Snippet, width?: string }} */
   let { icon: Icon, label, tour = '', badge = 0, onopen, children, width = 'w-72' } = $props();
@@ -47,7 +48,7 @@
 
   <!-- The panel floats over the page: opacity and transform only, so nothing under it moves. -->
   <div id={panelId} role="group" aria-label={label} inert={!open}
-    class="panel absolute top-full right-0 z-50 mt-1.5 {width} max-w-[calc(100vw-1.5rem)] origin-top-right rounded-sm border border-line bg-card shadow-lg tv:w-[28rem] {open ? 'is-open' : ''}">
+    class="panel absolute top-full right-0 z-50 mt-1.5 max-h-[calc(100dvh-4.5rem)] {width} max-w-[calc(100vw-1.5rem)] origin-top-right overflow-y-auto overscroll-contain rounded-sm border border-line bg-card shadow-lg tv:max-h-[calc(100dvh-8rem)] tv:w-[28rem] {open ? 'is-open' : ''}">
     {@render children()}
   </div>
 </div>

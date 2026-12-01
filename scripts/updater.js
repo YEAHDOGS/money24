@@ -27,6 +27,7 @@ export const RELEASE_FILE = join(RUN_DIR, 'release.json');
 const STAGE_DIR = join(RUN_DIR, 'stage');
 const STAGE_OUT = join(RUN_DIR, 'stage-out');
 const PREV_DIR = join(RUN_DIR, 'prev');
+const STAGED_FILE = join(STAGE_OUT, 'staged.json'); // which release stage-out/ holds, written once it is whole
 const IS_WINDOWS = process.platform === 'win32';
 const EXE = IS_WINDOWS ? '.exe' : '';
 const SERVICE_NAMES = ['newsd', 'm24d'];
@@ -50,6 +51,8 @@ const MS_PER_SECOND = 1000;
 const VITE = ['node_modules', 'vite', 'bin', 'vite.js'];
 const MOVE_TRIES = 40;
 const MOVE_WAIT_MS = 250;
+const NOTES_MAX = 12; // commit subjects shown as a release's notes
+const NOTE_CHARS = 160;
 // npm's own script beside this Node (Windows installs, then Linux tarballs), run with Node itself:
 // npm on Windows is a .cmd, which would need a shell. Plain "npm" is the last resort.
 const NPM_CLI = [join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js'),
@@ -163,6 +166,29 @@ export async function newestRelease(/** @type {(text: string) => void} */ say = 
   return {};
 }
 
+/**
+ * What a release brings: the subjects of its commits since the running release, newest first. Subjects
+ * only, never an author. Empty when the history between the two cannot be read.
+ * @returns {Promise<string[]>}
+ */
+export async function notesFor(/** @type {Release} */ release) {
+  const from = readRelease()?.commit;
+  const range = from ? [`${from}..${release.commit}`] : ['-1', release.commit];
+  const listed = await run('git', ['log', '--no-merges', `--max-count=${NOTES_MAX}`, '--format=%s', ...range]);
+  if (!listed.ok) return [];
+  return listed.out.split(/\r?\n/).filter(Boolean).map((line) => line.slice(0, NOTE_CHARS));
+}
+
+/** The release already built in stage-out/, ready to switch to, or null. @returns {Release | null} */
+export function staged() {
+  try {
+    const release = JSON.parse(readFileSync(STAGED_FILE, 'utf8'));
+    return SWAPPED.every((name) => existsSync(join(STAGE_OUT, name))) ? release : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Removes the staging worktree and what it built. */
 async function clearStage() {
   await run('git', ['worktree', 'remove', '--force', STAGE_DIR]);
@@ -194,6 +220,7 @@ export async function stage(/** @type {Release} */ release, /** @type {(text: st
     const done = await run(command, args, opts);
     if (!done.ok) return { ok: false, reason: `${what} failed: ${tail(done.out)}` };
   }
+  writeFileSync(STAGED_FILE, JSON.stringify(release));
   return { ok: true };
 }
 

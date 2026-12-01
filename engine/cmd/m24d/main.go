@@ -458,6 +458,10 @@ func main() {
 	opts.Mount[calendar.ROUTE] = calendar.Handler()
 	// What the desktop app's pocket window reads: the supervisor's state file and each followed kind of source.
 	opts.Mount[ROUTE_SUPERVISOR] = supervisorRoute()
+	// Updates: every device's desk reads what the supervisor found; the local desk says when to install it.
+	for pattern, h := range updateRoutes(os.Getenv(ENV_SUPERVISOR_STATE), mayLoad) {
+		opts.Mount[pattern] = h
+	}
 	opts.Mount[signals.FOLLOW_ROUTE] = readers.FollowRoute(catalog, recorder)
 	opts.Mount[ROUTE_ACCOUNT] = http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
