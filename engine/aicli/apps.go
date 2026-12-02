@@ -17,6 +17,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 )
 
@@ -50,7 +51,6 @@ const (
 
 	SCHEMA_FILE   = "schema.json"
 	ANSWER_FILE   = "answer.json"
-	EXE           = ".exe"
 	STDIN_PROMPT  = "-"
 	PRINT_TIMEOUT = "90s"
 	SCHEMA_PROMPT = "\n\nAnswer with one JSON object and nothing else, matching this JSON Schema:\n"
@@ -99,6 +99,10 @@ func (c call) effort(quick string) string {
 	return quick
 }
 
+// EXE ends an executable's name on this system: ".exe" on Windows, nothing on Linux and macOS, where an
+// app installed for one account lands in ~/.local/bin.
+var EXE = map[bool]string{true: ".exe"}[runtime.GOOS == "windows"]
+
 // Apps lists every app in the order they are usually fastest, with models from the environment.
 func Apps() []App {
 	home, _ := os.UserHomeDir()
@@ -119,7 +123,7 @@ func Apps() []App {
 			parse: parseClaude},
 		{ID: APP_CODEX, Name: "ChatGPT", Via: "Codex", Plan: "your ChatGPT plan", SignIn: "run `codex login` and choose Sign in with ChatGPT",
 			Web: true, envName: ENV_CODEX_MODEL, stdin: true,
-			bins: []string{"codex", filepath.Join(localAppData, "Programs", "OpenAI", "Codex", "bin", "codex"+EXE)},
+			bins: []string{"codex", filepath.Join(localAppData, "Programs", "OpenAI", "Codex", "bin", "codex"+EXE), filepath.Join(home, ".local", "bin", "codex"+EXE)},
 			args: func(c call) []string {
 				web := CODEX_WEB_OFF
 				if c.Web {
@@ -145,7 +149,7 @@ func Apps() []App {
 			parse: parseAntigravity},
 		{ID: APP_OPENCODE, Name: "OpenCode", Via: "OpenCode", Plan: "OpenCode's free models", SignIn: "nothing: its free models need no account",
 			Model: OPENCODE_MODEL, envName: ENV_OPENCODE_MODEL, schemaInPrompt: true,
-			bins: []string{filepath.Join(appData, "npm", "node_modules", "opencode-ai", "bin", "opencode"+EXE), "opencode"},
+			bins: []string{filepath.Join(appData, "npm", "node_modules", "opencode-ai", "bin", "opencode"+EXE), "opencode", filepath.Join(home, ".local", "bin", "opencode"+EXE)},
 			args: func(c call) []string {
 				return []string{"run", "--pure", "--agent", "plan", "-m", c.Model, c.Prompt}
 			},
