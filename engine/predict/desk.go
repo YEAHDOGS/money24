@@ -81,6 +81,7 @@ type Status struct {
 	Mode          string           `json:"mode"`
 	CapitalUSD    float64          `json:"capital_usd"`
 	DailyLossUSD  float64          `json:"daily_loss_usd"`
+	KellyFraction float64          `json:"kelly_fraction"` // the share of full Kelly that sizes strategies with a chance
 	LostTodayUSD  float64          `json:"lost_today_usd"`
 	RulebookFile  string           `json:"rulebook_file"`
 	RulebookError string           `json:"rulebook_error,omitempty"`
@@ -491,6 +492,7 @@ func (d *Desk) buy(ctx context.Context, c Config, picks []candidate, version uin
 		state, _ := d.limits(c, time.Now())
 		account := d.Book.Account("")
 		skip := d.Book.Holding(p.market.Ticker) != nil || d.Book.OpenEvents()[p.market.Event] > 0
+		stake, kellyNote := stakeFor(c, p, d.rulebook.kellyFraction(), account.CashUSD+account.OpenUSD)
 		stop := version != d.ruleVersion || state != STATE_LOOKING || bought >= c.Limits.NewPerPass || d.Book.OpenBy(c.ID) >= c.Limits.MaxOpen || account.CashUSD < c.Limits.StakeUSD
 		d.mu.Unlock()
 		if stop {
@@ -503,7 +505,7 @@ func (d *Desk) buy(ctx context.Context, c Config, picks []candidate, version uin
 		if err != nil {
 			return bought, err
 		}
-		qty, cost, fee, levels, average := fillFrom(asks, priceLimit(c, p), c.Limits.StakeUSD)
+		qty, cost, fee, levels, average := fillFrom(asks, priceLimit(c, p), stake)
 		if qty <= 0 || average < c.Entry.MinPrice {
 			continue
 		}
@@ -528,6 +530,9 @@ func (d *Desk) buy(ctx context.Context, c Config, picks []candidate, version uin
 		line := p.line(c.ID, KIND_BUY, at)
 		line.Price, line.Qty, line.CostUSD, line.FeeUSD = round(average, PRICE_DIGITS), qty, cost, fee
 		line.Note = fmt.Sprintf(NOTE_FILL, levels, asks[0].Price) + REASONS_JOIN + line.Note
+		if kellyNote != "" {
+			line.Note += REASONS_JOIN + kellyNote
+		}
 		_, err = d.Book.Append(line)
 		d.mu.Unlock()
 		if err != nil {
@@ -586,7 +591,7 @@ func (d *Desk) Status() Status {
 	d.mu.Lock()
 	defer d.mu.Unlock()
 	rb := d.rulebook
-	s := Status{Venue: VENUE, KeysSet: KeysSet(), On: !d.off, Mode: rb.Mode, CapitalUSD: rb.CapitalUSD, DailyLossUSD: rb.DailyLossUSD,
+	s := Status{Venue: VENUE, KeysSet: KeysSet(), On: !d.off, Mode: rb.Mode, CapitalUSD: rb.CapitalUSD, DailyLossUSD: rb.DailyLossUSD, KellyFraction: rb.kellyFraction(),
 		LostTodayUSD: round(d.Book.LostOn(Day(time.Now())), USD_DIGITS), RulebookFile: d.RulebookPath, RulebookError: d.rulebookErr,
 		SettledAt: d.settledAt, Account: d.Book.Account(""), Kinds: Kinds(), Strategies: []StrategyStatus{}}
 	for _, r := range d.strategies {

@@ -131,8 +131,11 @@ type Rulebook struct {
 	DailyLossUSD float64 `json:"daily_loss_usd"` // settled losses in a New York day that stop new positions everywhere
 	// Mode is the most risk the desk trades: low, medium or high. Strategies above it keep watching
 	// and keep their record, but buy nothing.
-	Mode       string   `json:"mode"`
-	Strategies []Config `json:"strategies"`
+	Mode string `json:"mode"`
+	// KellyFraction is the share of full Kelly a strategy that gives a chance stakes, never more than
+	// its own stake_usd: 0.5 is half Kelly, 0 turns Kelly off. Missing: DEFAULT_KELLY_FRACTION.
+	KellyFraction *float64 `json:"kelly_fraction,omitempty"`
+	Strategies    []Config `json:"strategies"`
 	// DefaultsSeen lists the built-in strategies this rulebook has been offered. A built-in strategy
 	// added in a later release joins the rulebook once; one deleted from the rulebook stays deleted.
 	DefaultsSeen []string `json:"defaults_seen"`
@@ -148,6 +151,9 @@ type running struct {
 func (rb Rulebook) Build() ([]running, error) {
 	if rb.CapitalUSD <= 0 || rb.DailyLossUSD <= 0 {
 		return nil, fmt.Errorf("%w: capital_usd and daily_loss_usd must be above 0", ErrBadRulebook)
+	}
+	if f := rb.kellyFraction(); f < 0 || f > KELLY_FRACTION_MAX {
+		return nil, fmt.Errorf("%w: kelly_fraction must sit between 0 and 1", ErrBadRulebook)
 	}
 	if RISK_ORDER[rb.Mode] == 0 {
 		return nil, fmt.Errorf("%w: mode %q is not low, medium or high", ErrBadRulebook, rb.Mode)
@@ -262,7 +268,8 @@ func SaveRulebook(path string, rb Rulebook) error {
 
 // DefaultRulebook is the setup the desk starts with: every built-in strategy, on, in paper.
 func DefaultRulebook() Rulebook {
-	rb := Rulebook{CapitalUSD: DEFAULT_CAPITAL_USD, DailyLossUSD: DEFAULT_DAILY_LOSS_USD, Mode: RISK_HIGH, Strategies: []Config{
+	kelly := DEFAULT_KELLY_FRACTION
+	rb := Rulebook{KellyFraction: &kelly, CapitalUSD: DEFAULT_CAPITAL_USD, DailyLossUSD: DEFAULT_DAILY_LOSS_USD, Mode: RISK_HIGH, Strategies: []Config{
 		defaultFavorites(),
 		defaultWeatherKnown(),
 		defaultWeatherForecast(),
