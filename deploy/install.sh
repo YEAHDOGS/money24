@@ -97,10 +97,12 @@ if ! go_ok; then
   tar -xzf "$tmp/$file" -C "$TOOLS"
 fi
 
-# Later shells (and SSH sessions) find the same tools.
-if ! grep -qsF "$TOOLS" "$PROFILE"; then
-  printf '\n# Money 24 tools (deploy/install.sh)\n%s\n' "$PATH_LINE" >> "$PROFILE"
-fi
+# Later shells (and SSH sessions) find the same tools. A login bash reads ~/.bash_profile instead of
+# ~/.profile when there is one (Arch and EndeavourOS ship one), so the line goes there too.
+for file in "$PROFILE" "$HOME/.bash_profile"; do
+  [ "$file" = "$PROFILE" ] || [ -f "$file" ] || continue
+  grep -qsF "$TOOLS" "$file" || printf '\n# Money 24 tools (deploy/install.sh)\n%s\n' "$PATH_LINE" >> "$file"
+done
 command -v cloudflared >/dev/null || say "cloudflared is not installed: there is no tunnel to your phone until it is (see docs/SERVER.md)."
 
 exec node "$ROOT/scripts/server.js" install "$@"

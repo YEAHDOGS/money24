@@ -24,7 +24,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DESK_PATH, WEB_ENV } from './desk-build.js';
 import { EXIT_RESTART, REQUEST_FILES, crashed, startUpdates, updateState } from './self-update.js';
-import { readRelease } from './updater.js';
+import { envWithGo, goCommand, readRelease } from './updater.js';
 
 const SCRIPT = fileURLToPath(import.meta.url);
 const ROOT = resolve(dirname(SCRIPT), '..');
@@ -280,7 +280,7 @@ function build() {
   for (const { name } of SERVICES) {
     const binary = join(RUN_DIR, name + EXE);
     console.log(`Building ${name}...`);
-    const built = buildStep('go', ['build', '-buildvcs=false', '-o', binary, `./cmd/${name}`], { cwd: ENGINE_DIR, env: { ...process.env, CGO_ENABLED: '0' } });
+    const built = buildStep(goCommand() ?? 'go', ['build', '-buildvcs=false', '-o', binary, `./cmd/${name}`], { cwd: ENGINE_DIR, env: envWithGo({ CGO_ENABLED: '0' }) });
     if (!built) keepEarlier(name, binary);
   }
   console.log('Building the pages...');
