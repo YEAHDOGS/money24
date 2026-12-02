@@ -132,6 +132,55 @@
     "countOne": "1 story",
     "outlets": "{n} outlets",
     "empty": "No storylines yet. Open a story and group it to start one.",
-    "gone": "Its stories have aged off the board."
+    "gone": "Its stories have aged off the board.",
+    "yours": "Your storylines",
+    "engine": "Grouped by Money 24",
+    "engineNote": "Every story Money 24 grouped on its own, most articles first, with the words that tie them."
+  },
+  "tabs": {
+    "story": "Story",
+    "plays": "Plays",
+    "playsCount": "Plays {n}",
+    "label": "Story sections"
+  },
+  "grouping": {
+    "title": "Why these articles are one story",
+    "lead": "Money 24 grouped {articles} articles from {outlets} outlets because their headlines share these words.",
+    "leadNone": "Money 24 grouped {articles} articles from {outlets} outlets by their headlines.",
+    "tags": "Watchlist tags"
+  },
+  "deal": {
+    "lead": "Strategies that fit this story, dealt by Money 24's rules from its numbers, the stock finder's last look and the desk. Tap a card to see why.",
+    "none": "No strategy fits this story yet: it names no instrument with a quote, no clear side and no prediction market.",
+    "loading": "Dealing…",
+    "why": "Why this card",
+    "wins": "Wins when",
+    "loses": "Loses when",
+    "onDesk": "On the desk from this story",
+    "openCard": "Open in Strategies",
+    "prev": "Previous card",
+    "next": "Next card",
+    "position": "{i} of {n}",
+    "coverage": "{articles} articles from {outlets} outlets; attention {attention} and {trend}.",
+    "direct": "{symbol} is the instrument it moves directly: {why}.",
+    "move": "{symbol} is {move} today at {pace} its usual volume.",
+    "terms": "{up} headline words lean up and {down} lean down ({words}).",
+    "bullish": "The story leans up on {symbol}: a call pays if it rises before the option runs out.",
+    "spread": "A spread costs less than the call alone and caps the gain: a fit while the story is still being checked (validity {validity}).",
+    "bearish": "The story leans down on {symbol}: if you hold it, a put caps the loss.",
+    "split": "Headlines split {up} up and {down} down on a loud story: a big move with no clear side is what this pays on.",
+    "strangle": "Cheaper than a straddle, for a move big enough to clear both strikes.",
+    "earnings": "It is an earnings story: the report itself is the move.",
+    "exhausted": "Coverage is fading after {symbol} already moved {move}: the move may be done, and selling premium on both sides fits.",
+    "confirmed": "Volume confirms the story: {symbol} trades at {pace} its usual pace.",
+    "whales": "The desk saw big money on {symbol}: {title}.",
+    "markets": "{n} prediction markets ask about it, the busiest \"{question}\" at {yes}% yes.",
+    "kelly": "Prediction markets give a price for the chance: half Kelly sizes the stake from it.",
+    "crypto": "{symbol} trades around the clock, so a breakout can be caught off-hours.",
+    "finder": {
+      "opened": "The stock finder opened a play on it ({symbol}).",
+      "drafted": "The stock finder drafted a play on it ({symbol}).",
+      "skipped": "The stock finder looked and passed: {why}."
+    }
   }
 }

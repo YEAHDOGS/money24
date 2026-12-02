@@ -17,7 +17,7 @@ const STORE_TRADABLE = 'm24.news.tradable';
 /** @typedef {{symbol:string, relation:string, sign:number, why:string, angle:string, quoted:boolean, price:number, move_pct:number, rel_volume:number}} StoryLink */
 /** @typedef {{id:number, first_seen:string, last_seen:string, title:string, category:string,
  *   angle:{label:string, score:number, bullish:number, bearish:number, terms:{term:string, side:string, n:number}[]},
- *   tags:string[], articles:number, outlets:number,
+ *   tags:string[], words?:string[], articles:number, outlets:number,
  *   attention:{score:number, last_hour:number, prev_hour:number, trend:string},
  *   validity:{score:number, independent:number, primary:boolean, known:number},
  *   from:Place[], about:Place[], links:StoryLink[],

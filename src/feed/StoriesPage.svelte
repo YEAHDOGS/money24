@@ -1,6 +1,8 @@
 <script>
   /**
-   * Stories page: every article about the same event as one row, loudest first.
+   * Stories page: every article about the same event as one row, loudest first. Under Storylines, your own
+   * storylines come first, then every story Money 24 grouped by itself, most articles first, with the words
+   * that tie each one's articles together.
    * Tablet: story types | board. Desktop and up: story types | board | the open story.
    * Phones, phones on their side and portrait desktops: one column; a story opens in place.
    */
@@ -22,6 +24,7 @@
   const CATEGORY_MINE = 'mine'; // your own storylines
   const OPEN_MS = 240;
   const MAX_STAGGER = 14;
+  const MAX_ENGINE = 60; // the stories Money 24 grouped, listed under Storylines
   const LABEL = 'text-[0.62rem] font-bold tracking-[0.18em] text-muted uppercase';
   const FIELD = 'spring min-w-0 rounded-sm border border-line bg-card px-1.5 py-1 text-xs text-white focus-visible:outline focus-visible:outline-neon-red';
 
@@ -35,8 +38,11 @@
   const all = $derived(board?.stories ?? []);
   const wanted = $derived(query.trim().toLowerCase());
   const grouped = $derived(storylines.grouped);
-  const visible = $derived(category === CATEGORY_MINE ? [] : all.filter((s) =>
-    !grouped.has(s.id) && (category === CATEGORY_ALL || s.category === category) && (!wanted || s.title.toLowerCase().includes(wanted) || s.tags.some((t) => t.toLowerCase() === wanted))));
+  const mine = $derived(category === CATEGORY_MINE);
+  const matches = (/** @type {import('./stories-client.svelte.js').Story} */ s) => !wanted || s.title.toLowerCase().includes(wanted) || s.tags.some((t) => t.toLowerCase() === wanted) || (s.words ?? []).includes(wanted);
+  const visible = $derived(mine
+    ? all.filter((s) => !grouped.has(s.id) && matches(s)).sort((a, b) => b.articles - a.articles).slice(0, MAX_ENGINE)
+    : all.filter((s) => !grouped.has(s.id) && (category === CATEGORY_ALL || s.category === category) && matches(s)));
   /** Your storylines that match the search, shown above the board (under All and under Storylines). */
   const lineRows = $derived([CATEGORY_ALL, CATEGORY_MINE].includes(category)
     ? storylines.list.filter((l) => !wanted || l.title.toLowerCase().includes(wanted)).map((line) => ({ line, members: all.filter((s) => line.members.includes(s.id)) }))
@@ -48,7 +54,6 @@
   const movers = $derived(board?.movers ?? []);
   const emptyText = $derived.by(() => {
     if (client.stories.outdated) return strings.emptyOld;
-    if (category === CATEGORY_MINE) return strings.lines.empty;
     if (client.status === 'offline') return feedStrings.emptyOffline;
     return all.length ? strings.emptyFilter : strings.emptyLive;
   });
@@ -83,7 +88,7 @@
 {/snippet}
 
 {#snippet storyItem(/** @type {any} */ story, /** @type {number} */ _i)}
-  <StoryRow {story} {now} open={storyId === story.id} onToggle={() => toggle(story.id)} />
+  <StoryRow {story} {now} open={storyId === story.id} onToggle={() => toggle(story.id)} why={mine} />
   <!-- In place, where there is no third column -->
   {#if storyId === story.id}
     <div id="story-{story.id}" class="border-t border-line bg-card lg:hidden desktop-portrait:block!" transition:slide={{ duration: OPEN_MS, easing: cubicOut }}>
@@ -137,9 +142,19 @@
     </p>
 
     <ol class="list-scroll min-h-0 flex-1 overflow-y-auto">
+      {#if mine}
+        <li class="border-b border-line px-4 pt-3 pb-2 lg:px-6 {LABEL}">{strings.lines.yours}</li>
+        {#if !storylines.list.length}<li class="border-b border-line px-4 py-3 text-xs text-muted lg:px-6">{strings.lines.empty}</li>{/if}
+      {/if}
       {#each lineRows as { line, members } (line.id)}
         <li class="row-far border-b border-line cal-rise"><StorylineRow {line} {members} member={storyItem} /></li>
       {/each}
+      {#if mine && visible.length}
+        <li class="border-b border-line px-4 pt-4 pb-2 lg:px-6">
+          <span class="block {LABEL}">{strings.lines.engine}</span>
+          <span class="mt-1 block text-xs leading-snug text-muted">{strings.lines.engineNote}</span>
+        </li>
+      {/if}
       {#each visible as story, i (story.id)}
         <li class="row-far border-b border-line {i < MAX_STAGGER ? 'cal-rise' : ''}" style:--i={i}>{@render storyItem(story, i)}</li>
       {/each}

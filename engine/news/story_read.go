@@ -231,7 +231,7 @@ func (r *storyReader) read(c *cluster, now time.Time, quotes map[string]market.T
 	}
 	s := Story{
 		ID: c.id, FirstSeen: first.SeenAt, LastSeen: last.SeenAt, Title: strings.TrimSpace(headline(named.Title)), Lang: named.lang,
-		Articles: len(c.members), Category: r.category(c), Angle: r.angle(c), Tags: tags(c), Markets: c.bets, Spark: c.spark,
+		Articles: len(c.members), Category: r.category(c), Angle: r.angle(c), Tags: tags(c), Words: c.sharedWords(), Markets: c.bets, Spark: c.spark,
 	}
 	outlets, recent, known, keys := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}
 	from, about := map[string]int{}, map[string]int{}

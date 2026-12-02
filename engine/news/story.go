@@ -24,6 +24,7 @@ const (
 	MIN_SHARED_TAGGED = 2
 	SIM_SURE          = 0.8  // overlap high enough to join whatever the count
 	PROFILE_MIN_SIZE  = 3    // a story this big also has a profile: the words most of its headlines use
+	MAX_STORY_WORDS   = 8    // the shared words a story shows as why its articles group
 	PROFILE_SHARE     = 0.2  // a profile word is in at least this share of the story's headlines
 	PROFILE_FIT       = 0.6  // share of a headline's words found in the profile, to join by profile
 	PROFILE_FIT_PLAIN = 0.75 // and with no tag in common
@@ -141,6 +142,7 @@ type Story struct {
 	Category  string    `json:"category"`
 	Angle     Angle     `json:"angle"`
 	Tags      []string  `json:"tags"`
+	Words     []string  `json:"words"` // why its articles are one story: the headline words most of them share, commonest first
 	Articles  int       `json:"articles"`
 	Outlets   int       `json:"outlets"`
 	Attention Attention `json:"attention"`
@@ -194,6 +196,13 @@ func (c *cluster) profile() []string {
 	}
 	sort.Strings(out)
 	return out
+}
+
+// sharedWords is the profile, commonest first, at most MAX_STORY_WORDS: what the page shows as why the articles group.
+func (c *cluster) sharedWords() []string {
+	words := c.profile()
+	sort.SliceStable(words, func(i, j int) bool { return c.counts[words[i]] > c.counts[words[j]] })
+	return words[:min(len(words), MAX_STORY_WORDS)]
 }
 
 func sharesTag(a, b []string) bool {

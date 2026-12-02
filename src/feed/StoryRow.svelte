@@ -2,7 +2,8 @@
   /**
    * One story on the board: its picture with how loud it is on the corner, its headline, what kind
    * of story it is, which way it leans, how many outlets carry it, and coverage set against
-   * trading volume. The whole row is one button that opens the story.
+   * trading volume. The whole row is one button that opens the story. With why, it also names the
+   * headline words that made its articles one story.
    */
   import TrendingUp from '@lucide/svelte/icons/trending-up';
   import TrendingDown from '@lucide/svelte/icons/trending-down';
@@ -17,12 +18,13 @@
   const SPARK_HEIGHT = 10;
   const TREND_ICONS = { rising: TrendingUp, steady: Minus, fading: TrendingDown };
   const MAX_TAGS = 3;
+  const MAX_WHY_WORDS = 6;
   const QUIET_READINGS = ['quiet', 'none'];
   const CHIP = 'rounded-sm border px-1.5 py-px text-[0.68rem] font-bold tracking-wider uppercase';
   const READING = 'rounded-sm border px-1.5 py-px text-[0.62rem] font-bold tracking-wider whitespace-nowrap uppercase';
 
-  /** @type {{ story: import('./stories-client.svelte.js').Story, open: boolean, now: number, onToggle: () => void }} */
-  let { story, open, now, onToggle } = $props();
+  /** @type {{ story: import('./stories-client.svelte.js').Story, open: boolean, now: number, onToggle: () => void, why?: boolean }} */
+  let { story, open, now, onToggle, why = false } = $props();
 
   const angle = $derived(ANGLE_CLASSES[story.angle.label] ?? ANGLE_CLASSES.unclear);
   const Trend = $derived(TREND_ICONS[story.attention.trend] ?? Minus);
@@ -61,6 +63,9 @@
         <span class="rounded-sm bg-white/8 px-1.5 py-px font-mono text-[0.68rem] font-semibold tracking-wider text-white/80 max-sm:hidden">{tag}</span>
       {/each}
     </span>
+    {#if why && story.words?.length}
+      <span class="mt-1 block truncate text-xs text-muted">{story.articles} {story.articles === 1 ? strings.article : strings.articles} · <span class="font-mono text-white/75">{story.words.slice(0, MAX_WHY_WORDS).join(' · ')}</span></span>
+    {/if}
   </span>
 
   <span class="flex flex-col items-end gap-1.5 pt-0.5">
