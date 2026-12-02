@@ -6,5 +6,14 @@
     "tray": { "label": "Tray", "hint": "Minimize to an icon in the system tray; click it to bring the window back" }
   },
   "note": "Closing the window quits the app. Nothing stays running.",
-  "failed": "Could not save the choice."
+  "failed": "Could not save the choice.",
+  "server": {
+    "label": "Server address",
+    "placeholder": "https://…",
+    "save": "Connect",
+    "hint": "The Money 24 server this app opens, on your private network. Leave it empty to forget it.",
+    "saved": "Saved. Opening the server…",
+    "cleared": "Forgotten. The app opens its own pages next time.",
+    "failed": "Not saved: the address must start with https://"
+  }
 }

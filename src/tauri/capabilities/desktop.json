@@ -1,9 +1,9 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "desktop-client",
-  "description": "The desktop client's settings (src/client.rs), from the server's desk here or online",
+  "description": "The desktop client's settings (src/client.rs), from the app's own pages and the desk of the server on this machine; a saved server's desk is granted the same when the window opens it",
   "platforms": ["windows", "macOS", "linux"],
   "windows": ["main"],
-  "remote": { "urls": ["http://127.0.0.1:8025/*", "https://money24.dogs.red/*"] },
-  "permissions": ["allow-client-settings", "allow-set-minimize-to-tray"]
+  "remote": { "urls": ["http://127.0.0.1:8025/*"] },
+  "permissions": ["allow-client-settings", "allow-set-minimize-to-tray", "allow-set-server-url"]
 }
