@@ -539,6 +539,96 @@
     ]
   },
   {
+    "id": "half-kelly",
+    "name": "Half-Kelly Sizing",
+    "suit": "shield",
+    "rarity": "rare",
+    "market": "prediction",
+    "tagline": "Bet in proportion to your edge, and only half of what the math allows.",
+    "movie": "A card counter who knows the deck is slightly in their favor. Bet too little and the edge barely pays; bet too much and one bad shoe wipes them out. Kelly is the bet in between, and the pros bet half of it because they are never sure their count is right.",
+    "steps": [
+      "Write down the chance you win and what a win pays. A 90 cent contract that pays a dollar wins 10 cents for every 90 risked.",
+      "Full Kelly stakes (chance − price) ÷ (1 − price) of the bankroll. At 93% against 90 cents with the fee, that is about a quarter of it.",
+      "Stake half of that, and never more than the strategy's own cap. No edge, no bet.",
+      "Money 24 does this on the Kalshi desk for every strategy that gives a chance, and warns on any play staked past half Kelly at the DOGS odds."
+    ],
+    "wins": "Over many bets the bankroll grows about as fast as it can for the edge you really have.",
+    "loses": "The chance was wrong. Kelly only multiplies the estimate it is given, and at twice Kelly even a winning edge stops growing.",
+    "stats": {
+      "risk": 1,
+      "reward": 3,
+      "skill": 3
+    },
+    "hold": "Every bet",
+    "sources": [
+      {
+        "kind": "guide",
+        "label": "Kelly criterion, hft.md lesson 20: f* = p − q/b, half Kelly in practice",
+        "url": "https://hft.md/learn/kelly/"
+      },
+      {
+        "kind": "study",
+        "label": "Kelly (1956), A New Interpretation of Information Rate, Bell System Technical Journal",
+        "url": "https://doi.org/10.1002/j.1538-7305.1956.tb03809.x"
+      },
+      {
+        "kind": "guide",
+        "label": "Kelly criterion, Wikipedia",
+        "url": "https://en.wikipedia.org/wiki/Kelly_criterion"
+      }
+    ]
+  },
+  {
+    "id": "make-the-market",
+    "name": "Make the Market",
+    "suit": "edge",
+    "rarity": "legendary",
+    "market": "prediction",
+    "tagline": "Quote both sides, earn the spread, and learn from every fill.",
+    "movie": "The bookmaker who takes bets on both teams. They do not need to know who wins: they price it fairly, keep a little on every ticket, and shift the line the moment the sharp money shows up.",
+    "steps": [
+      "Work out a fair price, and quote a bid below it and an ask above it. The less you know, the wider the gap.",
+      "When you are holding too much, lean both quotes the other way so the next trade takes it off you.",
+      "Treat every fill as news: three buyers in a row means the price is probably higher. Move your quotes, and widen if you are getting picked off.",
+      "Each fill earns half the spread, minus how far the price runs against you afterwards, minus fees. Money 24 only takes prices today; quoting on paper is next."
+    ],
+    "wins": "Most of the people trading with you have no special information, so the spread is yours.",
+    "loses": "Someone knows more. Informed traders hit stale quotes first, and a slow quoter is the one they hit.",
+    "stats": {
+      "risk": 4,
+      "reward": 3,
+      "skill": 5
+    },
+    "hold": "Minutes, flat before the result",
+    "sources": [
+      {
+        "kind": "guide",
+        "label": "What a market maker does, hft.md lesson 17: width follows uncertainty, quotes skew against inventory",
+        "url": "https://hft.md/learn/market-making/"
+      },
+      {
+        "kind": "guide",
+        "label": "Market-making cases and the dice game, hft.md lessons 18 and 19",
+        "url": "https://hft.md/learn/market-making-cases/"
+      },
+      {
+        "kind": "guide",
+        "label": "Inside high-frequency trading, hft.md lesson 21: per-fill edge, queue position, adverse selection",
+        "url": "https://hft.md/learn/hft/"
+      },
+      {
+        "kind": "study",
+        "label": "Glosten and Milgrom (1985), Bid, ask and transaction prices in a specialist market with heterogeneously informed traders, Journal of Financial Economics",
+        "url": "https://doi.org/10.1016/0304-405X(85)90044-3"
+      },
+      {
+        "kind": "study",
+        "label": "Avellaneda and Stoikov (2008), High-frequency trading in a limit order book, Quantitative Finance",
+        "url": "https://doi.org/10.1080/14697680701381228"
+      }
+    ]
+  },
+  {
     "id": "meme-launches",
     "name": "Meme Coin Launches",
     "suit": "wild",
