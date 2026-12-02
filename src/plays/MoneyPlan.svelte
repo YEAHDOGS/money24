@@ -54,7 +54,7 @@
 
 {#if plan}
   {#if figures}
-    <dl class="grid grid-cols-2 gap-x-4 gap-y-2 @lg:grid-cols-4">
+    <dl class="grid grid-cols-2 gap-x-4 gap-y-2 @3xl:grid-cols-4">
       {#each [['in', plan.in_usd, 'out', usd], ['back', plan.back_usd, 'back', usd], ['gain', plan.gain_usd, 'gain', pnl], ['loss', -plan.loss_usd, 'loss', pnl]] as [key, value, tone, format] (key)}
         <div class="min-w-0 rounded-sm border border-line bg-card px-2.5 py-2">
           <dt class="truncate text-[0.62rem] font-bold tracking-wider text-muted uppercase tv:text-sm">{T.figures[key]}</dt>
