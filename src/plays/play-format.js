@@ -28,6 +28,22 @@ const ENTRY_TIME = 'time'; // an entry order that waits on the clock, not the pr
 
 const WHEN_FORMAT = new Intl.DateTimeFormat('en-US', { timeZone: MARKET_TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const SHORT_WHEN_FORMAT = new Intl.DateTimeFormat('en-US', { timeZone: MARKET_TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' });
+const MS_PER_SECOND = 1000;
+const MS_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR * MS_PER_MINUTE;
+const DAYS_PER_WEEK = 7;
+const DAYS_PER_MONTH = 30; // near enough for "2 months ago"
+const DAYS_PER_YEAR = 365;
+const RELATIVE_FORMAT = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+/** The units a time from now is told in, largest first, with each one's length in milliseconds. */
+const RELATIVE_UNITS = /** @type {[Intl.RelativeTimeFormatUnit, number][]} */ ([
+  ['year', DAYS_PER_YEAR * MS_PER_DAY],
+  ['month', DAYS_PER_MONTH * MS_PER_DAY],
+  ['week', DAYS_PER_WEEK * MS_PER_DAY],
+  ['day', MS_PER_DAY],
+  ['hour', MINUTES_PER_HOUR * MS_PER_MINUTE],
+  ['minute', MS_PER_MINUTE],
+  ['second', MS_PER_SECOND],
+]);
 const CLOCK_FORMAT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 
 /**
@@ -125,6 +141,17 @@ export function age(/** @type {string} */ iso, /** @type {number} */ now) {
   const h = Math.floor(m / MINUTES_PER_HOUR);
   if (h >= HOURS_PER_DAY * 2) return `${Math.floor(h / HOURS_PER_DAY)}d`;
   return `${h}h ${m % MINUTES_PER_HOUR}m`;
+}
+
+/**
+ * How far a time is from now, in words: "(2 days ago)", "(in 4 hours)", "(now)". The largest whole unit,
+ * from seconds up to years, in the reader's own language.
+ */
+export function fromNow(/** @type {string} */ iso, /** @type {number} */ now = Date.now()) {
+  const ms = Date.parse(iso) - now;
+  if (!Number.isFinite(ms)) return '';
+  const unit = RELATIVE_UNITS.find(([, size]) => Math.abs(ms) >= size) ?? RELATIVE_UNITS[RELATIVE_UNITS.length - 1];
+  return `(${RELATIVE_FORMAT.format(Math.round(ms / unit[1]), unit[0])})`;
 }
 
 /** True for puts: the stock has to fall. */

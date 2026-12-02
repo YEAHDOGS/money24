@@ -108,11 +108,15 @@
    `white` is the page's ink, not a color: text-white, bg-white/5 and border-white/10 are text and tints
    in the page's foreground, so in light mode they turn black. Text on a red fill uses text-app instead,
    which flips the other way (dark on red becomes light on red). Every text token passes WCAG AA (4.5:1)
-   on --color-app and --color-card. */
+   on --color-app and --color-card.
+   A page with a second navigation bar (the tabs along the bottom of News, Plays, Markets and the desk) wears
+   that bar in the other theme: class theme-flip. On a dark page it takes the light tokens below; on a light
+   page, the dark ones after them. It sets its own bg-app and text-white so they resolve to its tokens. */
 :root {
   color-scheme: dark;
 }
-html[data-theme='light'] {
+html[data-theme='light'],
+html:not([data-theme='light']) .theme-flip {
   color-scheme: light;
   /* The page's ink: text-white, bg-white/5 tints, borders. Black, so its 55% tints still pass AA. */
   --color-white: #000;
@@ -179,4 +183,27 @@ html[data-theme='light'] {
   --art-lines: repeating-linear-gradient(115deg, transparent 0 14px, rgb(0 0 0 / 5%) 14px 15px);
   --art-scrim: linear-gradient(180deg, rgb(244 244 247 / 5%) 0%, rgb(244 244 247 / 45%) 55%, rgb(244 244 247 / 92%) 100%);
   --art-veil: linear-gradient(90deg, rgb(244 244 247 / 92%) 0%, rgb(244 244 247 / 78%) 45%, rgb(244 244 247 / 30%) 100%);
+}
+
+/* The dark theme again, for a theme-flip bar on a light page (see above): the @theme colors, by name. */
+html[data-theme=light] .theme-flip {
+  color-scheme: dark;
+  --color-white: #fff;
+  --color-neon-red: #ff3344;
+  --color-neon-red-faint: rgb(255 51 68 / 15%);
+  --color-app: #050508;
+  --color-card: #0e0e12;
+  --color-card-hover: #14141a;
+  --color-muted: #8e8e9f;
+  --color-line: rgb(255 255 255 / 9%);
+  --color-kind-news: #7cc4ff;
+  --color-kind-filing: #ffcf5c;
+  --color-kind-insider: #c9a2ff;
+  --color-kind-central-bank: #5fe3b4;
+  --color-kind-macro: #ff9d66;
+  --color-ok: #4ade80;
+  --color-warn: #fbbf24;
+  --color-bad: #ff5566;
+  --color-tour: #c9a0ff;
+  --color-paper: #6ec1ff;
 }

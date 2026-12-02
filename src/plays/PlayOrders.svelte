@@ -6,7 +6,7 @@
    */
   import { onMount } from 'svelte';
   import strings from './strings.json';
-  import { price, usd, pnl, age } from './play-format.js';
+  import { price, usd, pnl, age, fromNow } from './play-format.js';
   import { orders } from './orders.js';
 
   const T = strings.orders;
@@ -81,7 +81,7 @@
       {#if o.note}
         <span class="col-span-2 text-[0.7rem] leading-snug text-muted">{o.note}</span>
       {:else}
-        <time class="col-span-2 font-mono text-[0.7rem] tabular-nums text-muted" datetime={o.at}>{o.at ? exact(o.at) : T.noTime}</time>
+        <time class="col-span-2 font-mono text-[0.7rem] tabular-nums text-muted" datetime={o.at}>{o.at ? `${exact(o.at)} ${fromNow(o.at, now)}` : T.noTime}</time>
       {/if}
     </li>
   {/each}

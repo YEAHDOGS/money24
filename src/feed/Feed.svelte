@@ -160,7 +160,7 @@
   </main>
 
   <!-- TAB BAR: bottom of every screen, within thumb reach on phones -->
-  <nav data-tour="news-tabs" class="border-t border-line" aria-label={strings.views}>
+  <nav data-tour="news-tabs" class="theme-flip bg-app text-white border-t border-line" aria-label={strings.views}>
     <div class="relative mx-auto grid max-w-7xl ultrawide:max-w-none" role="tablist" style:grid-template-columns="repeat({TABS.length}, minmax(0, 1fr))">
       <!-- One marker slides between tabs -->
       <span class="pointer-events-none absolute top-0 left-0 h-0.5 bg-neon-red transition-transform duration-300 ease-out" style:width="{PERCENT / TABS.length}%" style:transform="translateX({activeIndex * PERCENT}%)"></span>
