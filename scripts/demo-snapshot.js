@@ -4,6 +4,7 @@
 //   plays.json, preview/   every play with its report, the link history, the rulebook, the AI
 //                          providers (names only, never keys), the stake dial at every size, and
 //                          each play's curve: since its entry, and backtested from BACKTEST_FROM
+//   daily.json             the paper record by day: what the Plays page's profit and loss is summed from
 //   trading.json           the journal and the source catalog
 //   news.json              recent headlines, the calendar, the poll setting and the network meter
 //   stories.json           the tradable stories board and the world map: what Home and the Stories tab open on
@@ -29,6 +30,7 @@ const STORIES_DIR = join(DEMO_DIR, 'stories');
 const DEFAULT_RUNNER = 'http://127.0.0.1:8025';
 const DEFAULT_NEWS = 'http://127.0.0.1:8024';
 const PLAYS_FILE = 'plays.json';
+const DAILY_FILE = 'daily.json';
 const TRADING_FILE = 'trading.json';
 const NEWS_FILE = 'news.json';
 const STORIES_FILE = 'stories.json';
@@ -41,6 +43,7 @@ const RIBBON_FILE = join(ROOT, 'src', 'home', 'ribbon.json');
 const RIBBON_MAX = 30; // the most symbols the runner quotes in one request
 const PLAY_OPEN = 'armed'; // a play running on the desk
 const PREVIEW_BATCH = 8;
+const PREVIEW_SIZES_MAX = 64; // the most dial sizes recorded for one play
 const JOURNAL_LIMIT = 300;
 const NEWS_LIMIT = 400;
 // The stories page's own limit (BOARD_LIMIT in src/feed/stories-client.svelte.js), and how much of a story is kept.
@@ -86,18 +89,23 @@ function emptyDir(/** @type {string} */ dir) {
   for (const f of readdirSync(dir)) rmSync(join(dir, f));
 }
 
-/** The dial's view at each size, keeping only what a resize changes (the page merges it onto the play). */
+/**
+ * The dial's view at each recorded size, keeping only what a resize changes (the page merges it onto the play).
+ * The page snaps to the nearest recorded size, so a dial with thousands of sizes (a coin) is sampled.
+ */
 async function previews(/** @type {{play: any, report: any}} */ item) {
   const { min_units: min, slider_max: max } = item.report.sizing;
   const top = Math.max(max, min + 1);
+  const step = Math.max(1, Math.ceil((top - min) / PREVIEW_SIZES_MAX));
+  const wanted = [];
+  for (let u = min; u <= top; u += step) wanted.push(u);
   /** @type {Record<number, any>} */
   const sizes = {};
-  for (let u = min; u <= top; u += PREVIEW_BATCH) {
-    const batch = [];
-    for (let k = u; k < u + PREVIEW_BATCH && k <= top; k++) batch.push(k);
+  for (let i = 0; i < wanted.length; i += PREVIEW_BATCH) {
+    const batch = wanted.slice(i, i + PREVIEW_BATCH);
     const got = await Promise.all(batch.map((k) => get(runner, `/api/plays/${encodeURIComponent(item.play.id)}/preview?units=${k}`)));
-    got.forEach((p, i) => {
-      sizes[batch[i]] = { play: { qty: p.play.qty, ladder: p.play.ladder, runner: p.play.runner }, report: p.report };
+    got.forEach((p, n) => {
+      sizes[batch[n]] = { play: { qty: p.play.qty, ladder: p.play.ladder, runner: p.play.runner }, report: p.report };
     });
   }
   return sizes;
@@ -107,6 +115,9 @@ async function recordPlays(/** @type {string} */ takenAt) {
   const items = await get(runner, '/api/plays');
   if (!items.length) throw new Error('the runner has no plays to record. Paste a few links on the plays board first');
   const [links, rules, providers] = await Promise.all([get(runner, '/api/plays/links'), get(runner, '/api/plays/rules'), get(runner, '/api/plays/ai')]);
+  // A runner from before the record by day leaves the last recording of it in place.
+  const daily = await get(runner, '/api/plays/daily').catch(() => null);
+  if (daily) write(DEMO_DIR, DAILY_FILE, daily);
   /** @type {Record<string, any>} */
   const curves = {};
   for (const item of items) {

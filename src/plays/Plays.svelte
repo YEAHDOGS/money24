@@ -1,7 +1,9 @@
 <script>
   /**
-   * Money 24 Plays: the home screen. Every play with what has to happen for it to pay, a link inbox
-   * that turns a pasted Robinhood or Webull link into a trade at once, and the rulebook.
+   * Money 24 Plays: everything that is active, in one place. The profit and loss across the top (by day,
+   * week, month, year or all time, for the paper or the real account), every play with what has to happen
+   * for it to pay, the same plays by day, a link inbox that turns a pasted Robinhood or Webull link into a
+   * trade at once, and the rulebook.
    * Wide screens: rail (inbox, history) | plays | detail, split by 1px lines.
    * Phones: one pane at a time with tabs at the bottom. Phones on their side: icon rail | list | detail.
    */
@@ -15,6 +17,10 @@
   import Terminal from '@lucide/svelte/icons/terminal';
   import PlayCard from './PlayCard.svelte';
   import PlayDetail from './PlayDetail.svelte';
+  import PnlBar from './PnlBar.svelte';
+  import DayLedger from './DayLedger.svelte';
+  import pnlStrings from './pnl.json';
+  import { ACCOUNTS, ACCOUNT_PAPER, PERIODS, PERIOD_DAY, STORE_ACCOUNT, STORE_PERIOD, demoDaily, readDaily } from './pnl.js';
   import RulesEditor from './RulesEditor.svelte';
   import AppHeader from '../lib/AppHeader.svelte';
   import AppFooter from '../lib/AppFooter.svelte';
@@ -50,6 +56,11 @@
   const PLAY_PARAM = 'play'; // plays.html?play=<id> opens on that play (Home's open positions link here)
   const FILTER_ALL = 'all';
   const FILTERS = [FILTER_ALL, 'armed', 'draft', 'closed'];
+  const FILTER_DAYS = 'days'; // the same plays grouped by the day their money moved
+  const RECORD_POLL_MS = 15000; // how often the profit and loss is read again
+  const STATUS_CONNECTING = 'connecting';
+  const STATUS_DEMO = 'demo';
+  const STATUS_OFFLINE = 'offline';
   /** @type {Intl.DateTimeFormatOptions} */
   const DEMO_DATE = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' };
 
@@ -62,6 +73,42 @@
   let tab = $state(linkedId ? TAB_PLAY : TAB_PLAYS);
   let filter = $state(FILTER_ALL);
   let selectedId = $state(linkedId);
+  /** @type {import('./pnl.js').Daily | null} the paper record by day; null until it is read */
+  let record = $state.raw(null);
+  let period = $state(pickFrom(PERIODS, stored(STORE_PERIOD, PERIOD_DAY)));
+  let account = $state(pickFrom(ACCOUNTS, stored(STORE_ACCOUNT, ACCOUNT_PAPER)));
+
+  /** A saved choice when it is still one of the choices, else the first. */
+  function pickFrom(/** @type {string[]} */ choices, /** @type {string} */ saved) {
+    return choices.includes(saved) ? saved : choices[0];
+  }
+
+  /** Keeps a choice for the next visit. Not persisted where storage is missing; still used for this one. */
+  function remember(/** @type {string} */ key, /** @type {string} */ value) {
+    try {
+      localStorage.setItem(key, value);
+    } catch {
+      // private mode, some WebViews
+    }
+  }
+
+  // The record follows the runner: read when the page connects, then on a slow clock. The demo reads its recording once.
+  $effect(() => {
+    const [status, base] = [client.status, runnerUrl];
+    if (status === STATUS_CONNECTING) return;
+    if (status === STATUS_DEMO) {
+      demoDaily().then((r) => { record = r; });
+      return;
+    }
+    const request = new AbortController();
+    const read = () => readDaily(base, request.signal).then((r) => { record = r; }).catch(() => {});
+    read();
+    const timer = setInterval(read, RECORD_POLL_MS);
+    return () => {
+      clearInterval(timer);
+      request.abort();
+    };
+  });
 
   function saveRunner(/** @type {string} */ url, /** @type {string} */ secret) {
     try {
@@ -134,6 +181,10 @@
           {strings.filters[f]} <span class="font-mono tabular-nums text-muted">{f === FILTER_ALL ? client.items.length : counts[f] ?? 0}</span>
         </button>
       {/each}
+      <button type="button" aria-pressed={filter === FILTER_DAYS} onclick={() => { filter = filter === FILTER_DAYS ? FILTER_ALL : FILTER_DAYS; }}
+        class="spring rounded-sm border px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:border-neon-red {filter === FILTER_DAYS ? 'border-neon-red bg-white/5 text-white' : 'border-line text-white/55 hover:text-white'}">
+        {pnlStrings.byDay}
+      </button>
       <a href={demoHref(JOURNAL_PAGE)} class="spring ml-auto flex items-center gap-1 rounded-sm border border-line px-2 py-0.5 text-[0.68rem] font-bold tracking-wider text-white/70 uppercase hover:text-white focus-visible:border-neon-red focus-visible:outline-none">
         <ScrollText class="size-3" aria-hidden="true" />{strings.journal}
       </a>
@@ -151,15 +202,19 @@
         </button>
       {/if}
     </div>
-    <ul class="list-scroll min-h-0 flex-1 divide-y divide-line overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
-      {#each visible as item (item.play.id)}
-        <li>
-          <PlayCard {item} selected={!detailIsRules && selected?.play.id === item.play.id} onPick={() => pick(item.play.id)} />
-        </li>
-      {:else}
-        <li class="px-5 py-10 text-sm text-muted">{client.status === 'offline' ? strings.offlineHint : strings.empty}</li>
-      {/each}
-    </ul>
+    {#if filter === FILTER_DAYS}
+      <DayLedger {record} offline={client.status === STATUS_OFFLINE} selectedId={detailIsRules ? '' : selected?.play.id ?? ''} onPick={pick} />
+    {:else}
+      <ul class="list-scroll min-h-0 flex-1 divide-y divide-line overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
+        {#each visible as item (item.play.id)}
+          <li>
+            <PlayCard {item} selected={!detailIsRules && selected?.play.id === item.play.id} onPick={() => pick(item.play.id)} />
+          </li>
+        {:else}
+          <li class="px-5 py-10 text-sm text-muted">{client.status === 'offline' ? strings.offlineHint : strings.empty}</li>
+        {/each}
+      </ul>
+    {/if}
   </section>
 {/snippet}
 
@@ -188,7 +243,13 @@
 {/snippet}
 
 <div class="flex h-dvh w-full flex-col">
-<AppHeader page="plays" status={client.status} />
+<AppHeader page="plays" />
+<!-- A demo recorded before the record existed has none to show: no bar, rather than one that never loads. -->
+{#if record || client.status !== STATUS_DEMO}
+  <PnlBar {record} {period} {account} {now}
+    onPeriod={(p) => { period = p; remember(STORE_PERIOD, p); }}
+    onAccount={(a) => { account = a; remember(STORE_ACCOUNT, a); }} />
+{/if}
 
 {#if mode === MODE_WIDE}
   <div class="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-[12rem_15rem_minmax(0,1fr)] border-line select-text lg:grid-cols-[16rem_20rem_minmax(0,1fr)] xl:border-x desktop-portrait:grid-cols-[16rem_minmax(0,1fr)]! desktop-portrait:grid-rows-[minmax(0,36%)_minmax(0,1fr)] ultrawide:max-w-none ultrawide:grid-cols-[22rem_28rem_minmax(0,1fr)]">

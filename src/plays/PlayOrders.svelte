@@ -14,7 +14,7 @@
   /** @type {Intl.DateTimeFormatOptions} */
   const EXACT = { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short' };
   const STATUS_CLASS = {
-    made: 'border-line text-white/70', not_placed: 'border-line text-muted', working: 'border-paper text-paper', scheduled: 'border-paper text-paper',
+    made: 'border-line text-white/70', not_placed: 'border-line text-muted', resting: 'border-warn text-warn', lapsed: 'border-line text-muted', working: 'border-paper text-paper', scheduled: 'border-paper text-paper',
     filled: 'border-ok text-ok', triggered: 'border-bad text-bad', cancelled: 'border-line text-muted',
   };
 
@@ -78,7 +78,11 @@
         {#if o.pnl !== undefined && o.kind !== 'made'}<span class="font-mono text-xs tabular-nums {o.pnl < 0 ? 'text-bad' : 'text-ok'}">{pnl(o.pnl)}</span>{/if}
       </span>
       <span class="rounded-sm border px-1.5 py-px text-[0.6rem] font-bold tracking-wider whitespace-nowrap uppercase {STATUS_CLASS[o.status] ?? (o.pnl !== undefined && o.pnl < 0 ? STATUS_CLASS.triggered : STATUS_CLASS.filled)}">{T.status[o.status] ?? strings.fillReasons[o.status] ?? o.status}</span>
-      <time class="col-span-2 font-mono text-[0.7rem] tabular-nums text-muted" datetime={o.at}>{o.at ? exact(o.at) : T.noTime}</time>
+      {#if o.note}
+        <span class="col-span-2 text-[0.7rem] leading-snug text-muted">{o.note}</span>
+      {:else}
+        <time class="col-span-2 font-mono text-[0.7rem] tabular-nums text-muted" datetime={o.at}>{o.at ? exact(o.at) : T.noTime}</time>
+      {/if}
     </li>
   {/each}
 </ol>

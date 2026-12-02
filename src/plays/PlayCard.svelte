@@ -4,7 +4,7 @@
    * make and lose, and how many rules it is failing or broke on its way to the desk.
    */
   import strings from './strings.json';
-  import { needsLine, failing, pct, pnl, usd, realized } from './play-format.js';
+  import { entryLine, needsLine, failing, pct, pnl, usd, realized } from './play-format.js';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import PlaySchedule from './PlaySchedule.svelte';
 
@@ -19,6 +19,7 @@
   const broke = $derived(play.broke_rules?.length ?? 0);
   const made = $derived(realized(play));
   const STATUS_ACTIVE = 'armed'; // trading right now
+  const entry = $derived(entryLine(play));
   const showMade = $derived(play.status !== 'draft' && (play.result || play.fills?.length));
 </script>
 
@@ -40,6 +41,7 @@
     {#if showMade}
       <span class={made < 0 ? 'text-bad' : 'text-ok'}>{pnl(made)}{play.result ? '' : ' …'}</span>
     {/if}
+    {#if entry}<span class={play.entry_order?.lapsed ? 'text-muted' : 'text-warn'} title={play.entry_order?.why}>{entry}</span>{/if}
     <span class="text-ok">{strings.card.maxProfit} +{usd(report.payoff.max_profit_usd)}</span>
     <span class="text-bad">{strings.card.plannedLoss} −{usd(report.payoff.planned_loss_usd)}</span>
     {#if play.found_by}<span class="rounded-sm border border-neon-red/60 px-1.5 text-[0.62rem] font-bold tracking-wider text-neon-red uppercase" title={strings.card.foundNote}>{strings.card.found}</span>{/if}

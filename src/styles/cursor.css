@@ -1,0 +1,23 @@
+/* The mouse says what can be pressed: the hand on anything clickable, the plain arrow on everything else,
+   text included. Only a field you type in keeps the text cursor. Tailwind's own default leaves buttons
+   on the arrow, so this is set once here. Imported by every stylesheet
+   entry: src/app.css (landing), src/feed/feed.css (the app pages) and src/terms/terms.css.
+   In the base layer, so a cursor utility on one element still wins. */
+@layer base {
+  html {
+    cursor: default;
+  }
+  :where(a[href], button, summary, select, label[for], [role="button"], [role="tab"], [role="radio"], [role="switch"],
+    [role="checkbox"], [role="menuitem"], [role="option"], input[type="checkbox"], input[type="radio"],
+    input[type="range"], input[type="submit"], input[type="button"], input[type="file"]) {
+    cursor: pointer;
+  }
+  :where(button, select, input):disabled,
+  :where([aria-disabled="true"]) {
+    cursor: default;
+  }
+  :where(input:not([type]), input[type="text"], input[type="url"], input[type="search"], input[type="number"],
+    input[type="password"], input[type="email"], input[type="tel"], textarea, [contenteditable="true"]) {
+    cursor: text;
+  }
+}

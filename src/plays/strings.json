@@ -490,7 +490,6 @@
       "extremely_volatile": "Extremely volatile",
       "time_sl": "Time stop-loss"
     },
-    "notYet": "Not entered",
     "none": "None",
     "stopsByRule": "Stop-losses 2 and 3 come from the \"stop climbs\" rule: the entry after exit 1, then exit 1 after exit 2.",
     "curve": "How the play went",
@@ -523,7 +522,9 @@
       "model": "Replayed over prices worked out from the stock's candles at the planned volatility."
     },
     "caution": "When one candle touched both the stop and an exit, the stop is counted first. Fills are assumed at the stop and exit prices; a thin contract may not give them.",
-    "demoOnly": "The demo holds one recorded backtest per play."
+    "demoOnly": "The demo holds one recorded backtest per play.",
+    "amountWaiting": "Waiting on the entry",
+    "entryWhy": "Entry order"
   },
   "journal": "Journal",
   "deck": "Deck",
@@ -552,7 +553,9 @@
       "scheduled": "Scheduled",
       "filled": "Filled",
       "triggered": "Triggered",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "resting": "Resting",
+      "lapsed": "Lapsed"
     },
     "wrongTitle": "What went wrong",
     "wrong": {
@@ -586,5 +589,11 @@
       "thin": "It would take about {copies} matching contracts. Offer it to the priority list only, and rotate the rest to neighbors.",
       "closed": "Open interest or volume is too small for even one player. It is never offered to the crowd."
     }
+  },
+  "entryOrder": {
+    "limit": "Limit {limit} · waiting",
+    "limitAsk": "Limit {limit} · ask {ask}",
+    "time": "Enters {when}",
+    "lapsed": "Entry lapsed"
   }
 }

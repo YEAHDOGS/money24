@@ -508,6 +508,8 @@ func main() {
 	go playService.RunCrypto(ctx)
 	// The flow desk follows the most premium traded in the most traded options, through the stock session.
 	go playService.RunFlow(ctx)
+	// Every draft waits on an entry order (a limit price or a time); this enters each one when it is due.
+	go playService.RunEntries(ctx)
 	// The scout looks for short-term option plays every minute of the session and follows each to its outcome.
 	go playService.RunScout(ctx)
 	// The broker: with Alpaca paper keys in .env, every desk trade is also placed as a real paper order,

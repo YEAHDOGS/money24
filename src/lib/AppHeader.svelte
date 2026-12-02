@@ -2,10 +2,10 @@
   /**
    * The one header every Money 24 page wears, the Terms of Use included: the work-in-progress
    * notice, then the wordmark (home) and the page's section, the page's own tools (a search box),
-   * the connection status, and the same nav to every app in the same order. It also carries the update
-   * notice, which floats in the corner when the server has a newer release waiting.
-   * Nothing in it changes size from page to page: the row has one height, the tabs are equally wide
-   * and the status keeps the width of its longest label. So moving between pages moves nothing.
+   * and the same nav to every app in the same order. It also carries the update notice, which floats in
+   * the corner when the server has a newer release waiting. A page says it is offline in its own body.
+   * Nothing in it changes size from page to page: the row has one height and the tabs are equally wide.
+   * So moving between pages moves nothing.
    * One slim row from tablet up; on phones the nav goes full width under the wordmark and the
    * tools take a third row. The page list lives in app-nav.json.
    */
@@ -22,52 +22,21 @@
   import ChartCandlestick from '@lucide/svelte/icons/chart-candlestick';
   import Newspaper from '@lucide/svelte/icons/newspaper';
   import ListOrdered from '@lucide/svelte/icons/list-ordered';
-  import CalendarDays from '@lucide/svelte/icons/calendar-days';
 
   /**
    * @type {{
-   *   page: 'home' | 'plays' | 'desk' | 'deck' | 'markets' | 'news' | 'wallet' | 'scoreboard' | 'daily' | 'terms',
+   *   page: 'home' | 'plays' | 'desk' | 'deck' | 'markets' | 'news' | 'wallet' | 'scoreboard' | 'terms',
    *   tools?: import('svelte').Snippet,
-   *   status?: string,
-   *   service?: 'runner' | 'news',
-   * }} status: the page's connection (a key of app-nav.json "status"), empty when it has none.
-   *   service: which engine that connection is to; each one's last state is remembered apart.
+   * }}
    */
-  let { page, tools, status = '', service = 'runner' } = $props();
+  let { page, tools } = $props();
 
   const HOME = './';
-  const ICONS = { home: House, plays: Zap, markets: ChartCandlestick, news: Newspaper, wallet: Wallet, scoreboard: ListOrdered, daily: CalendarDays };
+  const ICONS = { home: House, plays: Zap, markets: ChartCandlestick, news: Newspaper, wallet: Wallet, scoreboard: ListOrdered };
   /** A tab is the current one on its own page and on the pages filed under it (the journal, under Plays). */
   const owns = (/** @type {any} */ p) => p.id === page || (p.also ?? []).includes(page);
-  const STORE_STATUS = 'm24.status.';
-  /** States worth carrying to the next page. */
-  const SETTLED = ['live', 'offline', 'demo'];
-  /** States that say nothing yet: the header keeps showing what the last page knew. */
-  const WAITING = ['', 'connecting'];
-  const STATUS_COLOR = { live: 'text-ok', connecting: 'text-warn', reconnecting: 'text-warn', offline: 'text-bad', demo: 'text-paper' };
-
-  /** What the last page in this tab knew about a service. Session storage can be missing or throw. */
-  function recall(/** @type {string} */ key) {
-    try {
-      return sessionStorage.getItem(key) ?? '';
-    } catch {
-      return '';
-    }
-  }
 
   const current = $derived(page === nav.terms.id ? nav.terms : nav.pages.find(owns));
-  const remembered = $derived(recall(STORE_STATUS + service));
-  /** A fresh page is "connecting" for a moment: show the remembered state instead, so the dot never blinks between pages. */
-  const shown = $derived(WAITING.includes(status) ? remembered || status : status);
-
-  $effect(() => {
-    if (!SETTLED.includes(status)) return;
-    try {
-      sessionStorage.setItem(STORE_STATUS + service, status);
-    } catch {
-      // Not remembered on this device: the next page starts from "connecting".
-    }
-  });
 </script>
 
 <div class="app-header bg-app">
@@ -87,17 +56,6 @@
         <span class="flex-1" aria-hidden="true"></span>
       {/if}
 
-      <!-- STATUS: on every page, in the same place, as wide as its longest label. -->
-      <div data-tour="status" class="flex h-8 shrink-0 items-center gap-2 max-sm:ml-auto short:h-6">
-        <p class="flex items-center gap-2 text-xs font-semibold {STATUS_COLOR[shown] ?? 'invisible'}" role="status">
-          <span class="status-dot relative size-2 rounded-full bg-current {shown === 'live' ? 'live-dot' : ''}"></span>
-          <span class="grid max-[419px]:sr-only">
-            <span class="invisible col-start-1 row-start-1" aria-hidden="true">{nav.statusWidest}</span>
-            <span class="col-start-1 row-start-1">{nav.status[shown] ?? ''}</span>
-          </span>
-        </p>
-      </div>
-
       <!-- NAV: equal columns, so every tab is as wide as the widest. Phones: a full-width row under the wordmark; page tools go below it. -->
       <nav aria-label={nav.label} data-tour="nav" class="shrink-0 max-sm:order-1 max-sm:-mx-1 max-sm:basis-full">
         <ul class="grid auto-cols-fr grid-flow-col items-center gap-0.5">
@@ -116,9 +74,11 @@
         </ul>
       </nav>
 
-      <!-- THE PIT and ACCOUNT: icon buttons. Row 1 beside the status on phones, the end of the row from tablet up. -->
-      <PitBell />
-      <AccountMenu />
+      <!-- THE PIT and ACCOUNT: icon buttons. The end of row 1 on phones, the end of the row from tablet up. -->
+      <div class="flex shrink-0 items-center gap-x-3 max-sm:ml-auto">
+        <PitBell />
+        <AccountMenu />
+      </div>
     </div>
   </header>
 </div>
@@ -152,13 +112,8 @@
   .nav-link:focus-visible .nav-mark:not(.is-here) {
     transform: scaleX(0.35);
   }
-  /* The status changes color, never size. */
-  .status-dot {
-    transition: color 200ms ease;
-  }
   @media (prefers-reduced-motion: reduce) {
-    .nav-mark,
-    .status-dot {
+    .nav-mark {
       transition: none;
     }
   }

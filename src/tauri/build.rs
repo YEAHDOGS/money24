@@ -3,6 +3,7 @@
 const COMMANDS: &[&str] = &[
     "client_settings",
     "set_minimize_to_tray",
+    "set_server_url",
     "mobile_lock_session",
     "mobile_unlock_session",
     "mobile_lock",

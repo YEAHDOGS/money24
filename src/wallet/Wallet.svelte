@@ -9,7 +9,7 @@
   import AppFooter from '../lib/AppFooter.svelte';
   import strings from './strings.json';
   import nav from '../lib/app-nav.json';
-  import { demoFirst, demoHref } from '../lib/demo.js';
+  import { demoHref } from '../lib/demo.js';
   import Bitcoin from '@lucide/svelte/icons/bitcoin';
   import CreditCard from '@lucide/svelte/icons/credit-card';
   import Lock from '@lucide/svelte/icons/lock';
@@ -18,13 +18,12 @@
   const POWER_BARS = [1, 2, 3];
   const EMPTY_BALANCE = '$0.00';
   const LABEL = 'text-[0.62rem] font-bold tracking-[0.18em] text-muted uppercase';
-  const status = demoFirst() ? 'demo' : '';
 </script>
 
 <svelte:head><title>{strings.title}</title></svelte:head>
 
 <div class="flex h-dvh w-full flex-col">
-  <AppHeader page="wallet" {status} />
+  <AppHeader page="wallet" />
 
   <!-- Phones: the whole page is one list that scrolls. From tablet up each column scrolls on its own. -->
   <div class="list-scroll mx-auto min-h-0 w-full max-w-7xl flex-1 border-line select-text max-md:overflow-y-auto md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] xl:border-x ultrawide:max-w-none">
