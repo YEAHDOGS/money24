@@ -639,6 +639,7 @@ func Build(p Play, r Rules, b Book) Report {
 	rep.Odds = odds(p, r, levels)
 	rep.Odds.WinPct, rep.Odds.WinAt, rep.Odds.FillPct = winOdds(rep.Odds, pay, levels, rep.Sizing)
 	rep.Record = record(p, r)
+	rep.Plan = moneyPlan(p)
 	rep.Checks = evaluate(p, r, rep, b)
 	rep.Armable = true
 	for _, c := range rep.Checks {

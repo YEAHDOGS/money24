@@ -5,6 +5,7 @@
 //                          providers (names only, never keys), the stake dial at every size, and
 //                          each play's curve: since its entry, and backtested from BACKTEST_FROM
 //   daily.json             the paper record by day: what the Plays page's profit and loss is summed from
+//   strats.json            each desk strategy's paper record: what the Strategies page's cards show
 //   trading.json           the journal and the source catalog
 //   news.json              recent headlines, the calendar, the poll setting and the network meter
 //   stories.json           the tradable stories board and the world map: what Home and the Stories tab open on
@@ -31,6 +32,7 @@ const DEFAULT_RUNNER = 'http://127.0.0.1:8025';
 const DEFAULT_NEWS = 'http://127.0.0.1:8024';
 const PLAYS_FILE = 'plays.json';
 const DAILY_FILE = 'daily.json';
+const STRATS_FILE = 'strats.json';
 const TRADING_FILE = 'trading.json';
 const NEWS_FILE = 'news.json';
 const STORIES_FILE = 'stories.json';
@@ -130,6 +132,12 @@ async function recordPlays(/** @type {string} */ takenAt) {
   write(DEMO_DIR, PLAYS_FILE, { taken_at: takenAt, backtest_from: BACKTEST_FROM, items, links, rules, providers, curves });
   for (const item of items) write(PREVIEW_DIR, `${item.play.id}.json`, await previews(item));
   return `${items.length} plays`;
+}
+
+async function recordStrats(/** @type {string} */ takenAt) {
+  const scoreboard = await get(runner, '/api/scoreboard/all');
+  write(DEMO_DIR, STRATS_FILE, { taken_at: takenAt, scoreboard });
+  return `${scoreboard.length} strategy records`;
 }
 
 async function recordTrading(/** @type {string} */ takenAt) {
@@ -246,7 +254,7 @@ async function recordHome(/** @type {string} */ takenAt) {
 
 const takenAt = new Date().toISOString();
 mkdirSync(DEMO_DIR, { recursive: true });
-const parts = [['plays', recordPlays], ['trading', recordTrading], ['news', recordNews], ['markets', recordMarkets], ['home', recordHome]];
+const parts = [['plays', recordPlays], ['strats', recordStrats], ['trading', recordTrading], ['news', recordNews], ['markets', recordMarkets], ['home', recordHome]];
 let failed = false;
 for (const [name, record] of parts) {
   if (only.length && !only.includes(name)) continue;

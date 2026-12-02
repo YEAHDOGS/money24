@@ -1,0 +1,594 @@
+[
+  {
+    "id": "straddle",
+    "name": "Long Straddle",
+    "suit": "volatility",
+    "rarity": "rare",
+    "market": "options",
+    "tagline": "Bet that something BIG happens. You don't care which way.",
+    "movie": "You buy a ticket to both endings of the movie. If the plot twists hard either way, one ticket pays for both. If nothing happens, both tickets expire and the popcorn is gone.",
+    "steps": [
+      "Buy one call and one put at the same strike: the price the stock trades at now.",
+      "Wait for the news: earnings, CPI, a court ruling.",
+      "Sell once the stock has moved further than the two tickets cost together."
+    ],
+    "wins": "The stock jumps or crashes more than the market expected.",
+    "loses": "The stock barely moves. Time drains both options a little every day, fastest in the last week.",
+    "stats": { "risk": 3, "reward": 5, "skill": 3 },
+    "hold": "Days, around one event",
+    "structure": [
+      { "right": "call", "side": 1, "strike": 1 },
+      { "right": "put", "side": 1, "strike": 1 }
+    ],
+    "backtest": "straddle",
+    "week": ["earnings", "macro"],
+    "sources": [
+      { "kind": "guide", "label": "Long Straddle, Options Industry Council", "url": "https://www.optionseducation.org/strategies/all-strategies/long-straddle" },
+      { "kind": "guide", "label": "Straddle, Wikipedia", "url": "https://en.wikipedia.org/wiki/Straddle" },
+      { "kind": "study", "label": "Coval and Shumway (2001), Expected Option Returns, Journal of Finance. At-the-money S&P 500 straddles lost money on average: the options usually cost more than the moves they paid for.", "url": "https://doi.org/10.1111/0022-1082.00352" },
+      { "kind": "index", "label": "Cboe VIX: the move the market expects in the S&P 500", "url": "https://www.cboe.com/us/indices/dashboard/vix/" }
+    ]
+  },
+  {
+    "id": "strangle",
+    "name": "Long Strangle",
+    "suit": "volatility",
+    "rarity": "rare",
+    "market": "options",
+    "tagline": "A cheaper straddle that needs an even bigger surprise.",
+    "movie": "The same two tickets, from the cheap seats. Each one only pays after the stock clears a fence on its own side.",
+    "steps": [
+      "Buy a call a little above the price and a put a little below it.",
+      "Pay less than a straddle, because both start out of the money.",
+      "Sell once the stock runs past one fence by more than both tickets cost."
+    ],
+    "wins": "A shock moves the stock well past either fence.",
+    "loses": "The stock stays between the fences, and both tickets expire worthless.",
+    "stats": { "risk": 4, "reward": 5, "skill": 3 },
+    "hold": "Days, around one event",
+    "structure": [
+      { "right": "call", "side": 1, "strike": 1.03 },
+      { "right": "put", "side": 1, "strike": 0.97 }
+    ],
+    "backtest": "strangle",
+    "week": ["earnings", "macro"],
+    "sources": [
+      { "kind": "guide", "label": "Strangle (options), Wikipedia", "url": "https://en.wikipedia.org/wiki/Strangle_(options)" },
+      { "kind": "study", "label": "Carr and Wu (2009), Variance Risk Premiums, Review of Financial Studies. Options are usually priced for bigger swings than the ones that follow.", "url": "https://doi.org/10.1093/rfs/hhn038" },
+      { "kind": "guide", "label": "Implied volatility, Wikipedia", "url": "https://en.wikipedia.org/wiki/Implied_volatility" }
+    ]
+  },
+  {
+    "id": "iron-condor",
+    "name": "Iron Condor",
+    "suit": "income",
+    "rarity": "legendary",
+    "market": "options",
+    "tagline": "Bet that NOTHING happens. Get paid up front to wait.",
+    "movie": "You are the bouncer. You collect the cover charge from everyone, and you keep it as long as nobody crashes through the fences on either side.",
+    "steps": [
+      "Sell a call above the price and a put below it: you collect cash now.",
+      "Buy a call further up and a put further down, so the worst case has a floor.",
+      "Let the week pass. Keep the cash if the stock stays between the short strikes."
+    ],
+    "wins": "The stock stays inside the fences until expiry.",
+    "loses": "A surprise breaks through one side. The far legs cap the loss, but it is bigger than the cash collected.",
+    "stats": { "risk": 3, "reward": 2, "skill": 5 },
+    "hold": "A week to a month",
+    "structure": [
+      { "right": "call", "side": -1, "strike": 1.03 },
+      { "right": "call", "side": 1, "strike": 1.06 },
+      { "right": "put", "side": -1, "strike": 0.97 },
+      { "right": "put", "side": 1, "strike": 0.94 }
+    ],
+    "backtest": "iron_condor",
+    "week": ["quiet", "avoid"],
+    "sources": [
+      { "kind": "guide", "label": "Iron condor, Wikipedia", "url": "https://en.wikipedia.org/wiki/Iron_condor" },
+      { "kind": "index", "label": "Cboe CNDR: an index that runs an S&P 500 iron condor every month", "url": "https://www.cboe.com/us/indices/dashboard/cndr/" },
+      { "kind": "study", "label": "Carr and Wu (2009), Variance Risk Premiums. Why option sellers are paid, on average, for taking this risk.", "url": "https://doi.org/10.1093/rfs/hhn038" }
+    ]
+  },
+  {
+    "id": "covered-call",
+    "name": "Covered Call",
+    "suit": "income",
+    "rarity": "common",
+    "market": "options",
+    "tagline": "Rent out the shares you already own.",
+    "movie": "You own a house and rent it out. The rent comes in every month, but if someone offers a crazy price, the renter gets to buy it at the price you agreed on.",
+    "steps": [
+      "Own 100 shares.",
+      "Sell a call a little above today's price and keep the cash.",
+      "If the stock stays under the strike, keep the shares and do it again."
+    ],
+    "wins": "The stock drifts sideways or up a little.",
+    "loses": "The stock rockets (you sell at the strike and miss the rest) or falls (the rent only softens the drop).",
+    "stats": { "risk": 2, "reward": 2, "skill": 1 },
+    "hold": "A week to a month, again and again",
+    "structure": [
+      { "right": "stock", "side": 1, "strike": 1 },
+      { "right": "call", "side": -1, "strike": 1.02 }
+    ],
+    "backtest": "covered_call",
+    "week": ["quiet", "avoid"],
+    "sources": [
+      { "kind": "guide", "label": "Covered Call (Buy/Write), Options Industry Council", "url": "https://www.optionseducation.org/strategies/all-strategies/covered-call-buy-write" },
+      { "kind": "index", "label": "Cboe BXM: the S&P 500 with a covered call sold every month", "url": "https://www.cboe.com/us/indices/dashboard/bxm/" },
+      { "kind": "guide", "label": "Covered option, Wikipedia", "url": "https://en.wikipedia.org/wiki/Covered_call" }
+    ]
+  },
+  {
+    "id": "cash-secured-put",
+    "name": "Cash-Secured Put",
+    "suit": "income",
+    "rarity": "common",
+    "market": "options",
+    "tagline": "Get paid to wait for a lower price.",
+    "movie": "You tell the store: if this TV ever drops to $400, I will buy it. The store pays you for that promise, whether or not it ever drops.",
+    "steps": [
+      "Pick a stock you would happily own.",
+      "Sell a put below today's price and keep the cash. Set aside the money to buy the shares.",
+      "If it falls under the strike, you buy at your price. If not, you keep the cash."
+    ],
+    "wins": "The stock stays above the strike.",
+    "loses": "The stock crashes far below the strike: you still have to buy at the strike.",
+    "stats": { "risk": 3, "reward": 2, "skill": 1 },
+    "hold": "A week to a month",
+    "structure": [{ "right": "put", "side": -1, "strike": 0.97 }],
+    "backtest": "cash_secured_put",
+    "week": ["quiet", "avoid"],
+    "sources": [
+      { "kind": "guide", "label": "Cash-Secured Put, Options Industry Council", "url": "https://www.optionseducation.org/strategies/all-strategies/cash-secured-put" },
+      { "kind": "index", "label": "Cboe PUT: an index that sells S&P 500 puts every month, backed by cash", "url": "https://www.cboe.com/us/indices/dashboard/put/" }
+    ]
+  },
+  {
+    "id": "bull-call-spread",
+    "name": "Bull Call Spread",
+    "suit": "momentum",
+    "rarity": "uncommon",
+    "market": "options",
+    "tagline": "Bet on up, but only pay for the part you expect.",
+    "movie": "You buy a ticket for the stock rising, then sell someone else the ticket for the part beyond where you think it stops. Cheaper ticket, capped prize.",
+    "steps": [
+      "Buy a call at today's price.",
+      "Sell a call a few percent higher: it pays for part of the first one.",
+      "Collect the gap between the two strikes if the stock gets there."
+    ],
+    "wins": "The stock climbs to the higher strike by expiry.",
+    "loses": "The stock stays flat or falls: you lose what the spread cost, and no more.",
+    "stats": { "risk": 2, "reward": 3, "skill": 2 },
+    "hold": "A week to a month",
+    "structure": [
+      { "right": "call", "side": 1, "strike": 1 },
+      { "right": "call", "side": -1, "strike": 1.03 }
+    ],
+    "backtest": "bull_call",
+    "week": ["plays"],
+    "plays": { "right": "C" },
+    "sources": [
+      { "kind": "guide", "label": "Bull Call Spread, Options Industry Council", "url": "https://www.optionseducation.org/strategies/all-strategies/bull-call-spread-debit-call-spread" },
+      { "kind": "guide", "label": "Bull spread, Wikipedia", "url": "https://en.wikipedia.org/wiki/Bull_spread" }
+    ]
+  },
+  {
+    "id": "protective-put",
+    "name": "Protective Put",
+    "suit": "shield",
+    "rarity": "uncommon",
+    "market": "options",
+    "tagline": "Insurance for shares you own.",
+    "movie": "Car insurance. You pay a little up front, and when you crash, the policy pays.",
+    "steps": [
+      "Own the shares.",
+      "Buy a put a little below today's price: that is your deductible.",
+      "If the stock crashes, the put's gains cover everything below the strike."
+    ],
+    "wins": "A crash: the loss stops at the strike, however far the stock falls.",
+    "loses": "Nothing bad happens, and the insurance cost is gone, like any policy you never claim on.",
+    "stats": { "risk": 1, "reward": 2, "skill": 1 },
+    "hold": "Through a risky stretch",
+    "structure": [
+      { "right": "stock", "side": 1, "strike": 1 },
+      { "right": "put", "side": 1, "strike": 0.95 }
+    ],
+    "backtest": "protective_put",
+    "week": ["earnings", "macro"],
+    "sources": [
+      { "kind": "guide", "label": "Protective Put (Married Put), Options Industry Council", "url": "https://www.optionseducation.org/strategies/all-strategies/protective-put-married-put" },
+      { "kind": "guide", "label": "Protective option, Wikipedia", "url": "https://en.wikipedia.org/wiki/Protective_put" }
+    ]
+  },
+  {
+    "id": "long-call",
+    "name": "Long Call",
+    "suit": "momentum",
+    "rarity": "common",
+    "market": "options",
+    "tagline": "A cheap bet that a stock goes up a lot, fast.",
+    "movie": "A lottery ticket with a date on it. If the stock passes the strike by then, you win the difference. If not, the ticket is worth nothing.",
+    "steps": [
+      "Pick a strike a little above today's price and a date.",
+      "Pay the premium: that is the most you can lose.",
+      "Sell when the stock runs, before time eats the ticket."
+    ],
+    "wins": "A fast, big move up before expiry.",
+    "loses": "A slow drift or a drop. Most of these tickets expire worthless.",
+    "stats": { "risk": 4, "reward": 5, "skill": 2 },
+    "hold": "Days to weeks",
+    "structure": [{ "right": "call", "side": 1, "strike": 1.02 }],
+    "backtest": "long_call",
+    "week": ["plays"],
+    "plays": { "right": "C" },
+    "sources": [
+      { "kind": "guide", "label": "Long Call, Options Industry Council", "url": "https://www.optionseducation.org/strategies/all-strategies/long-call" },
+      { "kind": "guide", "label": "Option (finance), Wikipedia", "url": "https://en.wikipedia.org/wiki/Option_(finance)" }
+    ]
+  },
+  {
+    "id": "follow-the-whales",
+    "name": "Follow the Whales",
+    "suit": "flow",
+    "rarity": "legendary",
+    "market": "options",
+    "tagline": "When someone bets a fortune on one option, ride along.",
+    "movie": "At the poker table, the quiet player in the corner pushes a mountain of chips in. You can't see the cards, but nobody bluffs with that much.",
+    "steps": [
+      "Watch the options with the most money traded today.",
+      "Keep contracts trading far more than their open interest: new money, not old bets.",
+      "Buy a small piece on the same side, with a stop and a time limit."
+    ],
+    "wins": "The big buyer knew something: news lands and the contract jumps.",
+    "loses": "The big trade was a hedge or one leg of a spread. It only looked like a bet.",
+    "stats": { "risk": 4, "reward": 4, "skill": 4 },
+    "hold": "Days to two weeks",
+    "desk": [
+      { "desk": "options flow", "id": "flow" },
+      { "desk": "options scout", "id": "flow_surge" }
+    ],
+    "week": ["plays"],
+    "plays": { "found_by": ["flow", "scout"] },
+    "sources": [
+      { "kind": "study", "label": "Pan and Poteshman (2006), The Information in Option Volume for Future Stock Prices, Review of Financial Studies. Stocks with heavy new call buying beat stocks with heavy new put buying the following week.", "url": "https://doi.org/10.1093/rfs/hhj024" },
+      { "kind": "guide", "label": "Market microstructure, Wikipedia", "url": "https://en.wikipedia.org/wiki/Market_microstructure" }
+    ]
+  },
+  {
+    "id": "opening-range-breakout",
+    "name": "Opening Range Breakout",
+    "suit": "momentum",
+    "rarity": "uncommon",
+    "market": "options",
+    "tagline": "Let the first minutes draw the box, then ride whichever side breaks.",
+    "movie": "The first quarter of the game sets the score to beat. When one team breaks away, you bet on the runaway.",
+    "steps": [
+      "Mark the high and the low of the first minutes after the open.",
+      "Wait for the price to close outside that box on heavy volume.",
+      "Buy a same-week option in that direction, out by the close."
+    ],
+    "wins": "The break keeps running all day.",
+    "loses": "A fake break: the price slips back into the box and the stop hits.",
+    "stats": { "risk": 4, "reward": 4, "skill": 3 },
+    "hold": "Minutes to hours",
+    "desk": [{ "desk": "options scout", "id": "opening_range_breakout" }],
+    "week": ["plays"],
+    "plays": { "found_by": ["scout"] },
+    "sources": [
+      { "kind": "guide", "label": "Breakout (technical analysis), Wikipedia", "url": "https://en.wikipedia.org/wiki/Breakout_(technical_analysis)" },
+      { "kind": "study", "label": "Gao, Han, Li and Zhou (2018), Market Intraday Momentum, Journal of Financial Economics. The first half hour's move tends to carry into the end of the day.", "url": "https://doi.org/10.1016/j.jfineco.2018.05.009" }
+    ]
+  },
+  {
+    "id": "last-half-hour",
+    "name": "Last Half Hour",
+    "suit": "momentum",
+    "rarity": "uncommon",
+    "market": "options",
+    "tagline": "How the day starts tells you how it ends.",
+    "movie": "If the crowd sprinted out of the gate in the first half hour, it usually sprints across the finish line too.",
+    "steps": [
+      "Note which way the index went in the first half hour.",
+      "At 3:30 PM, buy a same-day option in that direction.",
+      "Close it at the bell."
+    ],
+    "wins": "The morning's direction returns in the last half hour.",
+    "loses": "A late reversal, or a quiet close where the option just melts.",
+    "stats": { "risk": 4, "reward": 3, "skill": 2 },
+    "hold": "Thirty minutes",
+    "desk": [{ "desk": "options scout", "id": "last_half_hour" }],
+    "week": ["plays"],
+    "plays": { "found_by": ["scout"] },
+    "sources": [
+      { "kind": "study", "label": "Gao, Han, Li and Zhou (2018), Market Intraday Momentum, Journal of Financial Economics. The first half hour's return predicts the last half hour's.", "url": "https://doi.org/10.1016/j.jfineco.2018.05.009" }
+    ]
+  },
+  {
+    "id": "vwap-reclaim",
+    "name": "VWAP Reclaim",
+    "suit": "edge",
+    "rarity": "uncommon",
+    "market": "options",
+    "tagline": "When the price climbs back over the day's average price, buyers are back in charge.",
+    "movie": "VWAP is the average price everyone paid today. Getting back above it means the average buyer is winning again.",
+    "steps": [
+      "Track the day's volume-weighted average price.",
+      "Wait for the price to dip under it, then close back above it.",
+      "Buy a short-dated call, with the stop just under the line."
+    ],
+    "wins": "Buyers defend the line and push the price up.",
+    "loses": "The reclaim fails and the price falls back through the line.",
+    "stats": { "risk": 3, "reward": 3, "skill": 3 },
+    "hold": "Minutes to hours",
+    "desk": [{ "desk": "options scout", "id": "vwap_reclaim" }],
+    "week": ["plays"],
+    "plays": { "found_by": ["scout"] },
+    "sources": [
+      { "kind": "guide", "label": "Volume-weighted average price, Wikipedia", "url": "https://en.wikipedia.org/wiki/Volume-weighted_average_price" }
+    ]
+  },
+  {
+    "id": "news-catalyst",
+    "name": "News Catalyst",
+    "suit": "event",
+    "rarity": "rare",
+    "market": "options",
+    "tagline": "Trade the headline the whole market is about to read.",
+    "movie": "A storm warning goes out. Umbrella stores win, airlines lose. You buy the obvious winners before everyone finishes reading.",
+    "steps": [
+      "Money 24 groups the same story from many outlets and scores how real it is.",
+      "When enough trusted outlets agree, it picks the symbols the story moves.",
+      "It buys an option on the side the story points to, with a stop and a time exit."
+    ],
+    "wins": "The story is real, big, and still new when the trade goes in.",
+    "loses": "The market already knew, or the story turns out wrong.",
+    "stats": { "risk": 4, "reward": 4, "skill": 4 },
+    "hold": "Hours to two weeks",
+    "desk": [
+      { "desk": "options scout", "id": "news_catalyst" },
+      { "desk": "stock finder", "id": "finder" }
+    ],
+    "week": ["earnings", "macro", "plays"],
+    "plays": { "found_by": ["finder"] },
+    "sources": [
+      { "kind": "study", "label": "Tetlock (2007), Giving Content to Investor Sentiment, Journal of Finance. The tone of the news predicted the next days' market moves.", "url": "https://doi.org/10.1111/j.1540-6261.2007.01232.x" },
+      { "kind": "guide", "label": "Event-driven investing, Wikipedia", "url": "https://en.wikipedia.org/wiki/Event-driven_investing" }
+    ]
+  },
+  {
+    "id": "trend-rider",
+    "name": "Trend Rider",
+    "suit": "momentum",
+    "rarity": "common",
+    "market": "stocks",
+    "tagline": "Stay on the escalator while it goes up. Step off when it stops.",
+    "movie": "Surfers don't make waves, they catch them: paddle in while the wave is rising, get off before it breaks.",
+    "steps": [
+      "Own it while the price is above its 50-day average and up over the last month.",
+      "Step aside when either one turns.",
+      "Never fight the tape: no guessing where the top is."
+    ],
+    "wins": "Long, steady trends.",
+    "loses": "Choppy, sideways markets that flip the signal on and off.",
+    "stats": { "risk": 2, "reward": 3, "skill": 1 },
+    "hold": "Weeks to months",
+    "backtest": "trend",
+    "desk": [{ "desk": "crypto", "id": "four-hour-trend" }],
+    "week": ["signal"],
+    "sources": [
+      { "kind": "study", "label": "Moskowitz, Ooi and Pedersen (2012), Time Series Momentum, Journal of Financial Economics. A year's trend tended to keep going across 58 markets.", "url": "https://doi.org/10.1016/j.jfineco.2011.11.003" },
+      { "kind": "study", "label": "Jegadeesh and Titman (1993), Returns to Buying Winners and Selling Losers, Journal of Finance", "url": "https://doi.org/10.1111/j.1540-6261.1993.tb04702.x" },
+      { "kind": "guide", "label": "Trend following, Wikipedia", "url": "https://en.wikipedia.org/wiki/Trend_following" }
+    ]
+  },
+  {
+    "id": "rsi-snapback",
+    "name": "RSI Snap-Back",
+    "suit": "edge",
+    "rarity": "uncommon",
+    "market": "stocks",
+    "tagline": "Buy the overreaction. Sell when everyone calms down.",
+    "movie": "A rubber band stretched too far snaps back.",
+    "steps": [
+      "Wait for RSI(14) to fall under 30: the stock sold off too hard, too fast.",
+      "Buy at the close.",
+      "Sell when RSI is back over 50, or after ten days."
+    ],
+    "wins": "Panic selling in a healthy stock.",
+    "loses": "Real bad news: the band does not snap back, it breaks.",
+    "stats": { "risk": 3, "reward": 3, "skill": 2 },
+    "hold": "Days",
+    "backtest": "rsi",
+    "desk": [{ "desk": "crypto", "id": "rsi-reversion" }],
+    "week": ["signal"],
+    "sources": [
+      { "kind": "guide", "label": "Relative strength index, Wikipedia", "url": "https://en.wikipedia.org/wiki/Relative_strength_index" },
+      { "kind": "guide", "label": "Mean reversion (finance), Wikipedia", "url": "https://en.wikipedia.org/wiki/Mean_reversion_(finance)" }
+    ]
+  },
+  {
+    "id": "crypto-breakout",
+    "name": "Crypto Breakout",
+    "suit": "momentum",
+    "rarity": "rare",
+    "market": "crypto",
+    "tagline": "A coin breaks out of its range on heavy volume: jump on.",
+    "movie": "A crowd has been pushing on a door all week. When it finally bursts open, everyone pours through at once.",
+    "steps": [
+      "Watch each coin's hourly range.",
+      "Buy when an hour closes above it on several times the usual volume.",
+      "Ladder out on the way up, with a stop under the old range."
+    ],
+    "wins": "The breakout pulls in more buyers for hours.",
+    "loses": "A fake-out: the price drops back into the range.",
+    "stats": { "risk": 4, "reward": 4, "skill": 2 },
+    "hold": "Hours to three days",
+    "desk": [{ "desk": "crypto", "id": "breakout" }],
+    "week": ["plays"],
+    "plays": { "found_by": ["crypto-desk"] },
+    "sources": [
+      { "kind": "study", "label": "Liu and Tsyvinski (2021), Risks and Returns of Cryptocurrency, Review of Financial Studies. Coin returns showed strong time-series momentum.", "url": "https://doi.org/10.1093/rfs/hhaa113" },
+      { "kind": "guide", "label": "Breakout (technical analysis), Wikipedia", "url": "https://en.wikipedia.org/wiki/Breakout_(technical_analysis)" }
+    ]
+  },
+  {
+    "id": "weekend-fade",
+    "name": "Weekend Fade",
+    "suit": "edge",
+    "rarity": "uncommon",
+    "market": "crypto",
+    "tagline": "Bet that a Saturday drop gets bought back by Monday.",
+    "movie": "The big buyers are at the beach on Saturday. When they come back, they buy what dropped while they were gone.",
+    "steps": [
+      "Watch for a sharp coin drop on a thin Saturday.",
+      "Buy the dip in small size.",
+      "Sell into Monday's volume, or at the stop."
+    ],
+    "wins": "The drop was thin trading, not news.",
+    "loses": "The drop was news, and Monday sells more.",
+    "stats": { "risk": 3, "reward": 2, "skill": 2 },
+    "hold": "One to two days",
+    "desk": [{ "desk": "crypto", "id": "weekend-fade" }],
+    "week": ["plays"],
+    "plays": { "found_by": ["crypto-desk"] },
+    "sources": [
+      { "kind": "guide", "label": "Mean reversion (finance), Wikipedia", "url": "https://en.wikipedia.org/wiki/Mean_reversion_(finance)" }
+    ]
+  },
+  {
+    "id": "favorites",
+    "name": "Favorites Near the Close",
+    "suit": "edge",
+    "rarity": "rare",
+    "market": "prediction",
+    "tagline": "Buy the near-sure thing at 90 cents, minutes before it pays a dollar.",
+    "movie": "Betting on the champion late in the fourth quarter with a 20-point lead. You win small, almost always. The rare upset costs a lot.",
+    "steps": [
+      "Find prediction contracts priced 85 to 95 cents that settle within hours.",
+      "Buy the favorite only when the spread is tight and there is real volume.",
+      "Hold to settlement: a dollar, or nothing."
+    ],
+    "wins": "The favorite wins more often than its price says.",
+    "loses": "One upset wipes out many small wins. Fees matter a lot here.",
+    "stats": { "risk": 3, "reward": 1, "skill": 2 },
+    "hold": "Minutes to hours",
+    "desk": [{ "desk": "prediction", "id": "favorites" }],
+    "week": ["desk"],
+    "sources": [
+      { "kind": "study", "label": "Snowberg and Wolfers (2010), Explaining the Favorite-Long Shot Bias, Journal of Political Economy. Bettors overpay for long shots, so favorites tend to be slightly underpriced.", "url": "https://doi.org/10.1086/655844" },
+      { "kind": "study", "label": "Wolfers and Zitzewitz (2004), Prediction Markets, Journal of Economic Perspectives", "url": "https://doi.org/10.1257/0895330041371321" },
+      { "kind": "guide", "label": "Favourite-longshot bias, Wikipedia", "url": "https://en.wikipedia.org/wiki/Favourite-longshot_bias" },
+      { "kind": "rules", "label": "Kalshi Help Center: how contracts and settlement work", "url": "https://help.kalshi.com/" }
+    ]
+  },
+  {
+    "id": "forecast-edge",
+    "name": "Forecast Edge",
+    "suit": "edge",
+    "rarity": "rare",
+    "market": "prediction",
+    "tagline": "When a better forecast disagrees with the market's price, buy the gap.",
+    "movie": "The weather service says 90% chance of rain. The umbrella market says 60%. Buy umbrellas.",
+    "steps": [
+      "Model the answer from public data: the weather forecast, a coin's volatility, a daily count's trend.",
+      "Compare it with the contract's price, after fees.",
+      "Buy only when the gap is big, and hold to settlement."
+    ],
+    "wins": "The model is better than the crowd on this question.",
+    "loses": "The crowd knew something the model didn't.",
+    "stats": { "risk": 3, "reward": 2, "skill": 4 },
+    "hold": "Hours to a day",
+    "desk": [
+      { "desk": "prediction", "id": "weather-forecast" },
+      { "desk": "prediction", "id": "daily-forecast" },
+      { "desk": "prediction", "id": "crypto-model" },
+      { "desk": "prediction", "id": "crypto-far" }
+    ],
+    "week": ["desk"],
+    "sources": [
+      { "kind": "guide", "label": "Prediction market, Wikipedia", "url": "https://en.wikipedia.org/wiki/Prediction_market" },
+      { "kind": "study", "label": "Wolfers and Zitzewitz (2004), Prediction Markets, Journal of Economic Perspectives", "url": "https://doi.org/10.1257/0895330041371321" },
+      { "kind": "rules", "label": "Kalshi Help Center", "url": "https://help.kalshi.com/" }
+    ]
+  },
+  {
+    "id": "already-known",
+    "name": "Already Known",
+    "suit": "edge",
+    "rarity": "uncommon",
+    "market": "prediction",
+    "tagline": "Buy the answer that's already public before the market catches up.",
+    "movie": "The game is over and the score is on TV, but the betting window stays open for one more minute.",
+    "steps": [
+      "Read the official number the moment it is published: the temperature, the daily count.",
+      "Find contracts still priced as if nobody knows.",
+      "Buy the side that has already happened."
+    ],
+    "wins": "The market is slow to update.",
+    "loses": "Rarely: a data correction, or a rule that reads differently than it looks.",
+    "stats": { "risk": 1, "reward": 1, "skill": 3 },
+    "hold": "Minutes",
+    "desk": [
+      { "desk": "prediction", "id": "weather-known" },
+      { "desk": "prediction", "id": "daily-known" }
+    ],
+    "week": ["desk"],
+    "sources": [
+      { "kind": "rules", "label": "Kalshi Help Center: settlement sources", "url": "https://help.kalshi.com/" },
+      { "kind": "guide", "label": "Prediction market, Wikipedia", "url": "https://en.wikipedia.org/wiki/Prediction_market" }
+    ]
+  },
+  {
+    "id": "meme-launches",
+    "name": "Meme Coin Launches",
+    "suit": "wild",
+    "rarity": "rare",
+    "market": "meme",
+    "tagline": "Brand-new coins, wild spikes. Money 24 only watches these on paper.",
+    "movie": "A gold rush town: some people strike gold, most get robbed. The safety checks are the sheriff.",
+    "steps": [
+      "Watch every new coin launch on Solana.",
+      "Throw out the ones that fail the safety checks: unlocked liquidity, a few wallets holding everything.",
+      "Paper trade the survivors' first spike, with a tight stop and a five-minute clock."
+    ],
+    "wins": "Real buyers keep arriving after the spike.",
+    "loses": "A rug pull or a pump and dump: the price goes to zero in seconds.",
+    "stats": { "risk": 5, "reward": 5, "skill": 4 },
+    "hold": "Minutes",
+    "desk": [
+      { "desk": "meme", "id": "first-spike-fade" },
+      { "desk": "meme", "id": "organic-graduates" },
+      { "desk": "meme", "id": "safety-shadow" }
+    ],
+    "week": ["desk"],
+    "sources": [
+      { "kind": "rules", "label": "Pump and dump schemes, Investor.gov (SEC)", "url": "https://www.investor.gov/protect-your-investments/fraud/types-fraud/pump-and-dump-schemes" },
+      { "kind": "guide", "label": "Pump and dump, Wikipedia", "url": "https://en.wikipedia.org/wiki/Pump_and_dump" }
+    ]
+  },
+  {
+    "id": "copy-the-callers",
+    "name": "Copy the Callers",
+    "suit": "wild",
+    "rarity": "uncommon",
+    "market": "signals",
+    "tagline": "Follow traders who post their calls, but only once they prove it on paper.",
+    "movie": "Before you bet on a tipster's horses, you watch them for a month and keep score.",
+    "steps": [
+      "Read the calls posted in public channels and filings.",
+      "Paper trade every call exactly as posted, wins and losses alike.",
+      "Only a caller with 100 trades over 30 days in profit could ever be followed for real."
+    ],
+    "wins": "A caller really has an edge, and the record shows it.",
+    "loses": "Most callers don't. Some are paid to pump what they post.",
+    "stats": { "risk": 4, "reward": 3, "skill": 1 },
+    "hold": "Whatever the caller says",
+    "deskAll": "signals",
+    "week": ["desk"],
+    "sources": [
+      { "kind": "guide", "label": "Copy trading, Wikipedia", "url": "https://en.wikipedia.org/wiki/Copy_trading" },
+      { "kind": "rules", "label": "Pump and dump schemes, Investor.gov (SEC)", "url": "https://www.investor.gov/protect-your-investments/fraud/types-fraud/pump-and-dump-schemes" },
+      { "kind": "rules", "label": "SEC EDGAR full-text search: the filings the EDGAR source reads", "url": "https://www.sec.gov/edgar/search/" }
+    ]
+  }
+]

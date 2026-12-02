@@ -21,6 +21,7 @@
   import AiPanel from './AiPanel.svelte';
   import PlayRecord from './PlayRecord.svelte';
   import PaperChart from './PaperChart.svelte';
+  import MoneyPlan from './MoneyPlan.svelte';
   import PlayOrders from './PlayOrders.svelte';
   import PlaySchedule from './PlaySchedule.svelte';
   import { entryBlock } from './play-schedule.js';
@@ -128,6 +129,7 @@
       <span class="rounded-sm border px-1.5 py-px text-[0.65rem] font-bold uppercase tracking-wider {STATUS_CLASS[play.status]}">{strings.playStatus[play.status]}</span>
     </div>
     {#if play.theme}<p class="mt-0.5 text-xs text-muted">{strings.detail.theme}: {play.theme}</p>{/if}
+    <div class="mt-3"><MoneyPlan {item} figures /></div>
     <PlaySchedule {play} />
     {#if item.play.broke_rules?.length}
       <p class="mt-2 flex items-start gap-1.5 rounded-sm border border-warn/40 bg-warn/5 px-2 py-1.5 text-xs leading-snug text-warn">
@@ -191,6 +193,12 @@
   <section class="reveal border-b border-line px-4 py-4 lg:px-6" style="--i:1" aria-labelledby="paper-trade">
     <h3 id="paper-trade" class="{SECTION_LABEL} mb-2">{strings.detail.paperTrade}</h3>
     {#key item.play.id}<PaperChart {item} {client} />{/key}
+  </section>
+
+  <!-- WHAT WE ARE GOING TO DO: the money, in order, in plain words -->
+  <section class="reveal border-b border-line px-4 py-4 lg:px-6" style="--i:1" aria-labelledby="money-plan">
+    <h3 id="money-plan" class="{SECTION_LABEL} mb-2">{strings.detail.plan}</h3>
+    <MoneyPlan {item} />
   </section>
 
   <!-- WHAT MUST HAPPEN -->

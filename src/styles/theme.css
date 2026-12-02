@@ -101,6 +101,10 @@
   --art-veil: linear-gradient(90deg, rgb(5 5 8 / 92%) 0%, rgb(5 5 8 / 78%) 45%, rgb(5 5 8 / 30%) 100%);
   /* Work-in-progress notice (src/lib/NoticeBar.svelte): hazard stripes on the strip's ends and the dialog's edges. */
   --bg-hazard: repeating-linear-gradient(-45deg, var(--color-warn) 0 6px, var(--color-app) 6px 12px);
+  /* Strategy cards (src/strats/StratCard.svelte): the light that runs across a rare or legendary card, and how
+     it mixes with the card under it. A rainbow band, as on a holographic trading card. */
+  --card-foil: linear-gradient(115deg, transparent 20%, rgb(255 80 120 / 55%) 36%, rgb(255 220 90 / 55%) 44%, rgb(90 255 200 / 55%) 52%, rgb(110 160 255 / 55%) 60%, transparent 76%);
+  --card-foil-blend: color-dodge;
 }
 
 /* Light theme. src/lib/theme.js sets html[data-theme] to "light" or "dark" (the default, above); every
@@ -183,6 +187,9 @@ html:not([data-theme='light']) .theme-flip {
   --art-lines: repeating-linear-gradient(115deg, transparent 0 14px, rgb(0 0 0 / 5%) 14px 15px);
   --art-scrim: linear-gradient(180deg, rgb(244 244 247 / 5%) 0%, rgb(244 244 247 / 45%) 55%, rgb(244 244 247 / 92%) 100%);
   --art-veil: linear-gradient(90deg, rgb(244 244 247 / 92%) 0%, rgb(244 244 247 / 78%) 45%, rgb(244 244 247 / 30%) 100%);
+  /* Card foil in daylight: the same band, softer, laid over the card instead of lighting it up. */
+  --card-foil: linear-gradient(115deg, transparent 20%, rgb(220 40 90 / 30%) 36%, rgb(200 150 0 / 30%) 44%, rgb(0 170 130 / 30%) 52%, rgb(40 90 220 / 30%) 60%, transparent 76%);
+  --card-foil-blend: multiply;
 }
 
 /* The dark theme again, for a theme-flip bar on a light page (see above): the @theme colors, by name. */

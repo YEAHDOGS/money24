@@ -99,7 +99,8 @@
     "winNoFill": "Too little volume and open interest: the market can't take this order",
     "record": "Play record",
     "orders": "Orders",
-    "paperTrade": "Paper trade"
+    "paperTrade": "Paper trade",
+    "plan": "What we're going to do"
   },
   "levels": {
     "breakeven": "Breakeven",
@@ -607,5 +608,45 @@
     "noPrices": "No prices since it entered yet.",
     "note": "Every play is paper traded. The line is its own bracket run on the market's prices, read again every 30 seconds.",
     "waitingNote": "Not in yet: the line runs the play from the moment it was made, at its limit. Its own paper trade starts when the entry fills."
+  },
+  "plan": {
+    "units": {
+      "contract": [
+        "contract",
+        "contracts"
+      ],
+      "share": [
+        "share",
+        "shares"
+      ],
+      "coin": [
+        "coin",
+        "coins"
+      ]
+    },
+    "figures": {
+      "in": "Goes in",
+      "back": "Back if it works",
+      "gain": "Could make",
+      "loss": "Could lose"
+    },
+    "figuresNote": "Could lose is at the stop. If the price jumps straight past the stop, up to {worst} can be lost. Fees included; taxes are below.",
+    "entryLimit": "Buy {qty} of {title} at {price} each as a limit order: it only fills if the price comes down to {price}. {in} goes out of the account.",
+    "entryTime": "Buy {qty} of {title} at {price} each on {when}. {in} goes out of the account.",
+    "entryFilled": "Bought {qty} of {title} at {price} each on {when}. {in} went out of the account.",
+    "entryLapse": "If it has not filled by {when}, the order is cancelled and nothing is spent.",
+    "contractSize": "One option contract covers 100 shares, so its price is multiplied by 100.",
+    "exit": "Exit {n}: sell {qty} at {price} if it gets there. {net} comes back after {fees} in fees.",
+    "runner": "Let the last {qty} ride to {price}. {net} comes back after {fees} in fees.",
+    "runnerOpen": "Let the last {qty} ride until the stop or the time exit. Counted here at {price}: {net} back.",
+    "stop": "If it falls to {price}, sell everything left. {net} comes back: a loss of {loss}.",
+    "timeExit": "If nothing else has happened by {when}, sell whatever is left at the market price.",
+    "settle": "After a sale the money settles the next trading day, by {when}, before it can be used again: stocks and options settle T+1 in a cash account.",
+    "settleNow": "A coin sale settles at once: the money can be used again right away.",
+    "tax": "If every exit fills: {back} comes back, {gain} gained. Set aside about {tax} for taxes ({pct}% short-term estimate) and keep about {keep}.",
+    "worst": "Worst case: a gap or a halt jumps past the stop and up to {worst} is lost.",
+    "feesNote": "Fees are estimates: no commission, plus the regulators' few cents a contract (or a fraction of a cent a share) on each sale. Taxes depend on your bracket.",
+    "feesCoin": "A coin's trading fee is already in these prices. Taxes depend on your bracket.",
+    "noTime": "a time not set yet"
   }
 }

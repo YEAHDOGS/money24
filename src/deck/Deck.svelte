@@ -1,7 +1,7 @@
 <script>
   /**
    * The strategy deck: every way Money 24 can play, as cards. Filter by kind, search, add, edit, bench, copy,
-   * remove, and import or export the deck as JSON. Filed under the Plays tab. Cards live in deck-store.svelte.js.
+   * remove, and import or export the deck as JSON. Filed under the Strats tab. Cards live in deck-store.svelte.js.
    */
   import AppHeader from '../lib/AppHeader.svelte';
   import AppFooter from '../lib/AppFooter.svelte';

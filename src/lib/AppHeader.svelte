@@ -21,18 +21,18 @@
   import Wallet from '@lucide/svelte/icons/wallet';
   import ChartCandlestick from '@lucide/svelte/icons/chart-candlestick';
   import Newspaper from '@lucide/svelte/icons/newspaper';
-  import ListOrdered from '@lucide/svelte/icons/list-ordered';
+  import Spade from '@lucide/svelte/icons/spade';
 
   /**
    * @type {{
-   *   page: 'home' | 'plays' | 'desk' | 'deck' | 'markets' | 'news' | 'wallet' | 'scoreboard' | 'terms',
+   *   page: 'home' | 'plays' | 'desk' | 'deck' | 'markets' | 'news' | 'wallet' | 'strats' | 'terms',
    *   tools?: import('svelte').Snippet,
    * }}
    */
   let { page, tools } = $props();
 
   const HOME = './';
-  const ICONS = { home: House, plays: Zap, markets: ChartCandlestick, news: Newspaper, wallet: Wallet, scoreboard: ListOrdered };
+  const ICONS = { home: House, plays: Zap, markets: ChartCandlestick, news: Newspaper, wallet: Wallet, strats: Spade };
   /** A tab is the current one on its own page and on the pages filed under it (the journal, under Plays). */
   const owns = (/** @type {any} */ p) => p.id === page || (p.also ?? []).includes(page);
 
