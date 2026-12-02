@@ -112,14 +112,29 @@
     transform: translateY(-8px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(1.04);
     box-shadow: 0 0 0 2px var(--color-neon-red), 0 18px 30px -12px var(--color-neon-red-faint);
   }
-  /* Foil: a band of light that follows the pointer, and drifts by itself when there is none. */
+  /* Foil: a band of light that follows the pointer. It sweeps across once as the card is dealt and settles in
+     the middle; with "Keep moving" (Strats.svelte) it drifts by itself whenever no pointer is on it. */
   .foil {
     background: var(--card-foil);
     background-size: 250% 250%;
     background-position: var(--mx, 50%) var(--my, 50%);
     mix-blend-mode: var(--card-foil-blend);
     opacity: 0.35;
+    animation: foil-once 2000ms ease-in-out;
+  }
+  :global(.strats-loop) .foil {
     animation: foil-drift 7s ease-in-out infinite alternate;
+  }
+  @keyframes foil-once {
+    from {
+      background-position: 0% 0%;
+    }
+    60% {
+      background-position: 100% 100%;
+    }
+    to {
+      background-position: 50% 50%;
+    }
   }
   .deal:hover .foil {
     animation: none;

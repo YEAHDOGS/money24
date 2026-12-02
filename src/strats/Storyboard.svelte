@@ -1,12 +1,12 @@
 <script>
   /**
-   * A card's steps played as a short comic strip: one big panel at a time, moving on by itself every few
-   * seconds, with numbered dots to jump to any step. Panels slide in; the strip keeps one height, so
-   * nothing under it moves.
+   * A card's steps played as a short comic strip: one big panel at a time, with numbered dots to jump to
+   * any step. With "Keep moving" it also pages itself every few seconds. Panels slide in; the strip keeps
+   * one height, so nothing under it moves.
    */
-  import { onMount } from 'svelte';
   import strings from './strings.json';
   import { suitOf } from './suits.js';
+  import { REDUCED_MOTION, motion } from './motion.svelte.js';
 
   /** @type {{ card: any }} */
   let { card } = $props();
@@ -17,8 +17,8 @@
   let at = $state(0);
   let held = $state(false);
 
-  onMount(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  $effect(() => {
+    if (!motion.loop || REDUCED_MOTION) return;
     const timer = setInterval(() => {
       if (!held) at = (at + 1) % card.steps.length;
     }, STEP_MS);
@@ -36,7 +36,7 @@
           <Icon class="absolute right-3 bottom-3 size-10 opacity-15 {suit.text} tv:size-16" aria-hidden="true" />
         </div>
       {/key}
-      {#key at}<span class="progress absolute bottom-0 left-0 h-0.5 w-full {suit.bg}" style:animation-play-state={held ? 'paused' : 'running'} aria-hidden="true"></span>{/key}
+      {#if motion.loop}{#key at}<span class="progress absolute bottom-0 left-0 h-0.5 w-full {suit.bg}" style:animation-play-state={held ? 'paused' : 'running'} aria-hidden="true"></span>{/key}{/if}
     </div>
     <div class="mt-2 flex items-center gap-2">
       {#each card.steps as _, i (i)}

@@ -51,11 +51,18 @@
       stroke-dashoffset: 1;
     }
   }
-  /* The rings behind a suit mark turn slowly, the inner one the other way. */
+  /* The rings behind a suit mark make one easing turn as the card appears, the inner one the other way;
+     with "Keep moving" (Strats.svelte) they turn slowly for good. */
   .art-ring {
-    animation: art-turn 24s linear infinite;
+    animation: art-turn 2000ms cubic-bezier(0.45, 0, 0.55, 1) both;
   }
   .art-ring-back {
+    animation-direction: reverse;
+  }
+  :global(.strats-loop) .art-ring {
+    animation: art-turn 24s linear infinite;
+  }
+  :global(.strats-loop) .art-ring-back {
     animation-direction: reverse;
     animation-duration: 36s;
   }

@@ -1,11 +1,12 @@
 <script>
   /**
    * What an option structure makes at expiry, played out. A dot rides the payoff line while the stock's
-   * ending price sweeps back and forth by itself, with the dollars it makes or loses read out big. Drag the
-   * slider (or use the arrow keys on it) and it stops to follow you. Green above the line, red below it.
+   * ending price sweeps up and down once as the card opens (or keeps sweeping with "Keep moving"), with the
+   * dollars it makes or loses read out big. Drag the slider (or use the arrow keys on it) and it stops to
+   * follow you. Green above the line, red below it.
    */
-  import { onMount } from 'svelte';
   import strings from './strings.json';
+  import { ONCE_MS, REDUCED_MOTION, easeInOut, motion } from './motion.svelte.js';
   import { suitOf } from './suits.js';
   import { HIGH, LOW, SPOT, payoffShape } from './payoff-shape.js';
   import { pnl, price } from '../plays/play-format.js';
@@ -32,13 +33,20 @@
   const verdict = $derived(Math.abs(made) < NEAR_ZERO ? T.flat : made > 0 ? T.make : T.lose);
   const tone = $derived(Math.abs(made) < NEAR_ZERO ? 'text-white' : made > 0 ? 'text-ok' : 'text-bad');
 
-  onMount(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  // One sweep up, down and home over ONCE_MS, eased so it starts and lands at rest; or the endless sweep.
+  $effect(() => {
+    const loop = motion.loop;
+    if (REDUCED_MOTION) return;
     let frame = 0;
     const start = performance.now();
     const step = (/** @type {number} */ now) => {
       if (touched) return;
-      stock = SPOT + AMPLITUDE * Math.sin(((now - start) / SWEEP_MS) * 2 * Math.PI);
+      const t = (now - start) / (loop ? SWEEP_MS : ONCE_MS);
+      if (!loop && t >= 1) {
+        stock = SPOT;
+        return;
+      }
+      stock = SPOT + AMPLITUDE * Math.sin((loop ? t : easeInOut(t)) * 2 * Math.PI);
       frame = requestAnimationFrame(step);
     };
     frame = requestAnimationFrame(step);

@@ -10,6 +10,10 @@
   "search": "Find a strategy",
   "suitLabel": "Type",
   "ownDeck": "Your cards",
+  "motion": {
+    "loop": "Keep moving",
+    "about": "Animations play once when a card opens, then hold still. Turn this on to keep them moving."
+  },
   "suits": {
     "momentum": "Momentum",
     "volatility": "Volatility",

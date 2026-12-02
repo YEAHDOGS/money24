@@ -19,6 +19,8 @@
   import { fill } from '../plays/play-format.js';
   import Search from '@lucide/svelte/icons/search';
   import Layers from '@lucide/svelte/icons/layers';
+  import InfinityIcon from '@lucide/svelte/icons/infinity';
+  import { motion, setLoop } from './motion.svelte.js';
 
   const PAGE = 'strats';
   const ALL = 'all';
@@ -113,7 +115,11 @@
           </button>
         {/each}
       </div>
-      <a href={demoHref(DECK_PAGE)} class="{CHIP} ml-auto border-line text-white/70 hover:text-white">
+      <button type="button" aria-pressed={motion.loop} title={strings.motion.about} onclick={() => setLoop(!motion.loop)}
+        class="{CHIP} ml-auto {motion.loop ? 'border-neon-red bg-white/5 text-white' : 'border-line text-white/55 hover:text-white'}">
+        <InfinityIcon class="size-3 tv:size-4" aria-hidden="true" />{strings.motion.loop}
+      </button>
+      <a href={demoHref(DECK_PAGE)} class="{CHIP} border-line text-white/70 hover:text-white">
         <Layers class="size-3 tv:size-4" aria-hidden="true" />{strings.ownDeck}
       </a>
     </div>
@@ -134,7 +140,7 @@
   </section>
 {/snippet}
 
-<div class="flex h-dvh w-full min-w-0 flex-col">
+<div class="flex h-dvh w-full min-w-0 flex-col" class:strats-loop={motion.loop}>
   <AppHeader page={PAGE} />
 
   <!-- THE TITLE LINE: what this is and how much of it is live -->
