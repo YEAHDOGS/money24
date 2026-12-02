@@ -64,6 +64,8 @@ type Report struct {
 	Checks  []Check `json:"checks"`
 	Armable bool    `json:"armable"`
 	Record  Record  `json:"record"` // the play in the one format every play is filed in
+	// Plan is what the play does with the account's money: in, back at each exit and the stop, fees, settlement, tax.
+	Plan MoneyPlan `json:"plan"`
 }
 
 // payoff works out the dollars and the levels. The levels say, for each exit, what the stock has
