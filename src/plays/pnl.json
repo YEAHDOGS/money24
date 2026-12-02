@@ -1,0 +1,47 @@
+{
+  "label": "Profit and loss",
+  "account": "Account",
+  "accounts": {
+    "paper": "Paper",
+    "real": "Real"
+  },
+  "periods": {
+    "day": "Today",
+    "week": "This week",
+    "month": "This month",
+    "year": "This year",
+    "total": "All time"
+  },
+  "periodsShort": {
+    "day": "Day",
+    "week": "Week",
+    "month": "Month",
+    "year": "Year",
+    "total": "Total"
+  },
+  "period": "Period",
+  "cycle": "Realized {period}: {amount}. Press for the next period.",
+  "realized": "Realized",
+  "closed": "Closed",
+  "record": "{wins} won · {losses} lost",
+  "open": "Open",
+  "atWork": "cost {cost}",
+  "noReal": "No real-money account is connected. Everything Money 24 trades is on paper until a strategy passes its go-live gate.",
+  "realEmpty": "—",
+  "byDay": "By day",
+  "openNow": "Open plays",
+  "openLine": "Opened {day} · cost {cost}",
+  "soFar": "realized so far",
+  "dayLine": "{opened} opened · {closed} closed · {wins} won · {losses} lost",
+  "running": "Running total",
+  "openedFor": "Opened, cost {cost}",
+  "closedBy": "Closed: {reason}",
+  "wholeTrade": "whole trade {usd}",
+  "soldPart": "Sold part",
+  "list": "Results by day",
+  "days": "New York days, newest first. A day counts the dollars realized on it: part sold on Tuesday counts on Tuesday.",
+  "loading": "Reading the results…",
+  "offline": "Could not load the results. Check the connection to the server.",
+  "empty": "No play has been taken yet.",
+  "missing": "—"
+}

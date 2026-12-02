@@ -5,11 +5,12 @@
    * over the whole timeline of prices: since its own entry, or backtested from the close of any day.
    */
   import strings from './strings.json';
-  import { price, usd, pnl } from './play-format.js';
+  import { entryLine, price, usd, pnl } from './play-format.js';
   import { curveShape } from './curve-shape.js';
 
   const T = strings.record;
   const CATEGORY_LIST = 'play-categories';
+  const STATUS_DRAFT = 'draft';
   const MODE_LIVE = 'live';
   const MODE_BACKTEST = 'backtest';
   const MODES = [MODE_LIVE, MODE_BACKTEST];
@@ -48,9 +49,9 @@
   const shape = $derived(curve ? curveShape(curve) : null);
   const rows = $derived([
     [T.expectedEntry, price(record.expected_entry)],
-    [T.actualEntry, record.actual_entry ? price(record.actual_entry) : T.notYet],
+    [T.actualEntry, record.actual_entry ? price(record.actual_entry) : entryLine(play) || T.none, record.actual_entry ? '' : 'text-warn'],
     [T.expectedAmount, usd(record.expected_amount_usd)],
-    [T.actualAmount, record.actual_amount_usd ? usd(record.actual_amount_usd) : T.notYet],
+    [T.actualAmount, record.actual_amount_usd ? usd(record.actual_amount_usd) : T.amountWaiting],
     ...record.exits.map((/** @type {number} */ x, /** @type {number} */ i) => [`${T.exit} ${i + 1}`, x ? price(x) : T.none, 'text-ok']),
     ...record.stops.map((/** @type {number} */ x, /** @type {number} */ i) => [`${T.stop} ${i + 1}`, x ? price(x) : T.none, 'text-bad']),
     [T.override, T.overrides[record.stop_override] ?? T.overrides.none, record.stop_override ? 'text-warn' : ''],
@@ -103,6 +104,7 @@
         </div>
       {/each}
     </dl>
+    {#if play.status === STATUS_DRAFT && play.entry_order?.why}<p class="mt-2 text-[0.7rem] leading-snug text-warn">{T.entryWhy}: {play.entry_order.why}</p>{/if}
     {#if record.stops_by_rule}<p class="mt-2 text-[0.7rem] leading-snug text-muted">{T.stopsByRule}</p>{/if}
   </div>
 

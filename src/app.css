@@ -1,6 +1,7 @@
 @import "tailwindcss";
 /* Colors, theme tokens and custom variants (short:, ultrawide:) */
 @import "./styles/theme.css";
+@import "./styles/cursor.css";
 @import "./styles/legacy-fallback.css";
 
 body {

@@ -11,6 +11,12 @@
       "section": "HOME"
     },
     {
+      "id": "news",
+      "href": "feed.html",
+      "label": "News",
+      "section": "NEWS"
+    },
+    {
       "id": "plays",
       "href": "plays.html",
       "label": "Plays",
@@ -33,18 +39,6 @@
       "section": "SCORES"
     },
     {
-      "id": "daily",
-      "href": "daily.html",
-      "label": "Daily",
-      "section": "DAILY P&L"
-    },
-    {
-      "id": "news",
-      "href": "feed.html",
-      "label": "News",
-      "section": "NEWS"
-    },
-    {
       "id": "wallet",
       "href": "wallet.html",
       "label": "Wallet",
@@ -57,14 +51,6 @@
     "label": "Terms of Use",
     "section": "TERMS"
   },
-  "status": {
-    "connecting": "Connecting",
-    "reconnecting": "Reconnecting",
-    "live": "Live",
-    "offline": "Offline",
-    "demo": "Demo"
-  },
-  "statusWidest": "Reconnecting",
   "footer": {
     "label": "About Money 24",
     "copyright": "DOGS",

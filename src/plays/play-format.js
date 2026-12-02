@@ -23,10 +23,26 @@ const HOURS_PER_DAY = 24;
 const THOUSAND = 1e3;
 const MILLION = 1e6;
 const BILLION = 1e9;
+const STATUS_DRAFT = 'draft';
+const ENTRY_TIME = 'time'; // an entry order that waits on the clock, not the price (engine/plays/entry.go)
 
 const WHEN_FORMAT = new Intl.DateTimeFormat('en-US', { timeZone: MARKET_TZ, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
 const SHORT_WHEN_FORMAT = new Intl.DateTimeFormat('en-US', { timeZone: MARKET_TZ, weekday: 'short', hour: 'numeric', minute: '2-digit' });
 const CLOCK_FORMAT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+
+/**
+ * How a play that is not in yet gets in, in a few words: its limit and the ask it is waiting on, the
+ * time it enters at, or that the order lapsed. Empty once the play is in.
+ */
+export function entryLine(/** @type {any} */ play) {
+  if (play.status !== STATUS_DRAFT) return '';
+  const order = play.entry_order;
+  const T = strings.entryOrder;
+  if (order?.lapsed) return T.lapsed;
+  if (order?.kind === ENTRY_TIME) return fill(T.time, { when: SHORT_WHEN_FORMAT.format(Date.parse(play.expected_entry_at)) });
+  if (order?.ask) return fill(T.limitAsk, { limit: price(play.entry), ask: price(order.ask) });
+  return fill(T.limit, { limit: price(play.entry) });
+}
 
 /** Fills "{name}" placeholders in a template string. */
 export function fill(/** @type {string} */ template, /** @type {Record<string, string | number>} */ values) {

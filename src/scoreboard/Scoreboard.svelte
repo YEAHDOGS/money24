@@ -56,7 +56,7 @@
 <svelte:head><title>Money 24 {strings.title}</title></svelte:head>
 
 <div class="flex h-dvh min-w-0 flex-col">
-  <AppHeader page={PAGE} {status} />
+  <AppHeader page={PAGE} />
   <main class="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col xl:border-x xl:border-line ultrawide:max-w-none">
     <header class="flex shrink-0 items-center justify-between gap-3 border-b border-line px-3 py-2 lg:px-5 lg:py-3 tv:px-8 tv:py-5">
       <div class="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-0.5">

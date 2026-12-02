@@ -4,6 +4,7 @@
 @import "../styles/theme.css";
 /* The app pages' type scale, spring, live dot and page-to-page transition, so the header matches theirs. */
 @import "../styles/shell.css";
+@import "../styles/cursor.css";
 
 /* Terms of Use page (terms.html). The text is plain HTML and plain CSS on purpose: it reads with JavaScript
    off, and on browsers too old for cascade layers the semantic HTML still reads top to bottom unstyled.

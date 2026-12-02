@@ -42,7 +42,7 @@
 <svelte:head><title>{strings.title}</title></svelte:head>
 
 <div class="flex h-dvh w-full flex-col">
-  <AppHeader page="home" status={client.status} />
+  <AppHeader page="home" />
   <Ribbon quotes={client.ribbon} />
   <DayStrip days={client.days} {now} />
 

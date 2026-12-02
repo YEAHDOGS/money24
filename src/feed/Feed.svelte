@@ -131,7 +131,7 @@
 
 <div class="grid h-dvh w-full grid-cols-[minmax(0,1fr)] grid-rows-[auto_minmax(0,1fr)_auto_auto] select-text">
 
-  <AppHeader page="news" status={client.status} service="news" />
+  <AppHeader page="news" />
 
   <!-- PAGES: stacked in one cell; the active one fades in over the last, so nothing moves sideways -->
   <main class="relative min-h-0 overflow-hidden">

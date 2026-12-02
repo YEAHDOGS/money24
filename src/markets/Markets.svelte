@@ -119,7 +119,7 @@
 {/snippet}
 
 <div class="flex h-dvh w-full flex-col overflow-hidden">
-<AppHeader page="markets" status={client.status}>
+<AppHeader page="markets">
   {#snippet tools()}
     <SymbolSearch matches={client.matches} onSearch={(q) => client.search(q)} onPick={(symbol) => { tab = TAB_CHART; client.open(symbol); }} />
   {/snippet}

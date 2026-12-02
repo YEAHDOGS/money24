@@ -3,6 +3,7 @@
 @import "../styles/theme.css";
 /* Fluid type, the spring, the live dot and the page-to-page transition: shared with the Terms page. */
 @import "../styles/shell.css";
+@import "../styles/cursor.css";
 
 body {
   margin: 0;

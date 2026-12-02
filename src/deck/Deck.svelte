@@ -5,7 +5,6 @@
    */
   import AppHeader from '../lib/AppHeader.svelte';
   import AppFooter from '../lib/AppFooter.svelte';
-  import { demoFirst, DEMO_STATUS } from '../lib/demo.js';
   import DeckCard from './DeckCard.svelte';
   import CardEditor from './CardEditor.svelte';
   import { deck, KINDS } from './deck-store.svelte.js';
@@ -51,7 +50,7 @@
 </script>
 
 <div class="flex h-dvh min-w-0 flex-col">
-  <AppHeader page={PAGE} status={demoFirst() ? DEMO_STATUS : ''} />
+  <AppHeader page={PAGE} />
   <main class="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col xl:border-x xl:border-line ultrawide:max-w-none">
     <div class="flex flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3 lg:px-6">
       <div class="min-w-0">

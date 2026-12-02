@@ -167,7 +167,7 @@
 <svelte:head><title>{strings.title}</title></svelte:head>
 
 <div class="flex h-dvh w-full flex-col">
-<AppHeader page="desk" status={client.status} />
+<AppHeader page="desk" />
 
 <div class="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)_auto] select-text border-line md:grid-cols-[13rem_minmax(0,1fr)_19rem] md:grid-rows-1 lg:grid-cols-[15rem_minmax(0,1fr)_24rem] xl:border-x desktop-portrait:grid-cols-[15rem_minmax(0,1fr)]! desktop-portrait:grid-rows-[minmax(0,1fr)_minmax(0,40%)]! landscape-phone:grid-cols-[minmax(0,1fr)_17rem]! landscape-phone:grid-rows-[minmax(0,1fr)]! ultrawide:max-w-none ultrawide:grid-cols-[20rem_minmax(0,1fr)_34rem]">
 
