@@ -12,14 +12,18 @@ import (
 )
 
 const (
-	ROUTE            = "GET /api/scoreboard/all"
-	MIN_RESULTS      = 100
-	MIN_DAYS         = 30
-	DAY              = 24 * time.Hour
-	RECENT_WINDOW    = 30 * DAY
-	DECAY_MARGIN     = 0.05  // $0.05 per dollar invested, or 0.05 R per call
-	DECAY_EPSILON    = 1e-12 // absorb roundoff when a recent mean lands on the permitted margin
-	Z_95             = 1.96
+	ROUTE         = "GET /api/scoreboard/all"
+	MIN_RESULTS   = 100
+	MIN_DAYS      = 30
+	DAY           = 24 * time.Hour
+	RECENT_WINDOW = 30 * DAY
+	DECAY_MARGIN  = 0.05  // $0.05 per dollar invested, or 0.05 R per call
+	DECAY_EPSILON = 1e-12 // absorb roundoff when a recent mean lands on the permitted margin
+	Z_95          = 1.96
+	// Testing many strategies at once, some clear 95% by luck alone (hft.md lessons 6 and 9: count how many
+	// rules you tried). A pass also needs the lower bound at the Bonferroni level for the whole family:
+	// each of k strategies is held to FAMILY_ALPHA / k, two-sided.
+	FAMILY_ALPHA     = 0.05
 	NOT_ENOUGH       = "not enough data"
 	LOSING           = "losing"
 	PROMISING        = "promising"
@@ -40,6 +44,7 @@ const (
 	REASON_BOTH      = "%s · %s"
 	REASON_LOSING    = "Mean return is zero or negative. Improve returns before retesting."
 	REASON_UNCERTAIN = "Positive mean, but the 95% lower bound has not cleared zero."
+	REASON_FAMILY    = "Clears 95%% alone, but not once the %d strategies tested together are counted: about %d results at this mean and spread would."
 	REASON_NO_RECENT = "Record a result in the last 30 days to check for decay."
 	REASON_DECAY     = "Recent mean trails the full record by more than 0.05. Retest current performance."
 	REASON_PASSES    = "Clears the sample, positive lower bound and recent performance checks."
@@ -75,6 +80,10 @@ type Row struct {
 	Mean          *float64  `json:"mean_return"`
 	Lower95       *float64  `json:"lower_95"`
 	Upper95       *float64  `json:"upper_95"`
+	TStat         *float64  `json:"t_stat"`       // mean over its standard error: the Sharpe of the record times √n
+	Family        int       `json:"family"`       // strategies scored together, the k the family bound counts
+	LowerFamily   *float64  `json:"lower_family"` // the lower bound at FAMILY_ALPHA / k
+	Needed        *int      `json:"needed"`       // results the family bound needs at this mean and spread: (z·sd / mean)²
 	RecentMean    *float64  `json:"recent_mean"`
 	RecentSettled int       `json:"recent_settled"`
 	RealizedPnL   *float64  `json:"realized_pnl_usd"`
@@ -83,18 +92,26 @@ type Row struct {
 	HistoryDays   int       `json:"history_days"`
 	Verdict       string    `json:"verdict"`
 	Reason        string    `json:"reason"`
+
+	sd float64 // sample standard deviation of the results
 }
 
 // Collect scores each supplied desk, including strategies with no results.
 func Collect(now time.Time, desks ...func() []Strategy) []Row {
 	rows := []Row{}
+	blockers := []string{}
 	for _, read := range desks {
 		if read == nil {
 			continue
 		}
 		for _, s := range read() {
 			rows = append(rows, evaluate(s, now))
+			blockers = append(blockers, s.Blocker)
 		}
+	}
+	z := familyZ(len(rows))
+	for i := range rows {
+		rows[i].family(z, len(rows), blockers[i])
 	}
 	slices.SortFunc(rows, func(a, b Row) int {
 		return cmp.Or(cmp.Compare(a.Desk, b.Desk), cmp.Compare(a.ID, b.ID))
@@ -153,9 +170,14 @@ func evaluate(s Strategy, now time.Time) Row {
 		// sample SD / √n. It assumes independent observations and can be optimistic
 		// for correlated bets. No dollars or percentage points are pooled across desks.
 		n := float64(row.Settled)
-		half := Z_95 * math.Sqrt(max(0, m2)/(n-1)/n)
-		lower, upper := mean-half, mean+half
+		row.sd = math.Sqrt(max(0, m2) / (n - 1))
+		se := row.sd / math.Sqrt(n)
+		lower, upper := mean-Z_95*se, mean+Z_95*se
 		row.Lower95, row.Upper95 = &lower, &upper
+		if se > 0 {
+			t := mean / se
+			row.TStat = &t
+		}
 	}
 	if row.RecentSettled > 0 {
 		row.RecentMean = &recent
@@ -193,4 +215,28 @@ func verdict(row Row, blocker string) (string, string) {
 	default:
 		return PASSES, REASON_PASSES
 	}
+}
+
+// familyZ is the two-sided normal quantile at FAMILY_ALPHA / k: 1.96 for one strategy, about 3.1 for thirty.
+func familyZ(k int) float64 {
+	return math.Sqrt2 * math.Erfinv(1-FAMILY_ALPHA/float64(max(1, k)))
+}
+
+// family adds the bound for k strategies tested together, and holds back a pass that only clears 95% alone.
+func (row *Row) family(z float64, k int, blocker string) {
+	row.Family = k
+	if row.Lower95 == nil {
+		return
+	}
+	lower := *row.Mean - z*row.sd/math.Sqrt(float64(row.Settled))
+	row.LowerFamily = &lower
+	if *row.Mean > 0 && row.sd > 0 {
+		needed := int(math.Ceil(math.Pow(z*row.sd / *row.Mean, 2)))
+		row.Needed = &needed
+	}
+	if row.Verdict != PASSES || lower > 0 || blocker != "" {
+		return
+	}
+	row.Verdict = PROMISING
+	row.Reason = fmt.Sprintf(REASON_FAMILY, k, max(row.Settled, *row.Needed))
 }

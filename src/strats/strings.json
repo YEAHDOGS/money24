@@ -136,7 +136,7 @@
     "verdict": "Verdict",
     "state": "State",
     "more": "{n} more sources on this desk",
-    "gate": "To go live a strategy needs 100 settled results over 30 days, with the low end of its 95% range above zero."
+    "gate": "To go live a strategy needs 100 settled results over 30 days, with the low end of its 95% range above zero, even after counting every strategy tested alongside it (so one lucky strategy out of thirty does not pass)."
   },
   "verdicts": {
     "passes": "Passes",
