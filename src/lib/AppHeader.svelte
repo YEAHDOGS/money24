@@ -39,7 +39,8 @@
   const current = $derived(page === nav.terms.id ? nav.terms : nav.pages.find(owns));
 </script>
 
-<div class="app-header bg-app">
+<!-- Above the page (relative z-40): a page part that lifts itself (a chart, a search list) must never paint over the header's panels. -->
+<div class="app-header relative z-40 bg-app">
   <NoticeBar />
   <header class="border-b border-line">
     <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-1 px-3 py-1.5 sm:h-12 sm:flex-nowrap sm:px-4 sm:py-0 lg:px-6 short:sm:h-10 ultrawide:max-w-none tv:h-20">

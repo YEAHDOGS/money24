@@ -349,7 +349,7 @@
   </section>
 
   <!-- PHONE TABS: within thumb reach -->
-  <nav data-tour="desk-tabs" class="grid grid-cols-3 border-t border-line md:hidden landscape-phone:hidden!" aria-label="Sections">
+  <nav data-tour="desk-tabs" class="theme-flip bg-app text-white grid grid-cols-3 border-t border-line md:hidden landscape-phone:hidden!" aria-label="Sections">
     {#each TABS as t (t)}
       <button type="button" aria-pressed={tab === t} onclick={() => { tab = t; }}
         class="spring py-3 text-xs font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:bg-white/5 {tab === t ? 'text-neon-red' : 'text-white/55'}">

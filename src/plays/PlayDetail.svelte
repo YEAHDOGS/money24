@@ -20,6 +20,7 @@
   import FillsPanel from './FillsPanel.svelte';
   import AiPanel from './AiPanel.svelte';
   import PlayRecord from './PlayRecord.svelte';
+  import PaperChart from './PaperChart.svelte';
   import PlayOrders from './PlayOrders.svelte';
   import PlaySchedule from './PlaySchedule.svelte';
   import { entryBlock } from './play-schedule.js';
@@ -185,6 +186,12 @@
     </div>
     <SuccessRate odds={report.odds} />
   </header>
+
+  <!-- THE PAPER TRADE: every play is paper traded; its P&L, live, comes first. -->
+  <section class="reveal border-b border-line px-4 py-4 lg:px-6" style="--i:1" aria-labelledby="paper-trade">
+    <h3 id="paper-trade" class="{SECTION_LABEL} mb-2">{strings.detail.paperTrade}</h3>
+    {#key item.play.id}<PaperChart {item} {client} />{/key}
+  </section>
 
   <!-- WHAT MUST HAPPEN -->
   <section class="reveal border-b border-line px-4 py-4 lg:px-6" style="--i:1" aria-labelledby="must-happen">

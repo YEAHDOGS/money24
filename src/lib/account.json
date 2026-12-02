@@ -1,6 +1,11 @@
 {
-  "button": "Account and appearance",
-  "title": "Account",
+  "button": "Account, settings and help",
+  "tabsLabel": "Account menu",
+  "tabs": {
+    "account": "Account",
+    "settings": "Settings",
+    "help": "Help"
+  },
   "appearance": "Appearance",
   "modes": {
     "auto": { "label": "Auto", "hint": "Dark from sunset to sunrise" },
@@ -12,5 +17,34 @@
   "guess": "Using your time zone for sunset.",
   "useLocation": "Use my location for exact sunset",
   "locationOn": "Sunset from your location. It stays on this device.",
-  "locationDenied": "Location was blocked. Using your time zone."
+  "locationDenied": "Location was blocked. Using your time zone.",
+  "account": {
+    "who": "Owner desk",
+    "kind": "Paper trading. No real-money account is connected.",
+    "demo": "This is the public demo: a recording. Nothing in it is live.",
+    "equity": "Equity",
+    "cash": "Buying power",
+    "realized": "Realized",
+    "loading": "Reading the account…",
+    "offline": "The server is not answering.",
+    "server": "Server",
+    "connected": "Connected",
+    "notConnected": "Not answering",
+    "wallet": "Wallet",
+    "pnl": "P&L"
+  },
+  "help": {
+    "tour": "Tour this page",
+    "tourHint": "Four steps, left and right",
+    "terms": "Terms of Use",
+    "termsHint": "What Money 24 is and is not",
+    "contact": "Contact DOGS",
+    "contactHint": "Questions, problems and ideas",
+    "copy": "Copy details for support",
+    "copyHint": "The page, the release and the time, to paste in a message",
+    "copied": "Copied. Paste it in your message.",
+    "copyFailed": "Could not copy on this device.",
+    "release": "Release {tag}",
+    "noRelease": "Release not known here"
+  }
 }

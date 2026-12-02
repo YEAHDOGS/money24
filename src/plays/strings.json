@@ -98,7 +98,8 @@
     "winFill": "Only {n}% of this order can fill",
     "winNoFill": "Too little volume and open interest: the market can't take this order",
     "record": "Play record",
-    "orders": "Orders"
+    "orders": "Orders",
+    "paperTrade": "Paper trade"
   },
   "levels": {
     "breakeven": "Breakeven",
@@ -595,5 +596,16 @@
     "limitAsk": "Limit {limit} · ask {ask}",
     "time": "Enters {when}",
     "lapsed": "Entry lapsed"
+  },
+  "paperChart": {
+    "label": "Paper P&L over time",
+    "live": "paper P&L, live",
+    "waiting": "paper P&L had it entered when it was made",
+    "closed": "paper P&L, final",
+    "read": "read",
+    "reading": "Reading the paper trade…",
+    "noPrices": "No prices since it entered yet.",
+    "note": "Every play is paper traded. The line is its own bracket run on the market's prices, read again every 30 seconds.",
+    "waitingNote": "Not in yet: the line runs the play from the moment it was made, at its limit. Its own paper trade starts when the entry fills."
   }
 }

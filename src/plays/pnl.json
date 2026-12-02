@@ -1,10 +1,5 @@
 {
   "label": "Profit and loss",
-  "account": "Account",
-  "accounts": {
-    "paper": "Paper",
-    "real": "Real"
-  },
   "periods": {
     "day": "Today",
     "week": "This week",
@@ -26,8 +21,6 @@
   "record": "{wins} won · {losses} lost",
   "open": "Open",
   "atWork": "cost {cost}",
-  "noReal": "No real-money account is connected. Everything Money 24 trades is on paper until a strategy passes its go-live gate.",
-  "realEmpty": "—",
   "byDay": "By day",
   "openNow": "Open plays",
   "openLine": "Opened {day} · cost {cost}",

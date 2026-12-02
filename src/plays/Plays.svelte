@@ -1,7 +1,7 @@
 <script>
   /**
-   * Money 24 Plays: everything that is active, in one place. The profit and loss across the top (by day,
-   * week, month, year or all time, for the paper or the real account), every play with what has to happen
+   * Money 24 Plays: everything that is active, in one place. The paper profit and loss across the top (by
+   * day, week, month, year or all time; every play is paper traded), every play with what has to happen
    * for it to pay, the same plays by day, a link inbox that turns a pasted Robinhood or Webull link into a
    * trade at once, and the rulebook.
    * Wide screens: rail (inbox, history) | plays | detail, split by 1px lines.
@@ -20,7 +20,7 @@
   import PnlBar from './PnlBar.svelte';
   import DayLedger from './DayLedger.svelte';
   import pnlStrings from './pnl.json';
-  import { ACCOUNTS, ACCOUNT_PAPER, PERIODS, PERIOD_DAY, STORE_ACCOUNT, STORE_PERIOD, demoDaily, readDaily } from './pnl.js';
+  import { PERIODS, PERIOD_DAY, STORE_PERIOD, demoDaily, readDaily } from './pnl.js';
   import RulesEditor from './RulesEditor.svelte';
   import AppHeader from '../lib/AppHeader.svelte';
   import AppFooter from '../lib/AppFooter.svelte';
@@ -76,7 +76,6 @@
   /** @type {import('./pnl.js').Daily | null} the paper record by day; null until it is read */
   let record = $state.raw(null);
   let period = $state(pickFrom(PERIODS, stored(STORE_PERIOD, PERIOD_DAY)));
-  let account = $state(pickFrom(ACCOUNTS, stored(STORE_ACCOUNT, ACCOUNT_PAPER)));
 
   /** A saved choice when it is still one of the choices, else the first. */
   function pickFrom(/** @type {string[]} */ choices, /** @type {string} */ saved) {
@@ -246,9 +245,7 @@
 <AppHeader page="plays" />
 <!-- A demo recorded before the record existed has none to show: no bar, rather than one that never loads. -->
 {#if record || client.status !== STATUS_DEMO}
-  <PnlBar {record} {period} {account} {now}
-    onPeriod={(p) => { period = p; remember(STORE_PERIOD, p); }}
-    onAccount={(a) => { account = a; remember(STORE_ACCOUNT, a); }} />
+  <PnlBar {record} {period} {now} onPeriod={(p) => { period = p; remember(STORE_PERIOD, p); }} />
 {/if}
 
 {#if mode === MODE_WIDE}
@@ -267,7 +264,7 @@
   </div>
 {:else if mode === MODE_LANDSCAPE}
   <div class="grid min-h-0 w-full flex-1 grid-cols-[3rem_15rem_minmax(0,1fr)] select-text">
-    <nav class="flex flex-col items-center gap-1 border-r border-line py-2" aria-label="Sections">
+    <nav class="theme-flip bg-app text-white flex flex-col items-center gap-1 border-r border-line py-2" aria-label="Sections">
       {#each PHONE_TABS.filter((t) => t.id !== TAB_PLAY) as t (t.id)}
         <button type="button" aria-pressed={tab === t.id || (t.id === TAB_PLAYS && tab === TAB_PLAY)} aria-label={t.id === TAB_SCRIBE ? scribeStrings.title : strings.tabs[t.id]} onclick={() => { tab = t.id; }}
           class="spring grid size-10 place-items-center rounded-sm focus-visible:outline focus-visible:outline-neon-red {tab === t.id || (t.id === TAB_PLAYS && tab === TAB_PLAY) ? 'bg-white/5 text-neon-red' : 'text-white/55'}">
@@ -294,7 +291,7 @@
         {@render detail()}
       {/if}
     </div>
-    <nav data-tour="plays-tabs" class="grid grid-cols-5 border-t border-line" aria-label="Sections">
+    <nav data-tour="plays-tabs" class="theme-flip bg-app text-white grid grid-cols-5 border-t border-line" aria-label="Sections">
       {#each PHONE_TABS as t (t.id)}
         {@const alert = t.id === TAB_PLAY && selected ? failing(selected.report).blocks : 0}
         <button type="button" aria-pressed={tab === t.id} onclick={() => { tab = t.id; }}
