@@ -61,6 +61,7 @@ type Report struct {
 	Sizing  Sizing  `json:"sizing"`
 	Levels  []Level `json:"levels"`
 	Odds    Odds    `json:"odds"`
+	Kelly   Kelly   `json:"kelly"` // the stake that grows the bankroll fastest at the DOGS odds
 	Checks  []Check `json:"checks"`
 	Armable bool    `json:"armable"`
 	Record  Record  `json:"record"` // the play in the one format every play is filed in

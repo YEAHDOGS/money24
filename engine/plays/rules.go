@@ -170,6 +170,7 @@ func DOGSRules() Rules {
 			rule(RULE_COOLDOWN, false, map[string]float64{P_HOURS: 24}),
 			rule(RULE_STOPS, false, nil),
 			rule(RULE_SIZE, false, map[string]float64{P_MAX_PCT_VOLUME: 10, P_MAX_PCT_OI: 5}),
+			rule(RULE_KELLY, false, map[string]float64{P_KELLY_FRACTION: 0.5}),
 		},
 		Weights:                     Weights{Volume: 40, News: 25, OpenInterest: 15, Technicals: 15, Signals: 5},
 		NewsMinSources:              2,
@@ -599,6 +600,19 @@ func evaluate(p Play, r Rules, rep Report, b Book) []Check {
 			}
 			pass("%g units: %.1f%% of today's volume, %.1f%% of open interest.", p.Qty, sz.PctOfVolume, sz.PctOfOI)
 
+		case RULE_KELLY:
+			k := rep.Kelly
+			switch {
+			case !k.Known:
+				pass("No bankroll, rungs or volatility to size by.")
+			case k.FullPct <= 0:
+				fail("No edge at the DOGS odds (%+.0f%% a dollar): Kelly stakes nothing.", k.EdgePct)
+			case rep.Payoff.CostUSD > k.StakeUSD:
+				fail("$%.0f is over %.0f%% Kelly: $%.0f (%g units) of the $%.0f bankroll. Full Kelly is %.1f%%; past twice that, the bankroll shrinks.", rep.Payoff.CostUSD, k.Fraction*PERCENT, k.StakeUSD, k.Units, r.BankrollUSD, k.FullPct)
+			default:
+				pass("$%.0f is within %.0f%% Kelly, $%.0f. Expected %+.0f%% a dollar at the DOGS odds.", rep.Payoff.CostUSD, k.Fraction*PERCENT, k.StakeUSD, k.EdgePct)
+			}
+
 		case RULE_COOLDOWN:
 			window := time.Duration(v[P_HOURS] * float64(time.Hour))
 			for _, o := range b.Others {
@@ -638,6 +652,7 @@ func Build(p Play, r Rules, b Book) Report {
 	rep.Sizing = sizing(p, r)
 	rep.Odds = odds(p, r, levels)
 	rep.Odds.WinPct, rep.Odds.WinAt, rep.Odds.FillPct = winOdds(rep.Odds, pay, levels, rep.Sizing)
+	rep.Kelly = kelly(p, r, pay, levels, rep.Odds, rep.Sizing)
 	rep.Record = record(p, r)
 	rep.Plan = moneyPlan(p)
 	rep.Checks = evaluate(p, r, rep, b)

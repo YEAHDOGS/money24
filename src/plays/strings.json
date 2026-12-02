@@ -411,6 +411,10 @@
       "label": "A size the market can take",
       "about": "Caps the order as a share of today's volume and open interest, so the fill and the exit are real."
     },
+    "kelly_size": {
+      "label": "Bet what the edge earns",
+      "about": "Sizes the play by the Kelly criterion at the DOGS odds and warns when the stake is over the allowed share of it, or when there is no edge at all. Half Kelly keeps about three quarters of the growth with far smaller drawdowns."
+    },
     "stop_ladder": {
       "label": "The stop climbs",
       "about": "After exit 1 the stop moves to the entry; after exit 2, to exit 1. A green trade never turns red."
@@ -440,7 +444,8 @@
     "max_over_mid_pct": "Max over mid %",
     "hours": "Hours",
     "max_pct_of_volume": "Max % of volume",
-    "max_pct_of_open_interest": "Max % of open interest"
+    "max_pct_of_open_interest": "Max % of open interest",
+    "kelly_fraction": "Share of Kelly (0.5 = half)"
   },
   "weights": {
     "volume": "Volume",
