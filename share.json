@@ -1,0 +1,23 @@
+{
+  "site": "https://money24.dogs.red",
+  "name": "Money 24 by DOGS",
+  "image": "/og.png",
+  "imageWidth": 1200,
+  "imageHeight": 630,
+  "imageAlt": "MONEY24 by DOGS: an AI that trades every market it can reach, around the clock. In development.",
+  "locale": "en_US",
+  "description": "An AI that trades crypto, options, stocks, futures, prediction markets and forex, around the clock. In development.",
+  "pages": {
+    "index.html": { "title": "Money 24 by DOGS", "description": "An AI that trades crypto, options, stocks, futures, prediction markets and forex, around the clock. In development." },
+    "home.html": { "title": "Money 24 Home", "description": "Open positions, the paper account, quotes and the news that moves them, on one screen." },
+    "feed.html": { "title": "Money 24 News", "description": "Market news grouped into stories, scored for how real they are, with the calendar and a world map." },
+    "plays.html": { "title": "Money 24 Plays", "description": "Every trade idea with its entry, stop, exits and odds, and its paper P&L, live." },
+    "markets.html": { "title": "Money 24 Markets", "description": "Quotes, charts and the levels that matter for stocks, options and coins." },
+    "strategies.html": { "title": "Money 24 Strategies", "description": "Every trading strategy as a card: how it works in plain words, an animated payoff, a backtest, and its live paper record." },
+    "wallet.html": { "title": "Money 24 Wallet", "description": "Money 24's accounts and what they hold." },
+    "deck.html": { "title": "Money 24 Strategy Deck", "description": "Write your own strategy cards: when this happens, then do that." },
+    "trading.html": { "title": "Money 24 Trading", "description": "The trading desk: every signal, plan and fill in order." },
+    "pocket.html": { "title": "Money 24 status", "description": "The services behind Money 24 and whether they are up." },
+    "terms.html": { "title": "Terms of Use · Money 24 by DOGS", "description": "The terms for using Money 24 by DOGS. Not financial advice." }
+  }
+}

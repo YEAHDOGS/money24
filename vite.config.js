@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import { svelte } from '@sveltejs/vite-plugin-svelte'
 import tailwindcss from '@tailwindcss/vite'
+import share from './share.json' with { type: 'json' }
 
 // Oldest browsers that get the full app: the first releases with CSS cascade layers, which Tailwind v4 requires.
 // Anything older (down to the Chrome 40 Potato Target) gets the static fallback page in index.html instead.
@@ -52,13 +53,59 @@ function keepRenderBlocking() {
   }
 }
 
+// Link previews: every page gets the tags X (Twitter), iMessage, Slack, Discord and the rest read to draw a
+// card for a money24.dogs.red link: title, description, canonical address and the share image
+// (public/og.png). The words live in share.json, one entry per page; the page's own description is replaced.
+const OLD_DESCRIPTION = /\s*<meta name="description"[\s\S]*?\/>/
+const HEAD_END = '</head>'
+const INDEX_PAGE = 'index.html'
+
+/** Escapes text for an HTML attribute. */
+const attr = (/** @type {string | number} */ text) => String(text).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+
+/** @returns {import('vite').Plugin} */
+function shareTags() {
+  return {
+    name: 'm24-share-tags',
+    transformIndexHtml(html, ctx) {
+      const file = ctx.filename.split(/[\\/]/).pop() ?? ''
+      const page = share.pages[file]
+      if (!page) return html
+      const url = file === INDEX_PAGE ? `${share.site}/` : `${share.site}/${file}`
+      const image = share.site + share.image
+      const description = page.description || share.description
+      const tags = [
+        ['name', 'description', description],
+        ['property', 'og:type', 'website'],
+        ['property', 'og:site_name', share.name],
+        ['property', 'og:locale', share.locale],
+        ['property', 'og:title', page.title],
+        ['property', 'og:description', description],
+        ['property', 'og:url', url],
+        ['property', 'og:image', image],
+        ['property', 'og:image:width', share.imageWidth],
+        ['property', 'og:image:height', share.imageHeight],
+        ['property', 'og:image:alt', share.imageAlt],
+        ['name', 'twitter:card', 'summary_large_image'],
+        ['name', 'twitter:title', page.title],
+        ['name', 'twitter:description', description],
+        ['name', 'twitter:image', image],
+        ['name', 'twitter:image:alt', share.imageAlt],
+      ].map(([key, name, content]) => `  <meta ${key}="${name}" content="${attr(content)}" />`)
+      tags.push(`  <link rel="canonical" href="${attr(url)}" />`)
+      return html.replace(OLD_DESCRIPTION, '').replace(HEAD_END, `${tags.join('\n')}\n${HEAD_END}`)
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   base: BASE,
   plugins: [
     tailwindcss(),
     svelte(),
-    keepRenderBlocking()
+    keepRenderBlocking(),
+    shareTags(),
   ],
   server: {
     port: DEV_PORT,
