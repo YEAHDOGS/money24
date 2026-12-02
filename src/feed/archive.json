@@ -1,4 +1,15 @@
 {
+  "summary": {
+    "label": "The day in brief",
+    "lengthLabel": "Summary length",
+    "lengths": { "short": "20 words", "medium": "100", "long": "500" },
+    "by": "Written by {app} from the day's {n} biggest stories.",
+    "loading": "Reading the summary…",
+    "missing": "Not written yet: the server writes each finished day once an AI app answers.",
+    "failed": "Could not read the summary from the server.",
+    "today": "The day is not over: its summary is written after midnight New York time.",
+    "open": "Read the day"
+  },
   "articles": "articles",
   "article": "article",
   "openDay": "Read this day's news",

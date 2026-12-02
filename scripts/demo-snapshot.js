@@ -6,6 +6,7 @@
 //                          each play's curve: since its entry, and backtested from BACKTEST_FROM
 //   daily.json             the paper record by day: what the Plays page's profit and loss is summed from
 //   strats.json            each desk strategy's paper record: what the Strategies page's cards show
+//   digests.json           each finished day's news summary (20, 100 and 500 words), for the calendar
 //   trading.json           the journal and the source catalog
 //   news.json              recent headlines, the calendar, the poll setting and the network meter
 //   stories.json           the tradable stories board and the world map: what Home and the Stories tab open on
@@ -33,6 +34,9 @@ const DEFAULT_NEWS = 'http://127.0.0.1:8024';
 const PLAYS_FILE = 'plays.json';
 const DAILY_FILE = 'daily.json';
 const STRATS_FILE = 'strats.json';
+const DIGESTS_FILE = 'digests.json';
+const DIGEST_DAYS = 14; // the finished days the calendar can show a summary for
+const MS_PER_DAY = 86400000;
 const TRADING_FILE = 'trading.json';
 const NEWS_FILE = 'news.json';
 const STORIES_FILE = 'stories.json';
@@ -138,6 +142,16 @@ async function recordStrats(/** @type {string} */ takenAt) {
   const scoreboard = await get(runner, '/api/scoreboard/all');
   write(DEMO_DIR, STRATS_FILE, { taken_at: takenAt, scoreboard });
   return `${scoreboard.length} strategy records`;
+}
+
+/** Each finished day's summary the runner has written, for the calendar's day view. */
+async function recordDigests(/** @type {string} */ takenAt) {
+  const day = (/** @type {number} */ back) => new Date(Date.now() - back * MS_PER_DAY).toISOString().slice(0, 10);
+  const { days } = await get(runner, `/api/news/digests?from=${day(DIGEST_DAYS)}&to=${day(0)}`);
+  const full = {};
+  for (const d of Object.keys(days)) full[d] = await get(runner, `/api/news/digest?day=${d}`);
+  write(DEMO_DIR, DIGESTS_FILE, { taken_at: takenAt, days: full });
+  return `${Object.keys(full).length} day summaries`;
 }
 
 async function recordTrading(/** @type {string} */ takenAt) {
@@ -254,7 +268,7 @@ async function recordHome(/** @type {string} */ takenAt) {
 
 const takenAt = new Date().toISOString();
 mkdirSync(DEMO_DIR, { recursive: true });
-const parts = [['plays', recordPlays], ['strats', recordStrats], ['trading', recordTrading], ['news', recordNews], ['markets', recordMarkets], ['home', recordHome]];
+const parts = [['plays', recordPlays], ['strats', recordStrats], ['digests', recordDigests], ['trading', recordTrading], ['news', recordNews], ['markets', recordMarkets], ['home', recordHome]];
 let failed = false;
 for (const [name, record] of parts) {
   if (only.length && !only.includes(name)) continue;

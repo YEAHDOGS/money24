@@ -38,6 +38,7 @@ import (
 	"github.com/YEAHDOGS/money24/engine/calendar"
 	"github.com/YEAHDOGS/money24/engine/coinbase"
 	"github.com/YEAHDOGS/money24/engine/dexscreener"
+	"github.com/YEAHDOGS/money24/engine/digest"
 	"github.com/YEAHDOGS/money24/engine/kalshitape"
 	"github.com/YEAHDOGS/money24/engine/market"
 	"github.com/YEAHDOGS/money24/engine/meme"
@@ -490,6 +491,15 @@ func main() {
 		opts.Mount[pattern] = h
 	}
 	go aiDesk.Run(ctx)
+	// Each finished day's news, summarized in three lengths by the first AI app that answers, for the calendar.
+	if writer, err := digest.New(*dataDir, newsURL, digestApps(), aiDesk.Ask); err != nil {
+		log.Printf("digest: %v", err)
+	} else {
+		for pattern, h := range writer.Routes() {
+			opts.Mount[pattern] = h
+		}
+		go writer.Run(ctx)
+	}
 	playService := &plays.Service{Store: playStore, HTTP: http.DefaultClient, MayWrite: mayLoad, AI: aiDesk,
 		Resolver: plays.Resolver{HTTP: http.DefaultClient, Market: prices},
 		Paper:    func(sig signals.Signal, plan signals.Plan) (int64, error) { return runner.Adopt(sig, plan, time.Now()) },
