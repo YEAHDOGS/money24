@@ -14,7 +14,7 @@ import (
 )
 
 const (
-	STATUS_DRAFT  = "draft"  // being built; may fail rules
+	STATUS_DRAFT  = "draft"  // not in yet: it waits on its entry order (entry.go), and may fail rules
 	STATUS_ARMED  = "armed"  // handed to the runner
 	STATUS_CLOSED = "closed" // the runner closed it, or it was dropped
 	MARKET_OPTION = "option"
@@ -152,6 +152,8 @@ type Play struct {
 	BrokeRules []string  `json:"broke_rules,omitempty"` // blocking rules a trade went through anyway
 	Fills      []Fill    `json:"fills,omitempty"`       // what the exit watcher sold, in order
 	Result     *Result   `json:"result,omitempty"`      // set when the trade closed
+	// EntryOrder is what a draft waits on to get in: a limit price or a time (entry.go). Nil once it is in.
+	EntryOrder *EntryOrder `json:"entry_order,omitempty"`
 }
 
 // Filled is the entry as it actually happened, beside the entry the play expected.

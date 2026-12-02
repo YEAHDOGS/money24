@@ -66,6 +66,10 @@ type Service struct {
 	// scout is the scout's board and record; ScoutDry keeps a dry run from writing the record.
 	scout    scoutDesk
 	ScoutDry bool
+	// entries is the entry watcher's last pass over the drafts' resting entry orders.
+	entries entryDesk
+	// snapshot stands in for Resolver.Snapshot when set, so the entry watcher can be checked with no network.
+	snapshot func(context.Context, Contract, time.Time) Market
 }
 
 // Item is a play with its report, as the UI reads it.
@@ -335,6 +339,7 @@ func writeErr(w http.ResponseWriter, status int, err error) {
 //	GET    /api/plays/finder          the stock finder's last pass
 //	GET    /api/plays/crypto          the crypto desk's last pass: what it decided about every coin
 //	GET    /api/plays/flow            the flow desk's last pass: the top contract on every name it reads
+//	GET    /api/plays/entries         the entry watcher's last pass: how many drafts wait, entered, lapsed
 //	GET    /api/plays/daily           the paper record by New York day: realized P&L, wins, losses, each day's plays
 //	GET    /api/plays/scout           the scout's board: open plays best first, closed ones, each setup's record
 func (s *Service) Routes() map[string]http.Handler {
@@ -396,6 +401,8 @@ func (s *Service) Routes() map[string]http.Handler {
 				}
 				// The engine owns these; an edit from the page can't change them.
 				in.CreatedAt, in.Status, in.Analyses, in.Analyzing, in.Links = old.CreatedAt, old.Status, old.Analyses, old.Analyzing, old.Links
+				// An edited play gets a fresh entry order on the watcher's next pass.
+				in.EntryOrder = nil
 			} else {
 				writeErr(w, http.StatusNotFound, ErrNotFound)
 				return
@@ -423,19 +430,7 @@ func (s *Service) Routes() map[string]http.Handler {
 			ctx, cancel := context.WithTimeout(r.Context(), SNAPSHOT_TIMEOUT)
 			defer cancel()
 			m := s.Resolver.Snapshot(ctx, p.Contract, time.Now())
-			p, err := s.Store.Update(p.ID, func(q *Play) {
-				q.Market = &m
-				if q.Contract.Market == MARKET_CRYPTO {
-					return // a coin play's evidence is the breakout it was opened on, not the daily read below
-				}
-				kept := q.Evidence[:0]
-				for _, e := range q.Evidence {
-					if !e.Auto {
-						kept = append(kept, e)
-					}
-				}
-				q.Evidence = append(autoEvidence(m, q.Contract.Right != RIGHT_PUT), kept...)
-			})
+			p, err := s.Store.Update(p.ID, func(q *Play) { withMarket(q, m) })
 			if err != nil {
 				writeErr(w, http.StatusInternalServerError, err)
 				return
@@ -576,6 +571,9 @@ func (s *Service) Routes() map[string]http.Handler {
 		}),
 		"GET /api/plays/flow": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusOK, s.FlowStatus())
+		}),
+		"GET /api/plays/entries": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			writeJSON(w, http.StatusOK, s.EntryStatus())
 		}),
 		"GET /api/plays/crypto": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusOK, s.CryptoStatus())
