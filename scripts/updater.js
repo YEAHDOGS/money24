@@ -17,7 +17,7 @@
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, resolve } from 'node:path';
+import { delimiter, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WEB_ENV } from './desk-build.js';
 
@@ -57,6 +57,41 @@ const NOTE_CHARS = 160;
 // npm on Windows is a .cmd, which would need a shell. Plain "npm" is the last resort.
 const NPM_CLI = [join(dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npm-cli.js'),
   join(dirname(dirname(process.execPath)), 'lib', 'node_modules', 'npm', 'bin', 'npm-cli.js')].find((path) => existsSync(path));
+// Where Go lives when it is not on PATH: deploy/install.sh's tools folder first, then the usual system
+// installs. A service whose unit was written from a shell without the tools line has no Go on its PATH
+// (a box's signed update then failed with "spawn go ENOENT").
+const GO_HOMES = [join(homedir(), '.local', 'share', 'money24-tools', 'go'), '/usr/local/go', '/usr/lib/go',
+  join(process.env.ProgramFiles ?? 'C:\\Program Files', 'Go')];
+const GO = 'go' + EXE;
+
+/**
+ * The go to run: plain "go" when PATH has it, else the first installed one found in GO_HOMES, else
+ * null. @returns {string | null}
+ */
+export function goCommand(/** @type {string | undefined} */ searchPath = process.env.PATH, homes = GO_HOMES) {
+  const onPath = (searchPath ?? '').split(delimiter).filter(Boolean).some((dir) => existsSync(join(dir, GO)));
+  if (onPath) return GO;
+  return homes.map((home) => join(home, 'bin', GO)).find((file) => existsSync(file)) ?? null;
+}
+
+/** PATH with the folder of the go found by goCommand in front, when PATH lacks it. */
+export function pathWithGo(/** @type {string | undefined} */ searchPath = process.env.PATH, homes = GO_HOMES) {
+  const go = goCommand(searchPath, homes);
+  if (!go || go === GO) return searchPath ?? '';
+  return [dirname(go), searchPath].filter(Boolean).join(delimiter);
+}
+
+/**
+ * This process's environment plus extra, with Go's folder on its PATH. Windows spells the key "Path":
+ * the key already there is the one changed, so a child never gets two.
+ */
+export function envWithGo(/** @type {Record<string, string>} */ extra = {}) {
+  const env = { ...process.env, ...extra };
+  const key = Object.keys(env).find((name) => name.toUpperCase() === 'PATH') ?? 'PATH';
+  env[key] = pathWithGo(env[key] ?? '');
+  return env;
+}
+
 /** How to run npm with these arguments. */
 export const npm = (/** @type {string[]} */ args) => (NPM_CLI ? { command: process.execPath, args: [NPM_CLI, ...args], shell: false }
   : { command: 'npm', args, shell: IS_WINDOWS });
@@ -202,15 +237,17 @@ async function clearStage() {
  * services and the pages into stage-out/. Nothing running changes. @returns {Promise<{ ok: boolean, reason?: string }>}
  */
 export async function stage(/** @type {Release} */ release, /** @type {(text: string) => void} */ say = () => {}) {
+  const go = goCommand();
+  if (!go) return { ok: false, reason: `Go is not installed where this service can find it (looked on PATH and in ${GO_HOMES.join(', ')}). Run deploy/install.sh again as this account.` };
   await clearStage();
-  const goEnv = { ...process.env, CGO_ENABLED: '0' };
+  const goEnv = envWithGo({ CGO_ENABLED: '0' });
   // --ignore-scripts: no package runs its own install code; the build needs none.
   const install = npm(['ci', '--no-audit', '--no-fund', '--ignore-scripts']);
   /** @type {[string, string, string[], { cwd?: string, env?: NodeJS.ProcessEnv, shell?: boolean }][]} */
   const steps = [
     [`Checking out ${release.tag}`, 'git', ['worktree', 'add', '--detach', '--force', STAGE_DIR, release.commit], {}],
     ['Installing packages', install.command, install.args, { cwd: STAGE_DIR, shell: install.shell }],
-    ...SERVICE_NAMES.map((name) => /** @type {[string, string, string[], any]} */ ([`Building ${name}`, 'go',
+    ...SERVICE_NAMES.map((name) => /** @type {[string, string, string[], any]} */ ([`Building ${name}`, go,
       ['build', '-buildvcs=false', '-trimpath', '-o', join(STAGE_OUT, name + EXE), `./cmd/${name}`], { cwd: join(STAGE_DIR, 'engine'), env: goEnv }])),
     ['Building the pages', process.execPath, [join(STAGE_DIR, ...VITE), 'build', '--outDir', join(STAGE_OUT, WEB), '--emptyOutDir', '--logLevel', 'warn'],
       { cwd: STAGE_DIR, env: { ...process.env, ...WEB_ENV } }],

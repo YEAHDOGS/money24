@@ -17,7 +17,7 @@ import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync,
 import { connect } from 'node:net';
 import { homedir, tmpdir } from 'node:os';
 import { basename, isAbsolute, join, relative } from 'node:path';
-import { BINARIES, CONFIG_DIR, REPO_SIGNERS, ROOT, SIGNERS_FILE, newestRelease, npm, readRelease, rollback, stage, swapIn } from './updater.js';
+import { BINARIES, CONFIG_DIR, REPO_SIGNERS, ROOT, SIGNERS_FILE, goCommand, newestRelease, npm, pathWithGo, readRelease, rollback, stage, swapIn } from './updater.js';
 
 const IS_WINDOWS = process.platform === 'win32';
 const RUN_DIR = join(ROOT, '.run');
@@ -87,7 +87,8 @@ function fingerprints(/** @type {string} */ text) {
 function checkTools() {
   const missing = [];
   if (!atLeast(process.version, MIN_NODE)) missing.push(`Node ${MIN_NODE.join('.')} or newer (this is ${process.version})`);
-  const go = output('go', ['version']);
+  const goExe = goCommand();
+  const go = goExe && output(goExe, ['version']);
   if (!go || !atLeast(go.replace(/^go version go/, ''), MIN_GO)) missing.push(`Go ${MIN_GO.join('.')} or newer (${go ?? 'not found'})`);
   if (!output('git', ['--version'])) missing.push('git');
   const npmVersion = npm(['--version']);
@@ -167,8 +168,9 @@ Wants=network-online.target
 [Service]
 WorkingDirectory=${ROOT}
 ExecStart=${process.execPath} ${join(ROOT, 'scripts', 'server.js')} run
-# The PATH install ran with: go, npm, git, cloudflared and the AI apps are found as they were then.
-Environment=PATH=${process.env.PATH}
+# The PATH install ran with (and Go's folder, when it was found off PATH): go, npm, git, cloudflared
+# and the AI apps are found as they were then.
+Environment=PATH=${pathWithGo()}
 Restart=on-failure
 RestartSec=10
 KillMode=mixed
