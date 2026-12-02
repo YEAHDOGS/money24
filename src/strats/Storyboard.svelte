@@ -36,7 +36,7 @@
           <Icon class="absolute right-3 bottom-3 size-10 opacity-15 {suit.text} tv:size-16" aria-hidden="true" />
         </div>
       {/key}
-      {#if motion.loop}{#key at}<span class="progress absolute bottom-0 left-0 h-0.5 w-full {suit.bg}" style:animation-play-state={held ? 'paused' : 'running'} aria-hidden="true"></span>{/key}{/if}
+      {#key at}<span class="stripe absolute top-0 right-0 h-full w-1 tv:w-1.5 {suit.bg}" class:stripe-paging={motion.loop} style:animation-play-state={held ? 'paused' : 'running'} aria-hidden="true"></span>{/key}
     </div>
     <div class="mt-2 flex items-center gap-2">
       {#each card.steps as _, i (i)}
@@ -49,28 +49,38 @@
 {/if}
 
 <style>
+  /* Each step flips down from its top edge, like turning a notecard on a ring. */
   .panel-in {
-    animation: panel-in 420ms cubic-bezier(0.34, 1.3, 0.64, 1) both;
+    transform-origin: top center;
+    backface-visibility: hidden;
+    animation: panel-in 520ms cubic-bezier(0.34, 1.3, 0.64, 1) both;
   }
   @keyframes panel-in {
     from {
       opacity: 0;
-      transform: translateX(40px) rotate(2deg);
+      transform: perspective(700px) rotateX(-95deg);
+    }
+    40% {
+      opacity: 1;
     }
   }
-  /* The bar along the bottom fills while a panel is up, so it is clear when the next one comes. */
-  .progress {
-    transform-origin: left center;
-    animation: progress 3200ms linear both;
+  /* The stripe down the card's right edge fills top to bottom once as a step opens, then stays. With "Keep
+     moving" it fills over each step's time, so it is clear when the next one comes. */
+  .stripe {
+    transform-origin: top center;
+    animation: stripe-fill 2000ms cubic-bezier(0.45, 0, 0.55, 1) both;
   }
-  @keyframes progress {
+  .stripe-paging {
+    animation: stripe-fill 3200ms linear both;
+  }
+  @keyframes stripe-fill {
     from {
-      transform: scaleX(0);
+      transform: scaleY(0);
     }
   }
   @media (prefers-reduced-motion: reduce) {
     .panel-in,
-    .progress {
+    .stripe {
       animation: none;
     }
   }

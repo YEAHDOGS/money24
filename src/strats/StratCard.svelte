@@ -87,16 +87,20 @@
 </button>
 
 <style>
-  /* Dealt from the deck: each card flies in from above, turning, one after another. */
+  /* Dealt from the deck: each card flips down from its top edge, one after another, like a notecard. */
   .deal {
     perspective: 900px;
-    animation: deal 520ms cubic-bezier(0.34, 1.3, 0.64, 1) both;
+    transform-origin: top center;
+    animation: deal 560ms cubic-bezier(0.34, 1.3, 0.64, 1) both;
     animation-delay: calc(var(--deal, 0) * 45ms);
   }
   @keyframes deal {
     from {
       opacity: 0;
-      transform: translate(-30px, -60px) rotate(-14deg) scale(0.7);
+      transform: perspective(900px) rotateX(-100deg) translateY(-12px);
+    }
+    40% {
+      opacity: 1;
     }
   }
   /* The face leans toward the pointer and lifts; a picked card stays lifted, ringed in red. */
