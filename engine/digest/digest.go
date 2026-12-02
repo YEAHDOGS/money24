@@ -37,6 +37,8 @@ const (
 	BACKFILL_DAYS   = 14  // how far back an empty folder is filled
 	PER_PASS        = 2   // days written per pass, newest first, so a backfill never hogs the AI apps
 	EVERY           = 30 * time.Minute
+	START_WAIT      = time.Minute     // the news service starts beside the runner: give it a moment
+	RETRY           = 3 * time.Minute // a pass that failed tries again this soon
 	ASK_TIMEOUT     = 4 * time.Minute
 	READ_TIMEOUT    = 20 * time.Second
 	MAX_BODY        = 4 << 20
@@ -241,24 +243,28 @@ func (w *Writer) missing(now time.Time) []string {
 	return out
 }
 
-// Run writes missing days until ctx ends: a few each pass, newest first, every EVERY.
+// Run writes missing days until ctx ends: a few each pass, newest first, every EVERY; sooner after a failure.
 func (w *Writer) Run(ctx context.Context) {
+	wait := START_WAIT
 	for {
-		w.mu.Lock()
-		days := w.missing(time.Now())
-		for _, day := range days[:min(len(days), PER_PASS)] {
-			if d, err := w.Write(ctx, day); err != nil {
-				log.Printf("digest %s: %v", day, err)
-			} else {
-				log.Printf("digest %s: written by %s from %d stories", day, d.App, d.Stories)
-			}
-		}
-		w.mu.Unlock()
 		select {
 		case <-ctx.Done():
 			return
-		case <-time.After(EVERY):
+		case <-time.After(wait):
 		}
+		wait = EVERY
+		w.mu.Lock()
+		days := w.missing(time.Now())
+		for _, day := range days[:min(len(days), PER_PASS)] {
+			d, err := w.Write(ctx, day)
+			if err != nil {
+				log.Printf("digest %s: %v", day, err)
+				wait = RETRY
+				continue
+			}
+			log.Printf("digest %s: written by %s from %d stories", day, d.App, d.Stories)
+		}
+		w.mu.Unlock()
 	}
 }
 
