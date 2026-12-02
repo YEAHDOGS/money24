@@ -1,8 +1,10 @@
 # Money 24 as a server
 
-One machine runs Money 24 for good: the news service, the trading runner, the pages and the tunnel.
-Today that is a spare Windows desktop at home; later it can be a Linux box (Amazon EC2). Everything
-else (this PC's browser or app, the phone) is a window into it, through the Cloudflare tunnel.
+One machine runs Money 24 for good: the news service, the trading runner and the pages. Today that is a
+Linux box at home; later it can be a rented one (Amazon EC2). Everything else (this PC's browser or app,
+the phone) is a window into it, over the owner's private network (a tailnet). See
+[Only on the private network](#only-on-the-private-network). The older way in, a Cloudflare tunnel
+behind Access, is described below and still works for a machine set up with a tunnel token.
 
 ```
 phone, PC  →  money24.dogs.red/desk  →  Cloudflare Access (email PIN)  →  the Worker  →  the tunnel
@@ -106,6 +108,39 @@ as programs signed in on the machine, and the images do not contain them. Everyt
 the desk, paper trading, the scoreboard. For the AI asks too, use the native install above (`deploy/install.sh`),
 which runs beside the machine's own sign-ins, rolls back on its own and is the better fit for this box. Pick one:
 the two must not run on the same machine, since they would fight over the same ports and tunnel.
+
+## Only on the private network
+
+The desk can be reachable from the owner's own devices and from nowhere else: the server joins a private
+network (Tailscale), and only devices signed in to that network can open it. Nothing is published on the
+internet, and no Cloudflare tunnel runs.
+
+On the server (as root; `NAME` is the server's name on the tailnet, as `tailscale status` shows it):
+
+```sh
+tailscale serve --bg --https=8025 http://127.0.0.1:8025   # HTTPS on the tailnet only, to the runner on loopback
+```
+
+and in the server's `.env`, so the runner answers to that name and lets its own pages there change things:
+
+```sh
+M24D_PUBLIC_HOST=NAME:8025
+M24D_ORIGINS=http://tauri.localhost,https://tauri.localhost,tauri://localhost,https://NAME:8025
+```
+
+Restart Money 24 (`node scripts/forever.js --stop`, then start it again). A firewall on the tailnet
+interface has to let port 8025 in. The desk is then at `https://NAME:8025/desk/` on every device signed
+in to the tailnet:
+
+| Device | How |
+|---|---|
+| Browser, phone or PC | open `https://NAME:8025/desk/` |
+| Desktop app | account panel → Desktop app → **Server address**, once; it opens there from then on |
+| Phone app | Plays → Runner settings → the same address without `/desk/` |
+
+The runner still listens on `127.0.0.1` only. A device that is not on the tailnet gets no answer at all,
+and a web page on any other site is refused by the runner's origin check. The server's name is never
+written in this repo: it lives in the server's `.env` and in each app's own settings.
 
 ## Updates
 

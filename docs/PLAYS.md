@@ -161,14 +161,36 @@ Every input is kept in the link history with what it became, or why it failed.
 See `Routes()` in `engine/plays/service.go`. Reads are open to the allowed origins; writes need
 the local desk or the webhook secret, like the rest of m24d.
 
-`GET /api/plays/daily` (`engine/plays/daily.go`) is the paper record by day, read by the Daily
-page (`daily.html`, `src/daily/`): every New York calendar day with the plays opened and closed
+`GET /api/plays/daily` (`engine/plays/daily.go`) is the paper record by day, read by the Plays page
+(`src/plays/pnl.js`). The bar across its top (`PnlBar.svelte`) sums it over a period: press the figure to
+walk today, this week, this month, this year and all time, and switch between the paper and the real
+account (no real account is connected yet, and the bar says so). The **By day** chip turns the list into
+the same record day by day (`DayLedger.svelte`). The record holds every New York calendar day with the plays opened and closed
 on it, wins and losses, the dollars realized that day and the running total, newest first, plus
 the plays still open and what they cost. A rung sold on Tuesday counts on Tuesday; the close
 counts what the rungs before it had not. It reads the plays' own fills and results, so each
 play's dollars are the ones the scoreboard sums; it holds every traded play, hand-made ones included,
 while the scoreboard holds only the plays a desk found. Not in it yet: what open plays are worth right now
 (unrealized P&L needs a live quote per open play), and the prediction and meme desks' own books.
+
+### Entry orders: no play without a way in
+
+A draft never sits with no way in (`engine/plays/entry.go`). It waits on an **entry order**:
+
+| Order | Enters when | Rests until |
+|---|---|---|
+| **Limit** | the ask comes down to the play's entry price | a day after the play was made, or its time exit if that is sooner |
+| **Time** | the expected entry time arrives (a play planned for later) | its expected exit |
+
+The watcher passes every five minutes: it reloads the market of each waiting play (the newest twelve a
+pass), and enters the ones that are due, on paper, at the limit. A play a desk found never enters through
+a blocking rule: it keeps waiting and says which rule holds it. A play made by hand follows the rulebook's
+"paper ignores blocks" switch, as a press of Paper trade does. An order that never fills lapses. The card
+and the play record show the order ("Limit 0.22 · ask 0.30", "Enters Wed 9:45 AM", "Entry lapsed") and what
+is keeping it out. `GET /api/plays/entries` is the watcher's last pass.
+
+The way out is as fixed as the way in: a play cannot be traded without a stop below its entry, and every
+play carries a time exit (`failsafes.exit_by`, equal to its expected exit) for when nothing else fires.
 
 ## 6. The public demo
 

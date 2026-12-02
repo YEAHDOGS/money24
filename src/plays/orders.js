@@ -4,6 +4,8 @@
 
 export const STATUS_MADE = 'made';
 export const STATUS_NOT_PLACED = 'not_placed';
+export const STATUS_RESTING = 'resting'; // the entry order is waiting on its price or its time
+export const STATUS_LAPSED = 'lapsed'; // the entry order never filled and no longer waits
 export const STATUS_WORKING = 'working';
 export const STATUS_FILLED = 'filled';
 export const STATUS_TRIGGERED = 'triggered';
@@ -14,8 +16,19 @@ const PLAY_ARMED = 'armed';
 const REASON_TARGET = 'target';
 const REASON_STOP = 'stop';
 const TIME_REASONS = ['time', 'time stop'];
+const ENTRY_TIME = 'time'; // an entry order that waits on the clock (engine/plays/entry.go)
 
-/** @typedef {{ kind: string, n?: number, status: string, at?: string, price?: number, qty?: number, pnl?: number }} Order */
+/** @typedef {{ kind: string, n?: number, status: string, at?: string, price?: number, qty?: number, pnl?: number, note?: string }} Order */
+
+/** A draft's entry: resting on its limit or its time, with what is keeping it out, or lapsed. @returns {Order} */
+function restingEntry(/** @type {any} */ play) {
+  const order = play.entry_order;
+  return {
+    kind: 'entry', price: play.entry, qty: play.qty, note: order?.why,
+    status: order?.lapsed ? STATUS_LAPSED : STATUS_RESTING,
+    at: order?.kind === ENTRY_TIME ? play.expected_entry_at : undefined,
+  };
+}
 
 /**
  * @param {any} play
@@ -31,7 +44,7 @@ export function orders(play, stops) {
   /** @type {Order[]} */
   const out = [{ kind: 'made', status: STATUS_MADE, at: play.created_at }];
   out.push(play.status === PLAY_DRAFT
-    ? { kind: 'entry', status: STATUS_NOT_PLACED, price: play.entry, qty: play.qty }
+    ? restingEntry(play)
     : { kind: 'entry', status: STATUS_FILLED, at: play.filled?.at ?? play.armed_at, price: play.filled?.price ?? play.entry, qty: play.filled?.qty ?? play.qty });
 
   const targets = [...(play.ladder ?? [])];

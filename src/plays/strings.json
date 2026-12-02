@@ -553,7 +553,9 @@
       "scheduled": "Scheduled",
       "filled": "Filled",
       "triggered": "Triggered",
-      "cancelled": "Cancelled"
+      "cancelled": "Cancelled",
+      "resting": "Resting",
+      "lapsed": "Lapsed"
     },
     "wrongTitle": "What went wrong",
     "wrong": {
