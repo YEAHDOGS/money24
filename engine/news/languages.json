@@ -1,0 +1,36 @@
+{
+  "_about": "How a headline's language is guessed without a model. Each word a headline uses scores one point for every language that lists it, and a headline using any letter listed under a language scores one more for it. A headline in Latin letters is English unless another language scores at least min_score and more than English; a tie between other languages goes to the feed's own. A feed's own language (a source's lang, or a Google News feed's hl) decides a headline unless English outscores it. Headlines mostly in another script are named by that script in lang.go.",
+  "min_score": 2,
+  "languages": [
+    {
+      "id": "en",
+      "words": ["the", "of", "to", "and", "for", "with", "from", "after", "over", "says", "said", "its", "are", "was", "were", "will", "has", "have", "how", "why", "what", "who", "into", "amid", "than", "more", "about", "this", "that", "new", "be", "by", "at", "on", "is", "it", "up", "out", "could", "would", "not", "you", "their", "his", "her", "ahead", "against", "before", "first", "as", "say", "in", "all", "where", "when", "your", "can", "so", "far", "but"],
+      "letters": ""
+    },
+    {
+      "id": "pt",
+      "words": ["do", "da", "dos", "das", "na", "nas", "nos", "por", "para", "com", "não", "em", "um", "uma", "ao", "após", "mais", "sobre", "que", "é", "são", "foi", "seu", "sua", "pelo", "pela", "como", "entre", "até", "já", "também", "vai", "diz", "contra", "governo", "e", "de", "o", "os"],
+      "letters": "ãõç"
+    },
+    {
+      "id": "es",
+      "words": ["el", "los", "las", "del", "por", "para", "con", "una", "que", "se", "en", "al", "más", "sobre", "tras", "según", "es", "su", "sus", "como", "entre", "hasta", "pero", "muere", "años", "año", "y", "la", "de", "lo", "un"],
+      "letters": "ñ¿¡"
+    },
+    {
+      "id": "fr",
+      "words": ["le", "les", "des", "du", "une", "et", "est", "pour", "sur", "avec", "dans", "au", "aux", "qui", "que", "pas", "plus", "après", "ses", "son", "sa", "ce", "cette", "selon", "été", "à", "la", "de", "par", "l"],
+      "letters": "êèâëœîû"
+    },
+    {
+      "id": "de",
+      "words": ["der", "die", "das", "und", "mit", "für", "von", "den", "dem", "ist", "nicht", "auf", "ein", "eine", "zu", "im", "bei", "nach", "wie", "auch", "aus", "sich", "über", "vor", "wird", "so", "am", "noch", "nie", "viele", "mehr", "in", "des", "wenn", "diese"],
+      "letters": "äöüß"
+    },
+    {
+      "id": "it",
+      "words": ["il", "lo", "gli", "della", "delle", "dei", "del", "di", "che", "per", "con", "un", "una", "nel", "nella", "sul", "alla", "al", "è", "sono", "ha", "dopo", "anche", "più", "tra", "addio", "morto", "e", "da", "la", "in", "dello", "si"],
+      "letters": "òùì"
+    }
+  ]
+}

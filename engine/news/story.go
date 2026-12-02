@@ -137,6 +137,7 @@ type Story struct {
 	FirstSeen time.Time `json:"first_seen"`
 	LastSeen  time.Time `json:"last_seen"`
 	Title     string    `json:"title"`
+	Lang      string    `json:"lang"` // its title's language: English whenever any of its articles is
 	Category  string    `json:"category"`
 	Angle     Angle     `json:"angle"`
 	Tags      []string  `json:"tags"`
@@ -158,6 +159,7 @@ type Story struct {
 // member is one article inside a group.
 type member struct {
 	StoredEvent
+	lang   string   // the headline's language
 	from   string   // country id the outlet publishes from, "" when unknown
 	about  []string // country ids the headline names
 	key    string   // the headline as plain words: equal keys are the same wire copy
@@ -252,6 +254,7 @@ type storyReader struct {
 	feedPlace  map[string]string // feed id -> country id
 	knownFeed  map[string]bool   // feeds that are one named outlet, not a worldwide search
 	links      map[string][]Link
+	langs      *langGuesser
 }
 
 func loadStoryReader(sources []Source) (*storyReader, error) {
@@ -275,7 +278,11 @@ func loadStoryReader(sources []Source) (*storyReader, error) {
 			return nil, err
 		}
 	}
-	r := &storyReader{
+	langs, err := loadLangGuesser(sources)
+	if err != nil {
+		return nil, err
+	}
+	r := &storyReader{langs: langs,
 		stop: map[string]bool{}, categories: phraseSet{}, order: map[string]int{}, fallback: rules.Fallback,
 		kinds: rules.KindCategories, lexicon: phraseSet{}, places: phraseSet{}, placeNames: map[string]string{},
 		feedPlace: map[string]string{}, knownFeed: map[string]bool{}, links: linkDoc.Links,
@@ -313,7 +320,7 @@ func loadStoryReader(sources []Source) (*storyReader, error) {
 // member reads one stored article: its words, the place it comes from and the places it names.
 func (r *storyReader) member(e StoredEvent) *member {
 	ws := words(headline(e.Title))
-	m := &member{StoredEvent: e, words: ws, tokens: tokens(ws, r.stop), from: r.feedPlace[e.Feed]}
+	m := &member{StoredEvent: e, words: ws, tokens: tokens(ws, r.stop), from: r.feedPlace[e.Feed], lang: r.langs.guess(e.Title, e.Feed)}
 	m.key = strings.Join(ws, PHRASE_SEPARATOR)
 	if id, ok := r.placeNames[strings.Join(words(e.Country), PHRASE_SEPARATOR)]; ok {
 		m.from = id

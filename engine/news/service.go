@@ -118,6 +118,9 @@ func (s *Service) pollOnce(ctx context.Context, src Source) pollOutcome {
 	if err := s.store.upsertMarkets(ctx, batch.Markets); err != nil {
 		log.Printf("[%s] markets: %v", src.ID, err)
 	}
+	for i, e := range batch.Events {
+		batch.Events[i].Lang = s.stories.reader.langs.guess(e.Title, src.ID)
+	}
 	added, err := s.store.insertEvents(ctx, batch.Events)
 	if err != nil {
 		log.Printf("[%s] store: %v", src.ID, err)

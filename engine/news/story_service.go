@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"slices"
 	"strconv"
 	"time"
 
@@ -188,12 +189,12 @@ func (a *api) storyBoard(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
 	writeJSON(w, http.StatusOK, a.svc.stories.board(StoryQuery{
 		Limit: int(queryInt(r, "limit", DEFAULT_STORIES)), Category: q.Get("category"), Tag: q.Get("tag"),
-		Country: q.Get("country"), Search: q.Get("q"), Tradable: q.Get("tradable") == "1",
+		Country: q.Get("country"), Search: q.Get("q"), Tradable: q.Get("tradable") == "1", Lang: q.Get("lang"),
 	}))
 }
 
 func (a *api) storyMap(w http.ResponseWriter, r *http.Request) {
-	writeJSON(w, http.StatusOK, a.svc.stories.worldMap())
+	writeJSON(w, http.StatusOK, a.svc.stories.worldMap(r.URL.Query().Get("lang")))
 }
 
 // storyDetail serves an open story from memory and a closed one as it was last saved.
@@ -216,6 +217,12 @@ func (a *api) storyDetail(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
+	// Each article's language, guessed again so ones saved before languages were named have it too, English first.
+	for i := range events {
+		events[i].Lang = a.svc.stories.reader.langs.guess(events[i].Title, events[i].Feed)
+	}
+	english := slices.DeleteFunc(slices.Clone(events), func(e StoredEvent) bool { return e.Lang != LANG_ENGLISH })
+	events = append(english, slices.DeleteFunc(events, func(e StoredEvent) bool { return e.Lang == LANG_ENGLISH })...)
 	history, err := a.svc.store.storyHistory(r.Context(), id, MAX_HISTORY)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})

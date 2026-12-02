@@ -2,6 +2,7 @@ package news
 
 import (
 	"math"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -223,8 +224,13 @@ func reading(a Attention, links []Link) Reading {
 // read builds the story a group of articles tells, as of now.
 func (r *storyReader) read(c *cluster, now time.Time, quotes map[string]market.Tick, zone *time.Location) Story {
 	first, last := c.members[0], c.members[len(c.members)-1]
+	// The first English headline names the story; one in another language only when no English outlet covers it.
+	named := first
+	if i := slices.IndexFunc(c.members, func(m *member) bool { return m.lang == LANG_ENGLISH }); i >= 0 {
+		named = c.members[i]
+	}
 	s := Story{
-		ID: c.id, FirstSeen: first.SeenAt, LastSeen: last.SeenAt, Title: strings.TrimSpace(headline(first.Title)),
+		ID: c.id, FirstSeen: first.SeenAt, LastSeen: last.SeenAt, Title: strings.TrimSpace(headline(named.Title)), Lang: named.lang,
 		Articles: len(c.members), Category: r.category(c), Angle: r.angle(c), Tags: tags(c), Markets: c.bets, Spark: c.spark,
 	}
 	outlets, recent, known, keys := map[string]bool{}, map[string]bool{}, map[string]bool{}, map[string]bool{}

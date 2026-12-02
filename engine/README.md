@@ -33,9 +33,9 @@ SQLite, and streams new items live over Server-Sent Events. The same binary runs
 | `GET /api/events?limit=&before=&kind=&tag=` | newest events (max 500) |
 | `GET /api/stream?after=` | SSE: `settings`, `stats` (meter changes), and one message per new event |
 | `GET /api/calendar?from=&to=` | scheduled events between two Unix-ms times (default: last week to four weeks ahead) |
-| `GET /api/stories?limit=&category=&tag=&country=&q=&tradable=1` | the stories board: loudest first, with category counts and unexplained movers |
-| `GET /api/stories/map` | coverage per country, counted two ways: where it is broadcast from, and what it is about |
-| `GET /api/stories/{id}` | one story with its articles and its recorded numbers |
+| `GET /api/stories?limit=&category=&tag=&country=&q=&tradable=1&lang=` | the stories board: loudest first, with category counts and unexplained movers. English stories only unless `lang` names another language or `all` |
+| `GET /api/stories/map?lang=` | coverage per country, counted two ways: where it is broadcast from, and what it is about. English stories unless `lang` says otherwise |
+| `GET /api/stories/{id}` | one story with its articles (English first, each with its `lang`) and its recorded numbers |
 | `GET /api/network?since=` | network meter snapshot (live counters plus this month's ledger) |
 | `GET /api/settings` · `PUT /api/settings` `{"poll_every_ms": n}` | the global poll interval |
 | `GET /healthz` | `ok` |
@@ -106,6 +106,10 @@ volume without a story.
   is shown, which takes a thumbnail from hundreds of kilobytes to about five. A story shows the first picture any of its articles came with; Google News items carry none, so
   about a quarter of tradable stories have a photo and the rest wear generated art.
 - Headlines only group with headlines in the same language.
+- Each headline's language is guessed from its own words, letters and script (`languages.json`, `lang.go`), with
+  the outlet's language (a source's `lang`, or a Google News edition's `hl`) as the tiebreak. A story is titled
+  by its first English headline when it has one, and the board, the map and the app show English stories unless
+  asked for another language. The public demo keeps English headlines only.
 - Filings are not grouped: the SEC feeds would add thousands of one-article stories.
 - Articles are never deleted. With the Google News editions on, expect a few megabytes of new rows a day.
 

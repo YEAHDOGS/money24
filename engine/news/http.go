@@ -196,6 +196,10 @@ func (a *api) events(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return
 	}
+	// Guessed again so headlines saved before languages were named have one too.
+	for i := range events {
+		events[i].Lang = a.svc.stories.reader.langs.guess(events[i].Title, events[i].Feed)
+	}
 	writeJSON(w, http.StatusOK, events)
 }
 

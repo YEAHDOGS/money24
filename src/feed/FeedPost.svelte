@@ -4,6 +4,8 @@
   import StoryArt from '../lib/StoryArt.svelte';
   import { KIND_CLASSES, FALLBACK_KIND, age } from './post-format.js';
 
+  const ENGLISH = 'en'; // the news service names each headline's language; English needs no label
+
   /** @type {{ post: import('./feed-client.svelte.js').Post, now: number, linkTarget: string|undefined, onTag: (tag: string) => void, activeTag: string }} */
   let { post, now, linkTarget, onTag, activeTag } = $props();
 
@@ -25,8 +27,8 @@
       <span class="rounded-sm border px-1.5 py-px text-[0.68rem] font-bold uppercase tracking-wider {kind.text} {kind.border}">
         {strings.kinds[post.kind] ?? post.kind}
       </span>
-      {#if post.lang && post.lang !== 'English'}
-        <span class="text-muted">{post.lang}</span>
+      {#if post.lang && post.lang !== ENGLISH}
+        <span class="uppercase text-muted">{post.lang}</span>
       {/if}
     </div>
 

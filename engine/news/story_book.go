@@ -1,7 +1,9 @@
 package news
 
 import (
+	"cmp"
 	"encoding/json"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -202,7 +204,13 @@ type StoryQuery struct {
 	Tag      string
 	Country  string
 	Search   string
-	Tradable bool // only stories tied to an instrument on the watchlist
+	Tradable bool   // only stories tied to an instrument on the watchlist
+	Lang     string // stories titled in this language: English unless asked, LANG_ALL for every one
+}
+
+// inLang: a story titled in lang, or any story for LANG_ALL. A story saved before languages were named is English.
+func inLang(s Story, lang string) bool {
+	return lang == LANG_ALL || cmp.Or(s.Lang, LANG_ENGLISH) == cmp.Or(lang, LANG_ENGLISH)
 }
 
 // Mover is an instrument trading far above its pace with no story on the board to explain it.
@@ -285,7 +293,7 @@ func (b *storyBook) board(q StoryQuery) Board {
 		for _, l := range s.Links {
 			explained[l.Symbol] = explained[l.Symbol] || (l.Relation == RELATION_SELF && s.Attention.Score >= MOVER_QUIET)
 		}
-		if q.Tradable && len(s.Links) == 0 {
+		if q.Tradable && len(s.Links) == 0 || !inLang(s, q.Lang) {
 			continue
 		}
 		counts[s.Category]++
@@ -364,11 +372,11 @@ func mapPlaces(stories []Story, pick func(Story) []Place) []MapPlace {
 	return out
 }
 
-// worldMap answers one request for the map page.
-func (b *storyBook) worldMap() WorldMap {
+// worldMap answers one request for the map page, counting the stories titled in lang.
+func (b *storyBook) worldMap(lang string) WorldMap {
 	b.mu.RLock()
 	defer b.mu.RUnlock()
-	stories := b.stories()
+	stories := slices.DeleteFunc(b.stories(), func(s Story) bool { return !inLang(s, lang) })
 	return WorldMap{
 		UpdatedAt: b.updatedAt,
 		From:      mapPlaces(stories, func(s Story) []Place { return s.From }),

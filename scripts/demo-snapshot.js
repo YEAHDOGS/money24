@@ -68,6 +68,7 @@ const MARKET_RANGES = { '1d': '1m', '5d': '5m', '1mo': '30m', '6mo': '1d', ytd: 
 const PRICE_DECIMALS = 4; // candles keep four decimals: a third of the bytes, nothing a chart can show
 // The demo's backtests enter at this day's close: the Friday the FAA ground stop hit, when these plays were found.
 const BACKTEST_FROM = '2026-11-13';
+const ENGLISH = 'en'; // the public demo shows English headlines only; the news service names each one's language
 const OWNER_NOTE = /owner/i; // a catalog source described as the owner's own stays out of the public demo
 const SSE_EVENT = /^event: (.*)$/m;
 const SSE_DATA = /^data: (.*)$/m;
@@ -196,6 +197,9 @@ async function meter() {
   return { stats, cycles };
 }
 
+/** A headline the news service read as English. */
+const english = (/** @type {{ lang?: string }} */ e) => e.lang === ENGLISH;
+
 /** One file per story on either board: its articles (the newest few) and its recorded numbers. */
 async function recordStories(/** @type {any[]} */ stories) {
   emptyDir(STORIES_DIR);
@@ -203,16 +207,17 @@ async function recordStories(/** @type {any[]} */ stories) {
   for (let i = 0; i < ids.length; i += STORY_BATCH) {
     const batch = ids.slice(i, i + STORY_BATCH);
     const details = await Promise.all(batch.map((id) => get(news, `/api/stories/${id}`)));
-    details.forEach((d, k) => write(STORIES_DIR, `${batch[k]}.json`, { ...d, events: d.events.slice(0, STORY_ARTICLES) }));
+    details.forEach((d, k) => write(STORIES_DIR, `${batch[k]}.json`, { ...d, events: d.events.filter(english).slice(0, STORY_ARTICLES) }));
   }
   return ids.length;
 }
 
 async function recordNews(/** @type {string} */ takenAt) {
-  const [events, calendar, settings, stories, storiesAll, world, { stats, cycles }] = await Promise.all([
+  const [feed, calendar, settings, stories, storiesAll, world, { stats, cycles }] = await Promise.all([
     get(news, `/api/events?limit=${NEWS_LIMIT}`), get(news, '/api/calendar'), get(news, '/api/settings'),
     get(news, `/api/stories?limit=${STORIES_LIMIT}&tradable=1`), get(news, `/api/stories?limit=${STORIES_LIMIT}`), get(news, '/api/stories/map'), meter(),
   ]);
+  const events = feed.filter(english);
   const files = await recordStories([...stories.stories, ...storiesAll.stories]);
   write(DEMO_DIR, NEWS_FILE, { taken_at: takenAt, events, calendar, settings, stats, cycles });
   write(DEMO_DIR, STORIES_FILE, { taken_at: takenAt, stories, world });
