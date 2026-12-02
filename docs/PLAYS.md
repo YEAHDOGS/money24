@@ -63,6 +63,7 @@ with one button. Every rule can be turned off, switched between **Block** and **
 | `limit_entry` | Warn, ≤ 5% over mid | "Limit order at the mid, never a market order." |
 | `cooldown` | Warn, 24 h | No revenge trade on a symbol that just stopped out. |
 | `size_impact` | Warn, ≤ 10% of day volume, ≤ 5% of OI | A size the market can fill and take back. The stake slider shows the expected fill as size grows. |
+| `kelly_size` | Warn, half Kelly | The report's `kelly` block maximizes Σ p·log(1 + f·r) over the play's own scenarios (stopped out, each rung then the stop, everything) at the DOGS odds, after the size's slippage. It warns when the stake is over the allowed share of the bankroll, or when Kelly stakes nothing because the play loses on average even at the DOGS odds. A warning, so `broke_rules` shows whether it picks the losers (`engine/plays/kelly.go`, hft.md lesson 20). |
 
 ### The starting bracket (template)
 

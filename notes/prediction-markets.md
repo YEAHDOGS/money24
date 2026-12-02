@@ -133,6 +133,11 @@ inside m24d around the clock. It places no order anywhere.
   nothing), and every strategy: id, kind, name, on/off, risk, how often it looks, its entry rules
   (price range, spread, volume, time left, least edge, least chance, most edge), its limits (stake
   per market, open positions, new per pass, stake per day), and the kind's own settings.
+- **Kelly sizing** (`kelly_fraction`, default 0.5, `engine/predict/kelly.go`): a strategy that gives
+  a chance p for a contract costing c with the fee stakes `kelly_fraction × (p − c) / (1 − c)` of the
+  desk's money (cash plus open positions at cost), and never more than its own `stake_usd`. Thin
+  edges bet less; wide ones keep the stake. 0 turns it off; strategies that only name a side (the
+  favorites) keep their fixed stake. A cut stake says so in the fill's note. From hft.md lesson 20.
 - **Edit the file** to add, remove, retune or switch off a strategy. The desk re-reads it within a
   minute. A broken file keeps the last good one running and shows the mistake on the Odds tab.
   `PUT /api/predict/strategies` replaces it too (local desk or webhook secret only).
