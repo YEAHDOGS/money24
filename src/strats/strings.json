@@ -1,0 +1,148 @@
+{
+  "title": "Strategies",
+  "sub": "Every way Money 24 can play, as cards. Open one to see how it works, how it tested, how it is doing on paper, and where it could play this week.",
+  "summary": {
+    "cards": "{n} cards",
+    "live": "{n} on paper",
+    "week": "{n} chances this week"
+  },
+  "all": "All",
+  "search": "Find a strategy",
+  "suitLabel": "Type",
+  "ownDeck": "Your cards",
+  "suits": {
+    "momentum": "Momentum",
+    "volatility": "Volatility",
+    "income": "Income",
+    "event": "Event",
+    "flow": "Flow",
+    "edge": "Edge",
+    "shield": "Shield",
+    "wild": "Wild"
+  },
+  "rarities": {
+    "common": "Common",
+    "uncommon": "Uncommon",
+    "rare": "Rare",
+    "legendary": "Legendary"
+  },
+  "markets": {
+    "options": "Options",
+    "stocks": "Stocks",
+    "crypto": "Crypto",
+    "prediction": "Prediction",
+    "meme": "Meme coins",
+    "signals": "Signals"
+  },
+  "stats": {
+    "risk": "Risk",
+    "reward": "Reward",
+    "skill": "Skill"
+  },
+  "card": {
+    "open": "Open {name}",
+    "live": "Paper",
+    "chances": "{n} this week",
+    "noRecord": "Not traded yet"
+  },
+  "detail": {
+    "back": "All cards",
+    "close": "Close",
+    "pick": "Pick a card to see how it plays.",
+    "movie": "In plain words",
+    "how": "How it plays",
+    "wins": "Wins when",
+    "loses": "Loses when",
+    "hold": "Holds for",
+    "payoff": "What you make at expiry",
+    "story": "Step by step",
+    "week": "This week",
+    "backtest": "Backtest",
+    "record": "On paper, live",
+    "sources": "Read more",
+    "kinds": {
+      "guide": "Guide",
+      "study": "Study",
+      "index": "Index",
+      "rules": "Rules"
+    }
+  },
+  "payoff": {
+    "label": "Payoff at expiry",
+    "slider": "Where the stock ends",
+    "ends": "Stock ends at {price}",
+    "make": "you make",
+    "lose": "you lose",
+    "flat": "you break even",
+    "start": "Starts at {price}",
+    "note": "A $100 stock, options a week out priced at a 30% yearly swing. Per share; one contract is 100 shares.",
+    "drag": "Drag to try a price. It plays by itself until you do."
+  },
+  "story": {
+    "step": "Step {n} of {of}",
+    "go": "Show step {n}"
+  },
+  "week": {
+    "earnings": "{symbol} reports {when}",
+    "macro": "{title} ({region}) {when}",
+    "quiet": "{when}: no big US data scheduled",
+    "avoid": "Stay out of names reporting this week: {list}",
+    "play": "{title}: {status}",
+    "signal": "{symbol} right now: {state}",
+    "deskState": "{desk}: {state}",
+    "none": "Nothing lined up for this card in the next seven days.",
+    "earningsWhy": "A big move either way is what this card needs.",
+    "macroWhy": "The whole market can move on this.",
+    "quietWhy": "Quiet days are when this card's cash decays fastest in your favor.",
+    "playWhy": "On the desk now",
+    "signalOn": "the signal is on",
+    "signalOff": "the signal is off",
+    "rsiNow": "RSI {rsi}",
+    "trendNow": "{pct} vs its 50-day average"
+  },
+  "status": {
+    "draft": "waiting to enter",
+    "armed": "trading now",
+    "closed": "closed"
+  },
+  "backtest": {
+    "symbol": "Tested on",
+    "run": "Test",
+    "trades": "Trades",
+    "winRate": "Won",
+    "avg": "Average",
+    "total": "Total",
+    "best": "Best",
+    "worst": "Worst",
+    "hold": "Buy and hold",
+    "per": "Dollars made per ${stake} at risk on every trade",
+    "loading": "Testing on a year of daily prices…",
+    "failed": "Could not load prices for {symbol}.",
+    "none": "This card trades on its own desk's data; its paper record below is its test.",
+    "options": "Options are priced from the stock's own recent swings, because implied volatility history is not free. Real options usually cost more than that, which helps sellers and hurts buyers. No fees or spreads. A study, not a promise.",
+    "stocks": "Daily closes, no fees. A study, not a promise.",
+    "curve": "Each trade's return, added up"
+  },
+  "record": {
+    "none": "No desk trades this card on its own yet.",
+    "settled": "Results",
+    "winRate": "Won",
+    "mean": "Average",
+    "pnl": "Realized",
+    "verdict": "Verdict",
+    "state": "State",
+    "more": "{n} more sources on this desk",
+    "gate": "To go live a strategy needs 100 settled results over 30 days, with the low end of its 95% range above zero."
+  },
+  "verdicts": {
+    "passes": "Passes",
+    "promising": "Promising",
+    "losing": "Losing",
+    "not enough data": "Not enough data"
+  },
+  "loading": "Shuffling the deck…",
+  "offline": "The server is not answering, so live records and this week's chances are missing. The cards and their lessons still work.",
+  "demo": "Demo: records and chances as recorded {when}.",
+  "empty": "No card matches.",
+  "missing": "—"
+}

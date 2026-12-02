@@ -22,8 +22,7 @@
       "label": "Plays",
       "section": "PLAYS",
       "also": [
-        "desk",
-        "deck"
+        "desk"
       ]
     },
     {
@@ -33,10 +32,13 @@
       "section": "MARKETS"
     },
     {
-      "id": "scoreboard",
-      "href": "scoreboard.html",
-      "label": "Scores",
-      "section": "SCORES"
+      "id": "strats",
+      "href": "strategies.html",
+      "label": "Strats",
+      "section": "STRATEGIES",
+      "also": [
+        "deck"
+      ]
     },
     {
       "id": "wallet",

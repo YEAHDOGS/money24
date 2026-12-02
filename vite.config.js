@@ -22,7 +22,7 @@ const PAGES = {
   trading: 'trading.html',
   markets: 'markets.html',
   plays: 'plays.html',
-  scoreboard: 'scoreboard.html',
+  strats: 'strategies.html', // every strategy as a card, with its backtest and live record (src/strats/)
   deck: 'deck.html',
   wallet: 'wallet.html',
   pocket: 'pocket.html', // a small status page for the services (src/pocket/)

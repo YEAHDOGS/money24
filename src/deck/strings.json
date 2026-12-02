@@ -15,7 +15,7 @@
   "copy": "Copy",
   "remove": "Remove",
   "removeConfirm": "Remove this card?",
-  "ungraded": "Not graded yet. The scoreboard grades a card once it has traded on paper.",
+  "ungraded": "Not graded yet. Strategies grades a card once it has traded on paper.",
   "by": { "you": "You", "ai": "AI", "dogs": "DOGS" },
   "kinds": {
     "ai": "AI read",
