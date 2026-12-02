@@ -67,3 +67,12 @@ func firstLine(s string) string {
 	line, _, _ := strings.Cut(strings.TrimSpace(s), "\n")
 	return line
 }
+
+// digestApps is the order the daily news summary tries the AI apps in: the strongest writer first.
+func digestApps() []string {
+	ids := []string{}
+	for _, app := range aicli.Apps() {
+		ids = append(ids, app.ID)
+	}
+	return ids
+}

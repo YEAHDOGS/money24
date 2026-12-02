@@ -1,6 +1,7 @@
 <script>
   /**
-   * The calendar's day view: one New York day's archived news, grouped by outlet or by story.
+   * The calendar's day view: one New York day's archived news, its summary on top (DaySummary.svelte),
+   * grouped by outlet or by story.
    * Search and the group toggle sit on top; outlet, kind and tag filters sit here on phones and
    * portrait desktops, and in the calendar's rail (ArchiveRail.svelte) everywhere else.
    * Groups list biggest first; a group opens to its articles, a page at a time.
@@ -13,6 +14,7 @@
   import strings from './archive.json';
   import feedStrings from './strings.json';
   import ArchiveArticle from './ArchiveArticle.svelte';
+  import DaySummary from './DaySummary.svelte';
   import { etTime, hostOf, longDay, shortCount } from './archive-format.js';
 
   const MAX_STAGGER = 14;
@@ -24,8 +26,8 @@
   const FILTERS_SHOWN = 'flex md:hidden desktop-portrait:flex! landscape-phone:flex!';
   const FILTERS_HIDDEN = 'hidden';
 
-  /** @type {{ archive: import('./archive-client.svelte.js').ArchiveDesk, linkTarget: string|undefined, onclose: () => void }} */
-  let { archive, linkTarget, onclose } = $props();
+  /** @type {{ archive: import('./archive-client.svelte.js').ArchiveDesk, linkTarget: string|undefined, today: string, onclose: () => void }} today: the New York day now */
+  let { archive, linkTarget, today, onclose } = $props();
 
   /** The filters row starts closed on short screens, where every line of the list counts. */
   let filtersOpen = $state(!matchMedia(SHORT_SCREEN).matches);
@@ -60,6 +62,9 @@
     </h2>
     <span class="shrink-0 font-mono text-xs tabular-nums text-muted" aria-live="polite">{shortCount(total)} {total === 1 ? strings.article : strings.articles}</span>
   </div>
+
+  <!-- The day in brief: 20, 100 or 500 words -->
+  <DaySummary day={archive.day} {today} />
 
   <!-- Search and grouping -->
   <div class="flex items-center gap-2 border-b border-line px-4 py-1.5 short:py-1 lg:px-6">

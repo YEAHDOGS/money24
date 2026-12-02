@@ -16,6 +16,8 @@
   import ArchiveDay from './ArchiveDay.svelte';
   import ArchiveRail from './ArchiveRail.svelte';
   import { shortCount } from './archive-format.js';
+  import { readDigests } from './digest-client.js';
+  import Newspaper from '@lucide/svelte/icons/newspaper';
   import {
     CATEGORY_CLASSES, IMPACT_RANK, countdown, dateKey, dayRows, groupByDay, matches, startMs, weekDays, weekRange, weeksSince, whenLabel,
   } from './calendar-format.js';
@@ -116,6 +118,13 @@
   // The strip's article counts, for whichever week it shows. The archive client asks at most once a
   // minute per week, so this re-running on every clock tick keeps today's count fresh for free.
   $effect(() => { archive.loadDays(days[0].key, days[days.length - 1].key); });
+  /** @type {Record<string, string>} each finished day's 20-word summary, for the days on screen */
+  let summaries = $state({});
+  $effect(() => {
+    const request = new AbortController();
+    readDigests(days[0].key, days[days.length - 1].key, request.signal).then((s) => { summaries = { ...summaries, ...s }; }).catch(() => {});
+    return () => request.abort();
+  });
   $effect(() => {
     const onPop = () => { if (archive.day && !history.state?.[HISTORY_KEY]) finishClose(); };
     window.addEventListener('popstate', onPop);
@@ -309,7 +318,7 @@
 
     {#if archive.day}
       <div class="flex min-h-0 flex-1 flex-col" in:fly={{ x: SLIDE_PX, duration: SLIDE_MS, easing: cubicOut }}>
-        <ArchiveDay {archive} {linkTarget} onclose={closeNews} />
+        <ArchiveDay {archive} {linkTarget} today={todayKey} onclose={closeNews} />
       </div>
     {:else}
     <div class="flex min-h-0 flex-1 flex-col" in:fly={{ x: -SLIDE_PX, duration: SLIDE_MS, easing: cubicOut }}>
@@ -348,6 +357,15 @@
                 {/if}
                 <span class="font-mono font-normal tabular-nums text-muted {archive.counts[d.key] ? '' : 'ml-auto'}">{d.events.length}</span>
               </h3>
+              {#if summaries[d.key]}
+                <!-- The day in brief: its 20-word summary; it opens the day with the longer ones. -->
+                <button type="button" onclick={() => openNews(d.key)} aria-label="{archiveStrings.summary.open}: {d.long}"
+                  class="spring group flex w-full items-start gap-2 border-b border-line bg-card px-4 py-2 text-left hover:bg-card-hover focus-visible:bg-card-hover focus-visible:outline-none lg:px-6">
+                  <Newspaper class="mt-0.5 size-4 shrink-0 text-neon-red" aria-hidden="true" />
+                  <span class="min-w-0 flex-1 text-xs leading-snug text-white/90">{summaries[d.key]}</span>
+                  <span class="shrink-0 text-[0.62rem] font-bold tracking-wider text-muted uppercase group-hover:text-white">{archiveStrings.summary.open} →</span>
+                </button>
+              {/if}
               <ol>
                 {#each d.rows as row, i (row.key)}
                   {#if d.key === todayKey && i === d.nowIndex}{@render nowLine()}{/if}

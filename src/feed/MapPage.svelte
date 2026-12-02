@@ -37,6 +37,9 @@
   const loudest = $derived(places[0]?.attention || 1);
   /** Heat per country, 0 to 1. A square root keeps quiet countries visible beside the loudest. */
   const heat = $derived(Object.fromEntries(places.map((p) => [p.id, Math.sqrt(p.attention / loudest)])));
+  /** The list ranks places by the count it shows (stories), so the order reads true; the map shades by attention. */
+  const ranked = $derived([...places].sort((a, b) => b.stories - a.stories || b.articles - a.articles));
+  const most = $derived(ranked[0]?.stories || 1);
   const place = $derived(places.find((p) => p.id === country));
   const pointed = $derived(places.find((p) => p.id === hovered));
   /** The story the reader is pointing at: its arcs run from where it is broadcast to what it is about. */
@@ -130,13 +133,13 @@
     {:else}
       <h2 class="px-4 pt-3 pb-1 {LABEL}">{strings.map.topPlaces}</h2>
       <ol>
-        {#each places.slice(0, MAX_PLACES) as p, i (p.id)}
+        {#each ranked.slice(0, MAX_PLACES) as p, i (p.id)}
           <li class="cal-rise" style:--i={Math.min(i, MAX_STAGGER)}>
             <button type="button" onclick={() => { country = p.id; }} onpointerenter={() => { hovered = p.id; }} onpointerleave={() => { hovered = ''; }}
               class="spring relative grid w-full grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-2 px-4 py-1.5 text-left text-sm hover:bg-white/5 focus-visible:bg-white/5 focus-visible:outline-none">
               <span class="truncate text-white/90">{placeName(p.id)}</span>
               <span class="font-mono text-xs tabular-nums text-muted">{p.stories}</span>
-              <span class="absolute inset-x-4 bottom-0 h-px origin-left bg-neon-red transition-transform duration-500 ease-out" style:transform="scaleX({heat[p.id] ?? 0})" aria-hidden="true"></span>
+              <span class="absolute inset-x-4 bottom-0 h-px origin-left bg-neon-red transition-transform duration-500 ease-out" style:transform="scaleX({p.stories / most})" aria-hidden="true"></span>
             </button>
           </li>
         {:else}
