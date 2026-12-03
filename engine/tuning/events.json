@@ -104,14 +104,14 @@
       "id": "2026-12-02-nsa-post-quantum",
       "date": "2026-12-02",
       "title": "NSA tells everyone to move to post-quantum encryption now",
-      "what": "At 9:34 AM New York on Wednesday Dec 2 the NSA published an advisory and a joint statement with CISA and the National Cyber Director. Security stocks closed that day up 2 to 3% and gapped 13 to 15% the next morning.",
+      "what": "At 9:34 AM New York on Wednesday Dec 2 the NSA published an advisory and a joint statement with CISA and the National Cyber Director. Security stocks closed that day up 2 to 3% and opened 13 to 15% higher the next morning.",
       "tell": { "at": "2026-12-02T14:34:00Z", "what": "The NSA's own press page. CNBC did not run it until 3:37 PM, and the crowd arrived overnight. A rumor that an AI lab had cracked RSA-2048 had been on X since Nov 28." },
       "window": "Six and a half hours of open market between the notice and the close, with the stocks barely moving.",
       "moved": [
-        { "symbol": "CRWD", "from": 239.25, "to": 274.01, "pct": 14.5, "when": "Dec 2 close to Dec 3 close" },
-        { "symbol": "PANW", "from": 404.58, "to": 464.42, "pct": 14.8, "when": "Dec 2 close to Dec 3 close" },
-        { "symbol": "ZS", "from": 264.94, "to": 304.96, "pct": 15.1, "when": "Dec 2 close to Dec 3 close" },
-        { "symbol": "IONQ", "from": 28.79, "to": 34.71, "pct": 20.6, "when": "Dec 2 close to Dec 3 close" }
+        { "symbol": "CRWD", "from": 239.25, "to": 274.01, "pct": 14.5, "when": "Dec 2 close to 3:45 PM New York on Dec 3" },
+        { "symbol": "PANW", "from": 404.58, "to": 464.42, "pct": 14.8, "when": "Dec 2 close to 3:45 PM New York on Dec 3" },
+        { "symbol": "ZS", "from": 264.94, "to": 304.96, "pct": 15.1, "when": "Dec 2 close to 3:45 PM New York on Dec 3" },
+        { "symbol": "IONQ", "from": 28.79, "to": 34.71, "pct": 20.6, "when": "Dec 2 close to 3:45 PM New York on Dec 3" }
       ],
       "paid": "CRWD 272.50 call expiring Dec 4: a few cents on Dec 2 at 2:10 PM, 8.20 on Dec 3 (the owner's screenshots).",
       "blind": [
@@ -186,16 +186,16 @@
       "id": "2026-12-03-bitcoin-quantum-selloff",
       "date": "2026-12-03",
       "title": "Bitcoin sinks 12% overnight and takes MSTR down 15%",
-      "what": "The same encryption scare that lifted security stocks hit bitcoin, whose signatures are what a code-breaking machine would break. It started sinking at midnight New York on Thursday Dec 3. MSTR printed 74 at the 4 AM pre-market, against a close of 83.97, and opened the session at 71.",
+      "what": "The same encryption scare that lifted security stocks hit bitcoin, whose signatures are what a code-breaking machine would break. It started sinking at midnight New York on Thursday Dec 3. MSTR printed 74 at the 4 AM pre-market, against a close of 83.97, and opened the session at 73.14.",
       "tell": { "at": "2026-12-03T05:00:00Z", "what": "Bitcoin's own price: down 3.6% by 1 AM New York, 4.8% by 3 AM and 10% by 5 AM, on four times its usual volume. On Nov 29 outlets were already asking what a cracked RSA-2048 would do to bitcoin." },
-      "window": "Two hours between bitcoin passing 4% down and MSTR's first pre-market print. By the 9:30 open the move was spent: MSTR opened at 71 and closed at 71.",
+      "window": "Two hours between bitcoin passing 4% down and MSTR's first pre-market print. By the open the move was spent: MSTR opened at 73.14, was at 71 by 9:45 AM and was still at 71 at 3:45 PM.",
       "moved": [
-        { "symbol": "BTC-USD", "from": 58867.99, "to": 52114.96, "pct": -11.5, "when": "Dec 2 close to Dec 3 close" },
-        { "symbol": "MSTR", "from": 83.97, "to": 70.99, "pct": -15.5, "when": "Dec 2 close to Dec 3 close" },
-        { "symbol": "IBIT", "from": 33.72, "to": 29.48, "pct": -12.6, "when": "Dec 2 close to Dec 3 close" },
-        { "symbol": "COIN", "from": 108.10, "to": 97.11, "pct": -10.2, "when": "Dec 2 close to Dec 3 close" }
+        { "symbol": "BTC-USD", "from": 58867.99, "to": 52114.96, "pct": -11.5, "when": "Dec 2 close to 3:45 PM New York on Dec 3" },
+        { "symbol": "MSTR", "from": 83.97, "to": 70.99, "pct": -15.5, "when": "Dec 2 close to 3:45 PM New York on Dec 3" },
+        { "symbol": "IBIT", "from": 33.72, "to": 29.48, "pct": -12.6, "when": "Dec 2 close to 3:45 PM New York on Dec 3" },
+        { "symbol": "COIN", "from": 108.10, "to": 97.11, "pct": -10.2, "when": "Dec 2 close to 3:45 PM New York on Dec 3" }
       ],
-      "paid": "Nothing bought at the open: puts taken at 9:45 AM sat on a stock that ended where it opened. The money was in being short before 4 AM, or in puts held from Dec 2, when the notice that caused it was already out.",
+      "paid": "Nothing bought at the open: puts taken at 9:45 AM sat on a stock that was at 71 then and at 71 at 3:45 PM. The money was in being short before 4 AM, or in puts held from Dec 2, when the notice that caused it was already out.",
       "blind": [
         "Nothing watches prices outside the stock session, and nothing pushes an alert to a phone.",
         "The server's news desk had the story at 12:48 AM New York and read it confirmed, with MSTR linked and falling on four times its volume. But a bitcoin story is read against BTC-USD, which has no listed options here, so the finder stopped there and never reached MSTR, IBIT or COIN.",

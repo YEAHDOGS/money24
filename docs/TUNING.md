@@ -16,8 +16,8 @@ go test ./plays -run Tuning -v
 |---|---|---|---|
 | FAA ground stop, Nov 13 | The ground stop itself, on every outlet in minutes | AAL -9.6%, UAL -7.6%, DAL -7.2% over the next week | Yes, when two AI apps agree: the headlines alone take no side |
 | Nvidia reinstates Jensen Huang, Nov 23 | Nine days of public pressure on the board, from Nov 14 | NVDA +31.5% over a weekend | No. An open question is not something the desk can play yet |
-| NSA post-quantum notice, Dec 2 | The NSA's own page at 9:34 AM New York | CRWD, PANW, ZS +15% the next morning | Yes, on the day of the notice, when two AI apps agree |
-| Bitcoin sinks overnight, Dec 3 | Bitcoin's own price from midnight New York | BTC -11.5%, MSTR -15.5%, IBIT -12.6% | Yes: an alert at 3 AM, and MSTR puts at the open. The open was too late to pay |
+| NSA post-quantum notice, Dec 2 | The NSA's own page at 9:34 AM New York | CRWD, PANW, ZS +13 to 15% at the next open | Yes, on the day of the notice, when two AI apps agree |
+| Bitcoin sinks overnight, Dec 3 | Bitcoin's own price from midnight New York | BTC -11.5%, MSTR -15.5%, IBIT -12.6% by 3:45 PM | Yes: an alert at 3 AM, and MSTR puts at the open. The open was too late to pay |
 
 ## What the four taught
 
@@ -38,8 +38,8 @@ go test ./plays -run Tuning -v
    Telegram when a bot is set: docs/RUNNING.md).
 5. **One cause can have two legs.** The Dec 2 notice lifted security stocks and sank bitcoin. The
    `QUANTUM` tag now carries both, with bitcoin and MSTR against the story.
-6. **By the open it can be over.** MSTR opened at 71 and closed at 71. The record says so: a tuning
-   event states what would have paid and what would not.
+6. **By the open it can be over.** MSTR was at 71 fifteen minutes after the open and at 71 near the
+   close. The record says so: a tuning event states what would have paid and what would not.
 
 ## Still open
 

@@ -195,8 +195,12 @@ func (r *storyReader) linksFor(storyTags []string, angle string, quotes map[stri
 			seen[l.Symbol] = true
 			l.Angle = flip(angle, l.Sign)
 			if q, ok := quotes[l.Symbol]; ok && q.Price > 0 {
-				l.Quoted, l.Price, l.RelVolume = true, q.Price, relVolume(q, now, zone)
-				l.MovePct, _ = moved(q)
+				l.Quoted, l.Price, l.MovePct, l.RelVolume = true, q.Price, roundTo(q.ChangePct, ROUND_RATIO), relVolume(q, now, zone)
+				// Before the open the regular move is yesterday's: the pre-market one is today's. After the
+				// close the day's move stays, since that is the day the story is about.
+				if q.State == market.STATE_PRE && q.ExtPct != 0 {
+					l.MovePct = roundTo(q.ExtPct, ROUND_RATIO)
+				}
 			}
 			out = append(out, l)
 		}
