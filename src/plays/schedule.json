@@ -5,7 +5,6 @@
   "notRecorded": "Not recorded",
   "local": "Times use this device’s time zone.",
   "planned": "Planned entries require a manual start when due. Prices and evidence must be checked again.",
-  "immediate": "Immediate strategy entry",
   "legacy": "This older play has no recorded plan times. Set a schedule before entering.",
   "future": "Entry is planned for later. Return when due to review and start it.",
   "expired": "The planned exit has passed. Edit the schedule before entering.",

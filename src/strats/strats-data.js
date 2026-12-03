@@ -116,6 +116,18 @@ function when(/** @type {any} */ e) {
   return timing && e.category === CATEGORY_EARNINGS ? `${WHEN.format(e.at)}, ${timing.toLowerCase()}` : WHEN.format(e.at);
 }
 
+/** Whether a card covers a play: the desk that found it and the option's side, as the card names them. */
+export function coversPlay(/** @type {any} */ card, /** @type {any} */ play) {
+  if (!card.plays) return false;
+  const { found_by: foundBy, right } = card.plays;
+  return (!foundBy || foundBy.includes(play.found_by)) && (!right || play.contract?.right === right);
+}
+
+/** The deck's cards that cover a play, in deck order. @returns {any[]} */
+export function cardsFor(/** @type {any} */ play) {
+  return catalog.filter((/** @type {any} */ card) => coversPlay(card, play));
+}
+
 /**
  * Where a card could play in the next seven days: the reports and data releases it is built for, the quiet
  * days it is built for, and the plays already on the desk that it covers.
@@ -153,11 +165,10 @@ export function weekChances(/** @type {any} */ card, /** @type {{ plays: any[], 
       for (const r of busiest) out.push({ kind, text: T.deskState.replace('{desk}', r.name).replace('{state}', r.state), why: r.reason });
     }
     if (kind === 'plays') {
-      const match = card.plays ?? {};
       const picked = data.plays
         .map((x) => x.play ?? x)
         .filter((p) => p.status !== STATUS_DONE)
-        .filter((p) => (!match.found_by || match.found_by.includes(p.found_by)) && (!match.right || p.contract?.right === match.right));
+        .filter((p) => coversPlay(card, p));
       for (const p of picked.slice(0, PLAYS_MAX)) {
         out.push({ kind, text: T.play.replace('{title}', p.title).replace('{status}', strings.status[p.status] ?? p.status), why: T.playWhy, href: `plays.html?play=${encodeURIComponent(p.id)}` });
       }

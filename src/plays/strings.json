@@ -5,7 +5,9 @@
     "plays": "Plays",
     "play": "Play",
     "inbox": "Inbox",
-    "rules": "Rules"
+    "rules": "Rules",
+    "showInbox": "Show the link inbox",
+    "hideInbox": "Hide the link inbox"
   },
   "filters": {
     "all": "All",
@@ -61,8 +63,8 @@
     "analyzeAll": "Ask all",
     "noAi": "No AI app signed in on the desk machine",
     "analyzing": "Reading…",
-    "delete": "Delete",
-    "deleteConfirm": "Delete this play? Its link stays in the history.",
+    "delete": "Don't trade",
+    "deleteConfirm": "Don't trade this play? It comes off the list; its link stays in the history.",
     "broke": "Trade went through {n} blocking rule(s): {list}",
     "theme": "Theme",
     "market": "Market",
@@ -464,7 +466,25 @@
     "hint": "Recorded {when} · changes stay on this page",
     "gone": "That play is no longer on this page. Reload to bring the recording back.",
     "unknownLink": "The demo reads its recorded plays only. Try {example}.",
-    "try": "Try one"
+    "try": "Try one",
+    "stale": "Market snapshot is {age} minutes old; max {max}. Refresh it.",
+    "fresh": "Snapshot {age} minutes old."
+  },
+  "stock": {
+    "ranges": {
+      "1d": "1D",
+      "5d": "5D",
+      "1mo": "1M",
+      "6mo": "6M"
+    },
+    "range": "Chart range",
+    "loading": "Reading the chart…",
+    "notRecorded": "The demo recorded no chart for {symbol}.",
+    "empty": "No prices for this range.",
+    "stopNow": "Stop now",
+    "note": "Dashed lines: where it must be for each exit by the exit time, and where the stop triggers today.",
+    "title": "Stock",
+    "coin": "Coin"
   },
   "record": {
     "market": "Market",
@@ -652,6 +672,42 @@
     "worst": "Worst case: a gap or a halt jumps past the stop and up to {worst} is lost.",
     "feesNote": "Fees are estimates: no commission, plus the regulators' few cents a contract (or a fraction of a cent a share) on each sale. Taxes depend on your bracket.",
     "feesCoin": "A coin's trading fee is already in these prices. Taxes depend on your bracket.",
-    "noTime": "a time not set yet"
+    "noTime": "a time not set yet",
+    "notes": {
+      "today": "today",
+      "tomorrow": "tomorrow",
+      "inFilled": "went in {when}",
+      "inEither": "{a} or {b}",
+      "inBetween": "{a} to {b}",
+      "inLapsed": "the entry lapsed {when}",
+      "backSettled": "settled funds by {when}",
+      "backNow": "settled at once",
+      "gainUp": "if {sym} reaches {spot} or higher by {when}",
+      "gainDown": "if {sym} falls to {spot} or lower by {when}",
+      "lossDown": "if {sym} drops to {range} by {date}",
+      "lossUp": "if {sym} rises to {range} by {date}",
+      "range": "{a} – {b}"
+    }
+  },
+  "news": {
+    "title": "News",
+    "live": "Live: new headlines appear here as they land",
+    "new": "New",
+    "ago": "ago",
+    "loading": "Reading the news…",
+    "offline": "The news service is not reachable, so no headlines.",
+    "none": "No recent headlines tagged {symbol}."
+  },
+  "header": {
+    "status": "Current status",
+    "playing": "Playing now",
+    "waiting": "Waiting for the entry to fill at {price}",
+    "lapsed": "The entry lapsed: nothing was spent",
+    "draft": "Draft: not trading yet",
+    "draftLater": "Draft: the entry opens {when}",
+    "closed": "Closed {pnl}"
+  },
+  "strategy": {
+    "title": "Strategy"
   }
 }

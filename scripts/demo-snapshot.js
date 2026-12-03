@@ -12,7 +12,8 @@
 //   stories.json           the tradable stories board and the world map: what Home and the Stories tab open on
 //   stories-all.json       the board with every story, loaded only when the Tradable switch is turned off
 //   stories/               one file per story with its articles and its recorded numbers, loaded when it is opened
-//   markets/               a handful of symbols: quote, news, related tickers, a chart per range
+//   markets/               a handful of symbols: quote, news, related tickers, a chart per range; and
+//                          each play's stock or coin: its chart at the ranges the play page offers
 //   home.json              the Home page's quote ribbon, the account, the calendar week and each desk's last pass
 //
 //   npm start            (in another terminal: the services, with the plays you want to show)
@@ -65,6 +66,8 @@ const MARKET_SYMBOLS = ['NVDA', 'SPY', 'BTC-USD', 'AAL', 'DAL', 'UAL'];
 const MARKET_FOLLOWING = ['NVDA', 'SPY', 'BTC-USD'];
 /** Each range at the candle size the page opens it in. Mirrors INTERVALS in src/markets/market-client.svelte.js. */
 const MARKET_RANGES = { '1d': '1m', '5d': '5m', '1mo': '30m', '6mo': '1d', ytd: '1d', '1y': '1d', '5y': '1wk', max: '1mo' };
+// The ranges a play's stock chart offers (src/plays/PlayStock.svelte): recorded for every play's symbol too.
+const PLAY_CHART_RANGES = ['1d', '5d', '1mo', '6mo'];
 const PRICE_DECIMALS = 4; // candles keep four decimals: a third of the bytes, nothing a chart can show
 // The demo's backtests enter at this day's close: the Friday the FAA ground stop hit, when these plays were found.
 const BACKTEST_FROM = '2026-11-13';
@@ -250,7 +253,18 @@ async function recordMarkets(/** @type {string} */ takenAt) {
     quotes[symbol] = { symbol, name: summary.name, price: summary.price, change_pct: summary.change_pct, currency: summary.currency };
   }
   write(MARKETS_DIR, MARKETS_INDEX, { taken_at: takenAt, symbols, following: MARKET_FOLLOWING, quotes });
-  return `${symbols.length} symbols`;
+  // Not in the index: the Markets page never lists them, the play page reads their charts.
+  const items = await get(runner, '/api/plays');
+  const extra = [...new Set(items.map((/** @type {any} */ x) => x.play.contract?.symbol).filter(Boolean))].filter((sym) => !MARKET_SYMBOLS.includes(sym));
+  let charted = 0;
+  for (const symbol of extra) {
+    const charts = await Promise.all(PLAY_CHART_RANGES.map((range) => get(runner, `/api/market/chart?${new URLSearchParams({ symbol, range, interval: MARKET_RANGES[range] })}`).catch(() => null)));
+    const byRange = Object.fromEntries(PLAY_CHART_RANGES.flatMap((range, i) => (charts[i]?.candles ? [[range, slim(charts[i])]] : [])));
+    if (!Object.keys(byRange).length) continue;
+    write(MARKETS_DIR, `${encodeURIComponent(symbol)}.json`, { charts: byRange });
+    charted++;
+  }
+  return `${symbols.length} symbols, ${charted} play charts`;
 }
 
 /**

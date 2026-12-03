@@ -1,7 +1,8 @@
 <script>
   /**
-   * One play, top to bottom: what must happen for it to pay, the stake dial (every number below
-   * follows it), the price spine, the payoff and odds, the rules, the evidence, the bracket or the
+   * One play, top to bottom: the four figures and where it stands, the strategy cards it follows, its
+   * stock on a chart with the news about it, what must happen for it to pay, the stake dial (every
+   * number below follows it), the price spine, the payoff and odds, the rules, the evidence, the bracket or the
    * fills, and the AI reads. The disclaimer stays pinned under it. On a phone (compact) the
    * dial comes first and the rest folds under its headings.
    */
@@ -24,11 +25,15 @@
   import MoneyPlan from './MoneyPlan.svelte';
   import PlayOrders from './PlayOrders.svelte';
   import PlaySchedule from './PlaySchedule.svelte';
+  import PlayDeck from './PlayDeck.svelte';
+  import PlayStock from './PlayStock.svelte';
+  import PlayNewsList from './PlayNewsList.svelte';
+  import { playStatus } from './play-header.js';
   import { entryBlock } from './play-schedule.js';
   import Play from '@lucide/svelte/icons/play';
   import RefreshCw from '@lucide/svelte/icons/refresh-cw';
   import Sparkles from '@lucide/svelte/icons/sparkles';
-  import Trash2 from '@lucide/svelte/icons/trash-2';
+  import Ban from '@lucide/svelte/icons/ban';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import LoaderCircle from '@lucide/svelte/icons/loader-circle';
 
@@ -44,6 +49,7 @@
   const SECTION_LABEL = 'text-[0.62rem] font-bold uppercase tracking-[0.18em] text-muted';
   const PERCENT = 100;
   const ALL_PROVIDERS = 'all';
+  const STANDING_CLASS = { live: 'text-paper', wait: 'text-warn', idle: 'text-white/80', done: 'text-muted' };
 
   /** @type {import('./plays-client.svelte.js').Item | null} the stake dial's unsaved view */
   let preview = $state(null);
@@ -66,6 +72,8 @@
   const chosen = $derived(choices.find((p) => p.id === provider) ?? choices[0]);
   const analyzing = $derived(item.play.analyzing);
   const scheduleBlock = $derived(entryBlock(item.play, now));
+  const standing = $derived(playStatus(item, now));
+  const coin = $derived(play.contract.market === 'crypto');
 
   /** Runs one action with a busy flag and shows its error. */
   async function act(/** @type {string} */ name, /** @type {() => Promise<any>} */ fn) {
@@ -124,13 +132,21 @@
   <!-- HEADER: the play on the left, its success rate big on the right -->
   <header class="reveal flex items-start gap-4 border-b border-line px-4 py-4 lg:gap-6 lg:px-6" style="--i:0">
     <div class="min-w-0 flex-1">
-    <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
       <h2 class="font-mono text-xl font-bold text-white">{play.title}</h2>
       <span class="rounded-sm border px-1.5 py-px text-[0.65rem] font-bold uppercase tracking-wider {STATUS_CLASS[play.status]}">{strings.playStatus[play.status]}</span>
+      <button type="button" onclick={remove} disabled={!!busy}
+        class="spring ml-auto flex items-center gap-1.5 rounded-sm border border-line px-2.5 py-1.5 text-xs font-bold uppercase tracking-wider text-white/70 hover:border-bad hover:text-bad focus-visible:border-bad focus-visible:outline-none disabled:opacity-40">
+        <Ban class="size-3.5" aria-hidden="true" />{strings.detail.delete}
+      </button>
     </div>
-    {#if play.theme}<p class="mt-0.5 text-xs text-muted">{strings.detail.theme}: {play.theme}</p>{/if}
-    <div class="mt-3"><MoneyPlan {item} figures /></div>
+    <div class="mt-3"><MoneyPlan {item} figures {now} /></div>
     <PlaySchedule {play} />
+    <dl class="mt-2 text-xs">
+      <dt class="text-muted">{strings.header.status}</dt>
+      <dd class="font-mono font-bold {STANDING_CLASS[standing.tone]}">{standing.text}</dd>
+    </dl>
+    <PlayDeck {play} />
     {#if item.play.broke_rules?.length}
       <p class="mt-2 flex items-start gap-1.5 rounded-sm border border-warn/40 bg-warn/5 px-2 py-1.5 text-xs leading-snug text-warn">
         <TriangleAlert class="mt-px size-3.5 shrink-0" aria-hidden="true" />
@@ -164,10 +180,6 @@
       {:else if !client.demo}
         <span class="self-center text-[0.68rem] leading-snug text-muted">{strings.detail.noAi}</span>
       {/if}
-      <button type="button" onclick={remove} disabled={!!busy} aria-label={strings.detail.delete}
-        class="spring ml-auto flex items-center gap-1.5 rounded-sm border border-line px-2.5 py-2 text-xs text-white/60 hover:border-bad hover:text-bad focus-visible:border-bad focus-visible:outline-none disabled:opacity-40">
-        <Trash2 class="size-3.5" aria-hidden="true" /><span class="max-sm:hidden">{strings.detail.delete}</span>
-      </button>
     </div>
     {#if draft && scheduleBlock}<p class="mt-2 text-xs leading-snug text-warn">{scheduleBlock}</p>{/if}
     <p class="mt-1.5 min-h-4 text-xs text-bad" role="alert">{error}</p>
@@ -188,6 +200,20 @@
     </div>
     <SuccessRate odds={report.odds} />
   </header>
+
+  <!-- THE STOCK: its chart with the play's levels across it, and the news about it as it lands -->
+  <div class="reveal grid border-b border-line @4xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]" style="--i:1">
+    <section class="border-line px-4 py-4 @4xl:border-r lg:px-6" aria-labelledby="stock">
+      <h3 id="stock" class="{SECTION_LABEL} mb-2">{coin ? strings.stock.coin : strings.stock.title}</h3>
+      <PlayStock {play} {report} {client} />
+    </section>
+    {#if !compact}
+      <section class="border-t border-line px-4 py-4 @4xl:border-t-0 lg:px-6" aria-labelledby="news">
+        <h3 id="news" class={SECTION_LABEL}>{strings.news.title}</h3>
+        <PlayNewsList symbol={play.contract.symbol} {now} />
+      </section>
+    {/if}
+  </div>
 
   <!-- THE PAPER TRADE: every play is paper traded; its P&L, live, comes first. -->
   <section class="reveal border-b border-line px-4 py-4 lg:px-6" style="--i:1" aria-labelledby="paper-trade">
@@ -217,6 +243,7 @@
   {#if compact}
     <!-- PHONES: the dial first, then every other section folded under its heading. -->
     {@render dial()}
+    <Fold id="news" title={strings.news.title} i={3}><PlayNewsList symbol={play.contract.symbol} {now} /></Fold>
     <Fold id="orders" title={strings.detail.orders} open={!draft} i={3}>{@render ordersBody()}</Fold>
     <Fold id="ends" title={strings.detail.scenarios} note={endsNote} i={4}><OddsPanel {report} bare /></Fold>
     <Fold id="crowd" title={strings.crowd.title} i={5}><CrowdPanel {item} bare /></Fold>

@@ -13,6 +13,4 @@
 </dl>
 {#if !compact && play.schedule_mode === 'planned'}
   <p class="mt-1.5 text-xs leading-snug text-muted">{strings.planned}</p>
-{:else if !compact && play.schedule_mode === 'immediate'}
-  <p class="mt-1.5 text-xs text-muted">{strings.immediate}</p>
 {/if}

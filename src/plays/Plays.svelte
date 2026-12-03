@@ -4,10 +4,12 @@
    * day, week, month, year or all time; every play is paper traded), every play with what has to happen
    * for it to pay, the same plays by day, a link inbox that turns a pasted Robinhood or Webull link into a
    * trade at once, and the rulebook.
-   * Wide screens: rail (inbox, history) | plays | detail, split by 1px lines.
+   * Wide screens: plays | detail, split by 1px lines; the inbox (paste a link, its history, the runner)
+   * slides in over the list from the Inbox button and out again.
    * Phones: one pane at a time with tabs at the bottom. Phones on their side: icon rail | list | detail.
    */
   import { onMount, untrack } from 'svelte';
+  import { fade } from 'svelte/transition';
   import strings from './strings.json';
   import { PlaysClient, DEFAULT_RUNNER, STORE_RUNNER, STORE_SECRET, stored } from './plays-client.svelte.js';
   import { failing, fill } from './play-format.js';
@@ -27,6 +29,7 @@
   import RunnerSettings from '../trading/RunnerSettings.svelte';
   import Zap from '@lucide/svelte/icons/zap';
   import Inbox from '@lucide/svelte/icons/inbox';
+  import PanelLeftClose from '@lucide/svelte/icons/panel-left-close';
   import Scale from '@lucide/svelte/icons/scale';
   import Crosshair from '@lucide/svelte/icons/crosshair';
   import Layers from '@lucide/svelte/icons/layers';
@@ -34,6 +37,7 @@
   import { demoHref } from '../lib/demo.js';
 
   const CLOCK_TICK_MS = 1000;
+  const SCRIM_FADE_MS = 150;
   const JOURNAL_PAGE = 'trading.html'; // the journal: filed under the Plays tab
   const DECK_PAGE = 'deck.html'; // the strategy deck: filed under the Plays tab
   const PHONE_QUERY = '(max-width: 767px)';
@@ -76,6 +80,8 @@
   /** @type {import('./pnl.js').Daily | null} the paper record by day; null until it is read */
   let record = $state.raw(null);
   let period = $state(pickFrom(PERIODS, stored(STORE_PERIOD, PERIOD_DAY)));
+  /** Wide screens: whether the inbox rail is slid in over the list. Hidden until asked for. */
+  let railOpen = $state(false);
 
   /** A saved choice when it is still one of the choices, else the first. */
   function pickFrom(/** @type {string[]} */ choices, /** @type {string} */ saved) {
@@ -126,6 +132,11 @@
   function pick(/** @type {string} */ id) {
     selectedId = id;
     tab = TAB_PLAY;
+    railOpen = false;
+  }
+
+  function onKey(/** @type {KeyboardEvent} */ e) {
+    if (e.key === 'Escape' && railOpen) railOpen = false;
   }
 
   onMount(() => {
@@ -153,13 +164,13 @@
   }, /** @type {Record<string, number>} */ ({})));
   const visible = $derived(filter === FILTER_ALL ? client.items : client.items.filter((x) => x.play.status === filter));
   const selected = $derived(client.items.find((x) => x.play.id === selectedId) ?? client.items[0]);
-  const showInboxPane = $derived(mode === MODE_WIDE || tab === TAB_INBOX);
   const showList = $derived(mode === MODE_WIDE || (mode === MODE_LANDSCAPE ? tab !== TAB_INBOX : tab === TAB_PLAYS));
   const showDetail = $derived(mode !== MODE_PHONE || tab === TAB_PLAY || tab === TAB_RULES || tab === TAB_SCRIBE);
   const detailIsRules = $derived(tab === TAB_RULES);
 </script>
 
 <svelte:head><title>{strings.title}</title></svelte:head>
+<svelte:window onkeydown={onKey} />
 
 {#snippet offline()}
   {#if client.status === 'offline'}
@@ -174,6 +185,12 @@
 {#snippet playsList()}
   <section aria-label={strings.tabs.plays} data-tour="plays-list" class="flex min-h-0 flex-col">
     <div class="flex flex-wrap items-center gap-1.5 border-b border-line px-3 py-2 lg:px-4">
+      {#if mode === MODE_WIDE}
+        <button type="button" aria-expanded={railOpen} aria-controls="inbox-rail" title={railOpen ? strings.tabs.hideInbox : strings.tabs.showInbox} onclick={() => { railOpen = !railOpen; }}
+          class="spring flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:border-neon-red {railOpen ? 'border-neon-red text-neon-red' : 'border-line text-white/70 hover:text-white'}">
+          <Inbox class="size-3" aria-hidden="true" />{strings.tabs.inbox} <span class="font-mono tabular-nums text-muted">{client.links.length}</span>
+        </button>
+      {/if}
       {#each FILTERS as f (f)}
         <button type="button" aria-pressed={filter === f} onclick={() => { filter = f; }}
           class="spring rounded-sm border px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:border-neon-red {filter === f ? 'border-neon-red bg-white/5 text-white' : 'border-line text-white/55 hover:text-white'}">
@@ -249,18 +266,29 @@
 {/if}
 
 {#if mode === MODE_WIDE}
-  <div class="mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-[12rem_15rem_minmax(0,1fr)] border-line select-text lg:grid-cols-[16rem_20rem_minmax(0,1fr)] xl:border-x desktop-portrait:grid-cols-[16rem_minmax(0,1fr)]! desktop-portrait:grid-rows-[minmax(0,36%)_minmax(0,1fr)] ultrawide:max-w-none ultrawide:grid-cols-[22rem_28rem_minmax(0,1fr)]">
-    <aside class="flex min-h-0 flex-col border-r border-line">
+  <div class="relative mx-auto grid min-h-0 w-full max-w-7xl flex-1 grid-cols-[17rem_minmax(0,1fr)] overflow-hidden border-line select-text lg:grid-cols-[21rem_minmax(0,1fr)] xl:border-x desktop-portrait:grid-cols-1! desktop-portrait:grid-rows-[minmax(0,36%)_minmax(0,1fr)] ultrawide:max-w-none ultrawide:grid-cols-[28rem_minmax(0,1fr)]">
+    <div class="flex min-h-0 flex-col border-r border-line desktop-portrait:border-r-0">
       {@render offline()}
-      {#if showInboxPane}{@render inboxPane()}{/if}
-      <RunnerSettings url={runnerUrl} secret={runnerSecret} onSave={saveRunner} />
-    </aside>
-    <div class="flex min-h-0 flex-col border-line lg:border-r desktop-portrait:border-r-0">
       {@render playsList()}
     </div>
-    <div class="flex min-h-0 flex-col max-lg:border-l max-lg:border-line desktop-portrait:col-span-2 desktop-portrait:border-t desktop-portrait:border-l-0">
+    <div class="flex min-h-0 flex-col desktop-portrait:border-t desktop-portrait:border-line">
       {@render detail()}
     </div>
+    {#if railOpen}
+      <button type="button" class="absolute inset-0 z-20 bg-app/50" aria-label={strings.tabs.hideInbox} tabindex="-1"
+        onclick={() => { railOpen = false; }} transition:fade={{ duration: SCRIM_FADE_MS }}></button>
+    {/if}
+    <aside id="inbox-rail" aria-label={strings.tabs.inbox} inert={!railOpen}
+      class="inbox-rail absolute inset-y-0 left-0 z-30 flex w-[min(20rem,90%)] flex-col border-r border-line bg-app shadow-2xl ultrawide:w-[24rem] {railOpen ? 'is-open' : ''}">
+      <div class="flex items-center justify-end border-b border-line px-2 py-1">
+        <button type="button" onclick={() => { railOpen = false; }} aria-label={strings.tabs.hideInbox} title={strings.tabs.hideInbox}
+          class="spring grid size-7 place-items-center rounded-sm text-white/60 hover:text-white focus-visible:outline focus-visible:outline-neon-red">
+          <PanelLeftClose class="size-4" aria-hidden="true" />
+        </button>
+      </div>
+      {@render inboxPane()}
+      <RunnerSettings url={runnerUrl} secret={runnerSecret} onSave={saveRunner} />
+    </aside>
   </div>
 {:else if mode === MODE_LANDSCAPE}
   <div class="grid min-h-0 w-full flex-1 grid-cols-[3rem_15rem_minmax(0,1fr)] select-text">

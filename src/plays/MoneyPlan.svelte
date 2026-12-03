@@ -3,14 +3,15 @@
    * What a play does with the account's money, in plain words and in order: what goes out to get in and
    * how, what comes back at each exit after fees, what comes back at the stop, the time exit, when the
    * sale money settles, and the tax on a gain. With figures=true it is the four numbers at the top of a
-   * play instead: in, back if it works, could make, could lose. Every dollar is the engine's
+   * play instead: in, back if it works, could make, could lose, each with a line on when and on what. Every dollar is the engine's
    * (engine/plays/money_plan.go); this only says it.
    */
   import strings from './strings.json';
   import { fill, pnl, price, units, usd } from './play-format.js';
+  import { figureNotes } from './play-header.js';
 
-  /** @type {{ item: import('./plays-client.svelte.js').Item, figures?: boolean }} */
-  let { item, figures = false } = $props();
+  /** @type {{ item: import('./plays-client.svelte.js').Item, figures?: boolean, now?: number }} */
+  let { item, figures = false, now = Date.now() } = $props();
 
   const T = strings.plan;
   const MARKET_ZONE = 'America/New_York';
@@ -23,6 +24,7 @@
   const TONE = { out: 'text-white', back: 'text-paper', gain: 'text-ok', loss: 'text-bad' };
 
   const plan = $derived(item.report.plan);
+  const notes = $derived(figures && plan ? figureNotes(item, now) : null);
   const play = $derived(item.play);
   const when = (/** @type {string} */ iso) => (Date.parse(iso) > 0 ? WHEN.format(Date.parse(iso)) : T.noTime);
   /** "2 contracts", "1 share", "0.144 coins". */
@@ -59,6 +61,7 @@
         <div class="min-w-0 rounded-sm border border-line bg-card px-2.5 py-2">
           <dt class="truncate text-[0.62rem] font-bold tracking-wider text-muted uppercase tv:text-sm">{T.figures[key]}</dt>
           <dd class="truncate font-mono text-lg font-bold tabular-nums tv:text-3xl {TONE[tone]}">{format(value)}</dd>
+          {#if notes?.[key]}<dd class="mt-0.5 text-[0.68rem] leading-snug text-white/65 tv:text-sm">{notes[key]}</dd>{/if}
         </div>
       {/each}
     </dl>

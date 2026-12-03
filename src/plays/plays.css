@@ -74,3 +74,20 @@
     transition: none !important;
   }
 }
+
+/* The link inbox rail slides in over the plays list from the left and back out: transform and opacity
+   only, so the list and the detail never move. Closed, it is inert and invisible. */
+.inbox-rail {
+  transform: translateX(-100%);
+  opacity: 0;
+  transition: transform 220ms cubic-bezier(0.34, 1.2, 0.64, 1), opacity 150ms ease;
+}
+.inbox-rail.is-open {
+  transform: none;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .inbox-rail {
+    transition: none;
+  }
+}

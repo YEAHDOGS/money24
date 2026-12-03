@@ -5,7 +5,7 @@
 // The demo is a trial room: every action works on this page only (plays-demo.js) and nothing is sent.
 import strings from './strings.json';
 import { fill } from './play-format.js';
-import { demoExamples, demoFind, demoPaper } from './plays-demo.js';
+import { demoExamples, demoFind, demoPaper, demoRejudge } from './plays-demo.js';
 import { DEMO_STATUS, demoFirst, loadDemo } from '../lib/demo.js';
 
 export { stored, STORE_RUNNER } from '../lib/demo.js';
@@ -21,6 +21,8 @@ const DEMO_SNAPSHOT = 'plays.json';
 const DEMO_PREVIEW_DIR = 'preview/';
 const DEMO_BUSY_MS = 320; // a demo action takes this long, so its button shows it was pressed
 const ALL_PROVIDERS = 'all'; // the runner sends the play to every signed-in AI app at once
+const DEMO_MARKETS_DIR = 'markets/'; // the Markets page's recorded symbols: each has a chart per range
+const DEMO_REJUDGE_MS = 60000; // the demo's fresh-data verdicts follow the clock on this beat
 
 /** @typedef {{ play: any, report: any }} Item */
 
@@ -42,6 +44,9 @@ export class PlaysClient {
   #base;
   #secret;
   #timer = 0;
+  #demoClock = 0;
+  /** @type {Map<string, Promise<any>>} the demo's recorded market files, per symbol */
+  #demoMarkets = new Map();
   #stopped = false;
   /** @type {Map<string, Promise<Record<string, any>>>} the demo's recorded dial sizes, per play */
   #demoSizes = new Map();
@@ -80,6 +85,7 @@ export class PlaysClient {
 
   /** Puts one fresh item in place (or in front), so the page doesn't wait for the next poll. */
   #upsert(/** @type {Item} */ item) {
+    if (this.demo) item = demoRejudge([item], this.rules, Date.now())[0];
     const i = this.items.findIndex((x) => x.play.id === item.play.id);
     if (i < 0) {
       this.items = [item, ...this.items];
@@ -115,7 +121,12 @@ export class PlaysClient {
     this.#schedule();
   }
 
-  /** Loads the recorded snapshot. No polling: nothing in it changes. Missing snapshot: offline. */
+  /** The demo's time-bound verdicts judged again on the page's clock (plays-demo.js). */
+  #rejudge() {
+    this.items = demoRejudge(this.items, this.rules, Date.now());
+  }
+
+  /** Loads the recorded snapshot. No polling: nothing in it changes but the clock. Missing snapshot: offline. */
   async #startDemo() {
     try {
       const snap = await loadDemo(DEMO_SNAPSHOT);
@@ -125,6 +136,9 @@ export class PlaysClient {
       this.demoBacktestFrom = snap.backtest_from ?? '';
       this.demoTakenAt = snap.taken_at;
       this.status = STATUS.demo;
+      this.#rejudge();
+      clearInterval(this.#demoClock);
+      this.#demoClock = setInterval(() => this.#rejudge(), DEMO_REJUDGE_MS);
     } catch {
       this.status = STATUS.offline;
     }
@@ -166,6 +180,7 @@ export class PlaysClient {
   stop() {
     this.#stopped = true;
     clearTimeout(this.#timer);
+    clearInterval(this.#demoClock);
   }
 
   #schedule() {
@@ -238,7 +253,7 @@ export class PlaysClient {
 
   /** The play resized to units, not saved: the stake dial's live view. @returns {Promise<Item>} */
   preview(/** @type {string} */ id, /** @type {number} */ units, /** @type {AbortSignal} */ signal) {
-    if (this.demo) return this.#demoPreview(id, units);
+    if (this.demo) return this.#demoPreview(id, units).then((item) => demoRejudge([item], this.rules, Date.now())[0]);
     return this.#req(`/api/plays/${encodeURIComponent(id)}/preview?units=${units}`, { signal });
   }
 
@@ -270,10 +285,25 @@ export class PlaysClient {
     return this.#req(`/api/plays/${encodeURIComponent(id)}/curve${from ? `?from=${encodeURIComponent(from)}` : ''}`);
   }
 
+  /**
+   * The play's stock (or coin) over a range, from the runner's market data: what the Markets page draws.
+   * The demo has the symbols the Markets page recorded. @returns {Promise<any>}
+   */
+  async chart(/** @type {string} */ symbol, /** @type {string} */ range, /** @type {string} */ interval, /** @type {AbortSignal} */ signal) {
+    if (!this.demo) return this.#req(`/api/market/chart?${new URLSearchParams({ symbol, range, interval })}`, { signal });
+    if (!this.#demoMarkets.has(symbol)) {
+      this.#demoMarkets.set(symbol, loadDemo(`${DEMO_MARKETS_DIR}${encodeURIComponent(symbol)}.json`).catch(() => null));
+    }
+    const recorded = (await this.#demoMarkets.get(symbol))?.charts?.[range];
+    if (!recorded) throw new Error(fill(strings.stock.notRecorded, { symbol }));
+    return recorded;
+  }
+
   async saveRules(/** @type {any} */ rules) {
     if (this.demo) {
       await new Promise((done) => setTimeout(done, DEMO_BUSY_MS));
       this.rules = rules;
+      this.#rejudge();
       return rules;
     }
     this.rules = await this.#req('/api/plays/rules', { method: 'PUT', body: rules });
@@ -285,6 +315,7 @@ export class PlaysClient {
     if (this.demo) {
       await new Promise((done) => setTimeout(done, DEMO_BUSY_MS));
       this.rules = structuredClone(this.#demoRules);
+      this.#rejudge();
       return this.rules;
     }
     this.rules = await this.#req('/api/plays/rules/reset', { method: 'POST' });

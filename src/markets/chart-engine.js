@@ -74,6 +74,13 @@ const TOKENS = {
 /** @typedef {{time:number, t:number, open:number, high:number, low:number, close:number, volume:number, ext:boolean}} Bar */
 /** @typedef {{kind:'level', p:number} | {kind:'trend', a:{t:number,p:number}, b:{t:number,p:number}}} Drawing */
 
+/** Widens an autoscale range so every pinned price stays on screen. */
+function widen(/** @type {any} */ range, /** @type {number[]} */ prices) {
+  if (!range?.priceRange) return range;
+  const { minValue, maxValue } = range.priceRange;
+  return { ...range, priceRange: { minValue: Math.min(minValue, ...prices), maxValue: Math.max(maxValue, ...prices) } };
+}
+
 /** Reads a theme token, so the chart's colors come from src/styles/theme.css like everything else. */
 function token(/** @type {string} */ name) {
   return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -130,7 +137,7 @@ export class ChartEngine {
   #previousClose = 0;
   #showBaseline = false;
   #colors;
-  /** Dashed lines for levels the page computed (support, resistance), kept across rebuilds. @type {{price:number, title:string, tone:string}[]} */
+  /** Dashed lines for levels the page computed (support, resistance), kept across rebuilds. `fit` keeps one in view. @type {{price:number, title:string, tone:string, fit?:boolean}[]} */
   #marks = [];
   #events;
   #redraw = () => {};
@@ -173,8 +180,8 @@ export class ChartEngine {
     this.#chart.remove();
   }
 
-  /** Dashed lines the page computed (levels), by tone: up, down or muted. */
-  setMarks(/** @type {{price:number, title:string, tone:string}[]} */ marks) {
+  /** Dashed lines the page computed (levels), by tone: up, down or muted. A mark with `fit` widens the scale to stay in view. */
+  setMarks(/** @type {{price:number, title:string, tone:string, fit?:boolean}[]} */ marks) {
     this.#marks = marks;
     if (this.bars?.length) this.#build();
   }
@@ -302,6 +309,8 @@ export class ChartEngine {
       this.#main.createPriceLine({ price: this.#previousClose, color: c.muted, lineStyle: LineStyle.Dotted, lineWidth: 1, axisLabelVisible: true, title: '' });
     }
 
+    const pinned = this.#marks.filter((m) => m.fit && m.price > 0).map((m) => m.price);
+    if (pinned.length) this.#main.applyOptions({ autoscaleInfoProvider: (/** @type {() => any} */ base) => widen(base(), pinned) });
     for (const m of this.#marks) {
       this.#main.createPriceLine({ price: m.price, color: c[m.tone] ?? c.muted, lineStyle: LineStyle.Dashed, lineWidth: 1, axisLabelVisible: true, title: m.title });
     }
