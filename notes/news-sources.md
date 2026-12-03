@@ -1,6 +1,6 @@
 # News sources
 
-`engine/news/sources.json` went from 56 to 313 sources: 258 added, 1 dead one removed (MarketWatch Pulse).
+`engine/news/sources.json` went from 56 to 313 sources: 258 added, 1 dead one removed (MarketWatch Pulse). Six US agency sources followed on 3 December 2026 (319): see "US agencies whose notices move stocks".
 Every added source was fetched live through the real newsd fetcher and parser and returned titled, linked,
 dated items with a recent newest item (November 2026). The check is `engine/news/live_test.go`:
 
@@ -198,6 +198,40 @@ The only complete alternatives are paid (Reuters Connect, AP's licensed feed, Bl
 Added as `motley-fool` from its public article feed. It is a stock-picking subscription publisher (Stock Advisor,
 Rule Breakers): its articles are opinion and promotion as much as news. Use it as a sentiment signal and never as a
 source of fact. Its `foolwatch` feeds answer 401 (they need an API key), so only the public feed is used.
+
+## US agencies whose notices move stocks (added 3 December 2026)
+
+Why: on 2 December 2026 the NSA advised an immediate move to post-quantum cryptography and CISA published the joint
+statement with it. Security stocks gapped up at the next open. Neither agency was a source here, and no
+watchlist tag covered the sector, so the story could reach no stock. Six sources were added, each fetched live
+through the real fetcher and parser on 3 December 2026 (313 to 319 sources):
+
+| Source | What it carries | On the wire |
+|---|---|---|
+| `cisa-news` | CISA press releases and joint statements | 2.7 KB |
+| `nsa-gn` | NSA Press Room pages, through Google News (the NSA's own RSS answers with no items) | 3.8 KB |
+| `nist-news` | NIST news, where cryptography standards are announced | 9.1 KB |
+| `fda-press` | FDA approvals and announcements | 5.5 KB |
+| `president-federal-register` | Executive orders, proclamations and determinations as the Federal Register prints them | 2.8 KB |
+| `bis-federal-register` | Export control rules and Entity List additions from the Bureau of Industry and Security | 4.2 KB |
+
+- CISA dates its items with a two-digit year (`Wed, 02 Dec 26 12:00:00 +0000`); `parse.go` got that layout.
+- Google News dates an NSA page by when it indexed the page, so `nsa-gn` can run behind the NSA by minutes or more.
+- The Federal Register prints a presidential document days after it is signed. It is the dependable record, not the
+  fast one: the White House feeds are the fast one and are too heavy (below).
+- An agency notice names no company. The watchlist tags `CYBER` and `QUANTUM` and their entries in `links.json` are
+  what carry one to the stocks it can move.
+
+Tried on the same day and left out:
+- NSA `RSS.ashx` press and advisory feeds: HTTP 200 with no items.
+- White House `/news/feed/` and `/presidential-actions/feed/`: live, but 500 to 690 KB a fetch for 30 items.
+  A Google News query scoped to `/presidential-actions` returned two items.
+- CISA `cybersecurity-advisories/all.xml`: 373 KB for 30 items, nearly all routine product advisories.
+- Federal Register filtered to CISA: 200 items, unrelated documents mixed in.
+- FTC press releases: 404 again. FCC news: 403.
+- Defense Department contracts (`ContentType=400`): one item a day titled "Contracts for <date>", the awards are in
+  the body. Useful only with a parser that splits the body into one item per award.
+- CMS newsroom: titles are HTML links and dates read `Mon, 11/23/2026 - 16:33`; needs parser work.
 
 ## Dropped
 

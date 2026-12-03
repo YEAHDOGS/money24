@@ -101,6 +101,19 @@
       { "symbol": "CRWD", "relation": "direct", "sign": 1, "why": "CrowdStrike itself" },
       { "symbol": "PANW", "relation": "peer", "sign": 1, "why": "Security software rival" }
     ],
+    "CYBER": [
+      { "symbol": "CIBR", "relation": "sector", "sign": 1, "why": "Cybersecurity sector fund" },
+      { "symbol": "CRWD", "relation": "sector", "sign": 1, "why": "Endpoint security leader" },
+      { "symbol": "PANW", "relation": "sector", "sign": 1, "why": "Largest security platform" },
+      { "symbol": "ZS", "relation": "sector", "sign": 1, "why": "Cloud network security" },
+      { "symbol": "NET", "relation": "sector", "sign": 1, "why": "Carries and encrypts web traffic" },
+      { "symbol": "FTNT", "relation": "sector", "sign": 1, "why": "Firewalls and network security" }
+    ],
+    "QUANTUM": [
+      { "symbol": "IONQ", "relation": "sector", "sign": 1, "why": "Quantum computer maker" },
+      { "symbol": "RGTI", "relation": "sector", "sign": 1, "why": "Quantum computer maker" },
+      { "symbol": "QBTS", "relation": "sector", "sign": 1, "why": "Quantum computer maker" }
+    ],
     "BA": [
       { "symbol": "BA", "relation": "direct", "sign": 1, "why": "Boeing itself" },
       { "symbol": "ITA", "relation": "sector", "sign": 1, "why": "Aerospace and defense fund" }

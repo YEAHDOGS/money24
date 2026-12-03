@@ -32,6 +32,7 @@ var (
 		time.RFC1123Z, time.RFC1123, time.RFC3339, time.RFC3339Nano,
 		"Mon, 2 Jan 2006 15:04:05 -0700", "Mon, 2 Jan 2006 15:04:05 MST",
 		"Mon, 02 Jan 2006 15:04 -0700", "2 Jan 2006 15:04:05 -0700",
+		"Mon, 02 Jan 06 15:04:05 -0700", // a two-digit year, as CISA writes it
 		"2006-01-02T15:04:05-07:00", "2006-01-02 15:04:05", "20060102T150405Z",
 	}
 )

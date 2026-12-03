@@ -17,6 +17,8 @@
     { "tag": "META", "terms": ["meta platforms", "facebook", "instagram", "zuckerberg"] },
     { "tag": "MRNA", "terms": ["moderna", "mrna"] },
     { "tag": "CRWD", "terms": ["crowdstrike", "crwd"] },
+    { "tag": "CYBER", "terms": ["cybersecurity", "cyber security", "cyberattack", "cyberattacks", "ransomware", "zero-day", "encryption", "cryptography", "cryptographic", "post-quantum", "quantum-resistant", "palo alto networks", "zscaler", "fortinet", "cisa", "nsa"] },
+    { "tag": "QUANTUM", "terms": ["quantum computing", "quantum computer", "quantum computers", "quantum stocks", "post-quantum", "quantum-resistant", "quantum-safe", "quantum encryption", "quantum cryptography", "qubit", "qubits", "ionq", "rigetti", "d-wave"] },
 
     { "tag": "SPX", "terms": ["s&p 500", "wall street", "stock market", "dow jones", "nasdaq"] },
     { "tag": "FED", "terms": ["fed", "federal reserve", "fomc", "fed chair", "rate cut", "rate hike", "interest rates"] },

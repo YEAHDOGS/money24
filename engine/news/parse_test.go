@@ -153,3 +153,31 @@ func TestExcerptCap(t *testing.T) {
 		t.Errorf("short excerpt = %q", short)
 	}
 }
+
+// CISA dates its items with a two-digit year; an undated item never reaches a story.
+func TestParseTimeTwoDigitYear(t *testing.T) {
+	got := parseTime("Wed, 02 Dec 26 12:00:00 +0000")
+	if got == nil || got.Format("2006-01-02T15:04") != "2026-12-02T12:00" {
+		t.Fatalf("two-digit year = %v, want 2026-12-02T12:00", got)
+	}
+}
+
+// An agency notice names no company: the sector tags are what carry it to the stocks it can move.
+func TestAgencyNoticeTags(t *testing.T) {
+	tagger, err := LoadTagger("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := map[string]string{
+		"NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems": "CYBER QUANTUM",
+		"Joint Statement on Recent Advances in Cryptographic and Cybersecurity Capabilities":                 "CYBER",
+		"IonQ and Rigetti jump as quantum computing stocks rally":                                            "QUANTUM",
+		"A quantum leap for the retailer as holiday sales beat":                                              "",
+		"Encryptions of the heart: a poet on secrecy":                                                        "",
+	}
+	for title, want := range cases {
+		if got := strings.Join(tagger.match(title), " "); got != want {
+			t.Errorf("%q tags = %q, want %q", title, got, want)
+		}
+	}
+}
