@@ -20,7 +20,7 @@ const (
 	FADING_FACTOR     = 0.5
 	RISING_MIN        = 3 // and at least this many articles this hour
 	VALID_INDEPENDENT = 60.0
-	VALID_PRIMARY     = 25.0
+	VALID_PRIMARY     = 40.0 // the body that made the news published it: with one more outlet the story clears the finder's bar
 	VALID_KNOWN       = 15.0
 	INDEPENDENT_FULL  = 5 // independent sources that earn the whole independent share
 
@@ -30,9 +30,11 @@ const (
 	READING_EXHAUSTED = "exhausted" // the price moved and coverage is dying
 	READING_QUIET     = "quiet"
 	READING_NONE      = "none" // no linked instrument has a quote
+	// A primary source is the tell: the notice is out and the coverage has not started. For this long
+	// after it, a story holding one reads early with no crowd at all, until the volume arrives.
+	PRIMARY_FRESH     = 8 * time.Hour
 	LOUD_ATTENTION    = 35.0
 	VOLUME_UP         = 1.5
-	VOLUME_FLAT       = 1.2
 	MOVED_PCT         = 2.0
 	MARKET_ZONE       = "America/New_York"
 	SESSION_OPEN_MIN  = 9*60 + 30
@@ -40,6 +42,7 @@ const (
 	SESSION_MIN_SHARE = 0.1 // the first minutes of a session would otherwise divide by almost nothing
 	QUOTE_EQUITY      = "EQUITY"
 	QUOTE_ETF         = "ETF"
+	KIND_NEWS         = "news"
 	KIND_FILING       = "filing"
 	KIND_CENTRAL_BANK = "central_bank"
 	KIND_MACRO        = "macro"
@@ -192,7 +195,8 @@ func (r *storyReader) linksFor(storyTags []string, angle string, quotes map[stri
 			seen[l.Symbol] = true
 			l.Angle = flip(angle, l.Sign)
 			if q, ok := quotes[l.Symbol]; ok && q.Price > 0 {
-				l.Quoted, l.Price, l.MovePct, l.RelVolume = true, q.Price, roundTo(q.ChangePct, ROUND_RATIO), relVolume(q, now, zone)
+				l.Quoted, l.Price, l.RelVolume = true, q.Price, relVolume(q, now, zone)
+				l.MovePct, _ = moved(q)
 			}
 			out = append(out, l)
 		}
@@ -200,25 +204,39 @@ func (r *storyReader) linksFor(storyTags []string, angle string, quotes map[stri
 	return out
 }
 
-// reading sets coverage against the first direct instrument that has a quote and a volume.
-func reading(a Attention, links []Link) Reading {
-	for _, l := range links {
-		if l.Relation != RELATION_SELF || !l.Quoted || l.RelVolume == 0 {
+// reading sets coverage against the first direct instrument that has a quote and a volume. A story
+// with no direct instrument (an agency notice names a whole sector, not a company) is read against
+// the busiest instrument it links: the one the market itself picked.
+func reading(a Attention, links []Link, fresh bool) Reading {
+	var lead *Link
+	for i, l := range links {
+		if !l.Quoted || l.RelVolume == 0 {
 			continue
 		}
-		loud := a.Score >= LOUD_ATTENTION
-		label := READING_QUIET
-		switch {
-		case loud && l.RelVolume >= VOLUME_UP:
-			label = READING_CONFIRMED
-		case loud && a.Trend == TREND_RISING && l.RelVolume < VOLUME_FLAT:
-			label = READING_EARLY
-		case loud && a.Trend == TREND_FADING && math.Abs(l.MovePct) >= MOVED_PCT:
-			label = READING_EXHAUSTED
+		if l.Relation == RELATION_SELF {
+			lead = &links[i]
+			break
 		}
-		return Reading{Label: label, Symbol: l.Symbol}
+		if lead == nil || l.RelVolume > lead.RelVolume {
+			lead = &links[i]
+		}
 	}
-	return Reading{Label: READING_NONE}
+	if lead == nil {
+		return Reading{Label: READING_NONE}
+	}
+	loud := a.Score >= LOUD_ATTENTION
+	label := READING_QUIET
+	switch {
+	case loud && lead.RelVolume >= VOLUME_UP:
+		label = READING_CONFIRMED
+	case loud && a.Trend == TREND_RISING:
+		label = READING_EARLY
+	case loud && a.Trend == TREND_FADING && math.Abs(lead.MovePct) >= MOVED_PCT:
+		label = READING_EXHAUSTED
+	case fresh:
+		label = READING_EARLY
+	}
+	return Reading{Label: label, Symbol: lead.Symbol}
 }
 
 // read builds the story a group of articles tells, as of now.
@@ -240,7 +258,7 @@ func (r *storyReader) read(c *cluster, now time.Time, quotes map[string]market.T
 		if r.knownFeed[m.Feed] {
 			known[m.Source] = true
 		}
-		s.Validity.Primary = s.Validity.Primary || PRIMARY_KINDS[m.Kind]
+		s.Validity.Primary = s.Validity.Primary || PRIMARY_KINDS[m.Kind] || r.primary[m.Feed]
 		age := now.Sub(m.SeenAt)
 		if age <= ATTENTION_WINDOW {
 			recent[m.Source] = true
@@ -280,9 +298,10 @@ func (r *storyReader) read(c *cluster, now time.Time, quotes map[string]market.T
 	if s.Validity.Known > 0 {
 		s.Validity.Score += VALID_KNOWN
 	}
+	s.Validity.Score = math.Min(SCORE_MAX, s.Validity.Score)
 
 	s.Links = r.linksFor(s.Tags, s.Angle.Label, quotes, now, zone)
-	s.Reading = reading(s.Attention, s.Links)
+	s.Reading = reading(s.Attention, s.Links, s.Validity.Primary && now.Sub(first.SeenAt) <= PRIMARY_FRESH)
 	if s.Markets == nil {
 		s.Markets = []Bet{}
 	}

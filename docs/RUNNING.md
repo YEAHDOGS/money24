@@ -206,6 +206,27 @@ Only one machine may run the tunnel's runner at a time: stop the old one first.
 On this machine the desk is at http://127.0.0.1:8025/desk/. News settings are not changed from these
 pages; use `npm start` or the desktop app for that.
 
+### Alerts on your phone
+
+The server watches every market on its link map at every hour. When a chain of them moves past its bar
+(bitcoin down 4%, with the stocks that hold it), and when a desk finds a play from the news, it files an
+alert: the bell on every page lists them (`GET /api/alerts`).
+
+The bell only rings while a page is open. For a push that reaches a locked phone, give the server a
+Telegram bot of your own:
+
+1. In Telegram, message **@BotFather**, send `/newbot` and follow it. It gives you a token.
+2. Open your new bot and press **Start**, then message **@userinfobot** to see your numeric id.
+3. Put both in the server's `.env` and restart it:
+
+```
+M24D_TELEGRAM_BOT_TOKEN=123456:ABC...
+M24D_TELEGRAM_CHAT_ID=123456789
+```
+
+The bot only sends: the alert's title and two lines of text go to Telegram and nothing else does. Leave
+the two lines empty and nothing leaves the server.
+
 ## 8. Updating
 
 A machine installed as a server (`deploy/install.ps1` or `deploy/install.sh`) updates itself to each

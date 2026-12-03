@@ -30,10 +30,12 @@ const (
 
 var ErrNoProvider = errors.New("no AI app is signed in on this machine: sign in to Claude Code, Codex, Antigravity or OpenCode (see docs/AI.md)")
 
-// Advisor is the desk's AI apps: how each was last seen, and one question to one of them.
+// Advisor is the desk's AI apps: how each was last seen, one question to one of them, and one story to all.
 type Advisor interface {
 	Snapshot() aicli.Snapshot
 	Ask(ctx context.Context, appID string, q aicli.Question) aicli.Answer
+	// Impact puts one story to every app and decides as soon as enough of them agree on a direction and a ticker.
+	Impact(ctx context.Context, news string) aicli.ImpactRun
 }
 
 // Provider is one AI app a play can be sent to.

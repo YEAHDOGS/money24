@@ -178,6 +178,9 @@ type Tick struct {
 	AvgVolume float64 `json:"avg_volume,omitempty"`
 	Type      string  `json:"type,omitempty"`         // EQUITY, ETF, CRYPTOCURRENCY, FUTURE, INDEX, CURRENCY
 	State     string  `json:"market_state,omitempty"` // PRE, REGULAR, POST, CLOSED
+	// ExtPct is the move outside the regular session, against the last regular close: before the open
+	// while State is PRE, after the close otherwise. 0 inside the session and for what trades all day.
+	ExtPct float64 `json:"ext_pct,omitempty"`
 }
 
 // raw is Yahoo's wrapped number: {"raw": 1.5, "fmt": "1.50"}. A missing value arrives as {}.
@@ -556,6 +559,8 @@ func (c *Client) Ticks(ctx context.Context, symbols []string) ([]Tick, error) {
 				AvgVolume float64 `json:"averageDailyVolume3Month"`
 				Type      string  `json:"quoteType"`
 				State     string  `json:"marketState"`
+				PrePct    float64 `json:"preMarketChangePercent"`
+				PostPct   float64 `json:"postMarketChangePercent"`
 			} `json:"result"`
 		} `json:"quoteResponse"`
 	}
@@ -568,8 +573,16 @@ func (c *Client) Ticks(ctx context.Context, symbols []string) ([]Tick, error) {
 		if name == "" {
 			name = q.ShortName
 		}
-		out = append(out, Tick{Symbol: q.Symbol, Name: name, Price: q.Price, ChangePct: q.ChangePct, Currency: q.Currency,
-			Volume: q.Volume, AvgVolume: q.AvgVolume, Type: q.Type, State: q.State})
+		tick := Tick{Symbol: q.Symbol, Name: name, Price: q.Price, ChangePct: q.ChangePct, Currency: q.Currency,
+			Volume: q.Volume, AvgVolume: q.AvgVolume, Type: q.Type, State: q.State}
+		switch q.State {
+		case STATE_REGULAR:
+		case STATE_PRE:
+			tick.ExtPct = q.PrePct
+		default:
+			tick.ExtPct = q.PostPct
+		}
+		out = append(out, tick)
 	}
 	return out, nil
 }

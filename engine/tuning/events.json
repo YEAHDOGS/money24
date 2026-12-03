@@ -1,0 +1,270 @@
+{
+  "_about": "Tuning events: moves Money 24 should have caught and did not. Each one records what happened, the earliest public tell, what moved, why the desk was blind, and a replay: the real headlines and quotes of the hour, with what the engine has to conclude from them. `go test ./plays -run Tuning` replays every event through the live tagger, story grouping, link map, move bars and finder, so a miss that was fixed stays fixed. Prices and volumes are Yahoo's daily and half-hourly bars. Headlines are the ones Google News carried; where it gave only the day, the headline is marked approx and its minute is a placeholder inside the hour before the check. See docs/TUNING.md for how to file one.",
+  "events": [
+    {
+      "id": "2026-11-13-faa-ground-stop",
+      "date": "2026-11-13",
+      "title": "FAA grounds every US flight for four hours",
+      "what": "On Friday Nov 13 the FAA ordered a nationwide ground stop, the third ever. Airlines barely moved that day and fell through the next week.",
+      "tell": { "at": "2026-11-13", "what": "The ground stop itself, on every outlet within minutes. The owner asked a chatbot on Saturday which stocks it hits and got the airlines and the contractor, L3Harris." },
+      "window": "A whole weekend: the stocks closed Friday almost flat and fell Monday to Friday.",
+      "moved": [
+        { "symbol": "AAL", "from": 13.17, "to": 11.90, "pct": -9.6, "when": "Nov 13 close to Nov 20 close" },
+        { "symbol": "UAL", "from": 109.31, "to": 101.03, "pct": -7.6, "when": "Nov 13 close to Nov 20 close" },
+        { "symbol": "DAL", "from": 86.25, "to": 80.01, "pct": -7.2, "when": "Nov 13 close to Nov 20 close" },
+        { "symbol": "LHX", "from": 272.35, "to": 249.89, "pct": -8.2, "when": "Nov 13 close to Nov 20 close" }
+      ],
+      "paid": "AAL Nov 20 12.50 put, the play from the owner's chat. The whole market fell that week (chip fund SMH -17.8%), so not all of the drop was the ground stop.",
+      "blind": [
+        "No finder yet: on Nov 13 a play only started from a pasted link.",
+        "The airlines are sector links, and the finder only played a story's direct stock."
+      ],
+      "fixed": [
+        "The AIRLINES tag carries FAA and ground stop headlines to JETS, DAL, UAL and AAL.",
+        "The finder plays a story through its linked stocks when it names no company directly (Dec 3)."
+      ],
+      "open": [
+        "The contractor behind the outage (L3Harris) is on no map: only an AI read names a company a headline does not.",
+        "A play opened Friday would have sat flat over the weekend: the finder has no rule for holding into a Monday."
+      ],
+      "headlines": [
+        { "at": "2026-11-13T19:32:00Z", "approx": true, "source": "FLYING Magazine", "title": "FAA Orders National Ground Stop - FLYING Magazine" },
+        { "at": "2026-11-13T19:36:00Z", "approx": true, "source": "WIRED", "title": "FAA Grounds All US Flights Until Further Notice - WIRED" },
+        { "at": "2026-11-13T19:41:00Z", "approx": true, "source": "Washington Examiner", "title": "FAA imposes nationwide ground stop on all flights - Washington Examiner" },
+        { "at": "2026-11-13T19:47:00Z", "approx": true, "source": "PYOK", "title": "FAA Announces Ground Stop For All Aircraft Across the Entire United States - PYOK" },
+        { "at": "2026-11-13T19:55:00Z", "approx": true, "source": "TWZ", "title": "FAA Orders Ground Stop For All Flights Across The U.S. (Updated) - TWZ" },
+        { "at": "2026-11-13T20:08:00Z", "approx": true, "source": "Yahoo Finance", "title": "FAA lifts ground stop flights, airline stocks fall - Yahoo Finance" },
+        { "at": "2026-11-13T20:12:00Z", "approx": true, "source": "Newsweek", "title": "FAA Lifts Rare National Ground Stop as Thousands of Flights Canceled, Delayed - Newsweek" },
+        { "at": "2026-11-13T20:16:00Z", "approx": true, "source": "Axios", "title": "FAA ends hours-long nationwide ground stop - Axios" },
+        { "at": "2026-11-13T20:21:00Z", "approx": true, "source": "Fox Business", "title": "Nationwide FAA ground stop lifted but cancellations, significant delays to continue: transportation secretary - Fox Business" }
+      ],
+      "checks": [
+        {
+          "at": "2026-11-13T20:30:00Z",
+          "note": "The afternoon of the ground stop, with the day's closing figures.",
+          "quotes": [
+            { "symbol": "AAL", "price": 13.17, "change_pct": -1.05, "volume": 55538600, "avg_volume": 64068070, "type": "EQUITY", "market_state": "POST" },
+            { "symbol": "DAL", "price": 86.25, "change_pct": -0.35, "volume": 5316000, "avg_volume": 6601560, "type": "EQUITY", "market_state": "POST" },
+            { "symbol": "UAL", "price": 109.31, "change_pct": -1.74, "volume": 5657100, "avg_volume": 4710288, "type": "EQUITY", "market_state": "POST" },
+            { "symbol": "JETS", "price": 28.84, "change_pct": -0.69, "volume": 2879000, "avg_volume": 3808640, "type": "ETF", "market_state": "POST" }
+          ],
+          "expect": {
+            "tags": ["AIRLINES"],
+            "ai_answer": { "direction": "down", "tickers": ["DAL", "UAL", "AAL", "LHX"] },
+            "pick": { "symbols": ["DAL", "UAL", "AAL"], "right": "put" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "2026-11-23-nvda-huang-reinstated",
+      "date": "2026-11-23",
+      "title": "Nvidia's board reinstates Jensen Huang",
+      "what": "After a week of investors, allies and the White House pushing for his return, the board reversed itself over the weekend. NVDA closed Friday Nov 20 at 125.53 and Monday Nov 23 at 165.05.",
+      "tell": { "at": "2026-11-14", "what": "CNBC: two major investors urge the board to consider his return. Reuters and the FT followed on Nov 15, the President backed it on Nov 16, and the board kept saying no until it said yes." },
+      "window": "Nine days of an open question in public, then a gap: the answer came with the market closed.",
+      "moved": [
+        { "symbol": "NVDA", "from": 125.53, "to": 165.05, "pct": 31.5, "when": "Nov 20 close to Nov 23 close" },
+        { "symbol": "SMH", "from": 400.06, "to": 460.18, "pct": 15.0, "when": "Nov 20 close to Nov 23 close" },
+        { "symbol": "TSM", "from": 318.71, "to": 363.60, "pct": 14.1, "when": "Nov 20 close to Nov 23 close" }
+      ],
+      "paid": "Calls bought by Friday's close: the owner's screenshot shows NVDA calls up about 19,000% on Monday.",
+      "blind": [
+        "The headlines took both sides for a week (investors push, board refuses), so the story's angle read mixed and the finder skips a mixed story.",
+        "The stock was falling hard into the decision (-14% on Nov 20), so a bullish story was moving against its own angle.",
+        "Nothing on the desk knows what an open question is: a named decision that has not been made, with a date or a deadline."
+      ],
+      "fixed": [
+        "A story whose direction the word count cannot settle is now put to the AI apps, and two agreeing decide it."
+      ],
+      "open": [
+        "Open questions: find stories where a decision is pending, and plan the cheap out-of-the-money contract that pays if it lands (the Penny Penguin play). The lotto and time-left rules block that contract today.",
+        "A prediction market usually prices such a question: read its odds as the probability instead of guessing."
+      ],
+      "headlines": [
+        { "at": "2026-11-17T14:05:00Z", "approx": true, "source": "Reuters", "title": "Nvidia rules out Huang comeback as campaign for his return grows - Reuters" },
+        { "at": "2026-11-17T14:20:00Z", "approx": true, "source": "BBC", "title": "Jensen Huang says he would be 'honoured' to return as Nvidia CEO if board asked him - BBC" },
+        { "at": "2026-11-17T14:40:00Z", "approx": true, "source": "AP News", "title": "Nvidia rejects Jensen Huang's offer to return as CEO despite pressure from Silicon Valley - AP News" },
+        { "at": "2026-11-17T15:05:00Z", "approx": true, "source": "WSJ", "title": "Jensen Huang Breaks Silence, Signals Willingness to Return as Nvidia CEO - WSJ" },
+        { "at": "2026-11-17T15:20:00Z", "approx": true, "source": "NPR", "title": "Nvidia board says it does not intend to reinstate Jensen Huang as CEO - NPR" },
+        { "at": "2026-11-17T15:40:00Z", "approx": true, "source": "Forbes", "title": "Jensen Huang Wants to Return As Nvidia CEO—But Board May Not Let Him - Forbes" }
+      ],
+      "checks": [
+        {
+          "at": "2026-11-17T16:00:00Z",
+          "note": "Tuesday Nov 17, mid-campaign, with the day's closing figures. The question is open and the desk cannot say which way it lands.",
+          "quotes": [
+            { "symbol": "NVDA", "price": 155.46, "change_pct": -0.44, "type": "EQUITY", "market_state": "POST" }
+          ],
+          "expect": { "tags": ["NVDA"], "still_open": "No pick is asserted: the finder has no way to play an undecided question yet." }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-02-nsa-post-quantum",
+      "date": "2026-12-02",
+      "title": "NSA tells everyone to move to post-quantum encryption now",
+      "what": "At 9:34 AM New York on Wednesday Dec 2 the NSA published an advisory and a joint statement with CISA and the National Cyber Director. Security stocks closed that day up 2 to 3% and gapped 13 to 15% the next morning.",
+      "tell": { "at": "2026-12-02T14:34:00Z", "what": "The NSA's own press page. CNBC did not run it until 3:37 PM, and the crowd arrived overnight. A rumor that an AI lab had cracked RSA-2048 had been on X since Nov 28." },
+      "window": "Six and a half hours of open market between the notice and the close, with the stocks barely moving.",
+      "moved": [
+        { "symbol": "CRWD", "from": 239.25, "to": 274.01, "pct": 14.5, "when": "Dec 2 close to Dec 3 close" },
+        { "symbol": "PANW", "from": 404.58, "to": 464.42, "pct": 14.8, "when": "Dec 2 close to Dec 3 close" },
+        { "symbol": "ZS", "from": 264.94, "to": 304.96, "pct": 15.1, "when": "Dec 2 close to Dec 3 close" },
+        { "symbol": "IONQ", "from": 28.79, "to": 34.71, "pct": 20.6, "when": "Dec 2 close to Dec 3 close" }
+      ],
+      "paid": "CRWD 272.50 call expiring Dec 4: a few cents on Dec 2 at 2:10 PM, 8.20 on Dec 3 (the owner's screenshots).",
+      "blind": [
+        "Neither agency was a news source.",
+        "No tag covered the security sector, so a notice that names no company reached no stock.",
+        "The finder waits for a loud story with three headlines on one side. A primary notice is quiet and takes no side: four neutral headlines all afternoon.",
+        "The finder only played a story's direct stock, and a sector notice has none.",
+        "X is not read as news.",
+        "The play that paid breaks the lotto and time-left rules: two days to expiry, a few cents, 14% out of the money."
+      ],
+      "fixed": [
+        "CISA, the NSA press room, NIST, the FDA, presidential documents and export controls are sources, and the CYBER and QUANTUM tags tie a notice to the stocks (Dec 3).",
+        "An agency's own feed counts as a primary source: for eight hours a story holding one reads early without waiting for a crowd, and clears a lower attention bar (Dec 3).",
+        "A story with no direct stock is played through its linked stocks, and when the headlines take no side the AI apps are asked which way (Dec 3).",
+        "A chain of linked stocks past its bar raises a move alert at any hour (Dec 3)."
+      ],
+      "open": [
+        "The Penny Penguin contract itself: a desk for cheap, short-dated, far out-of-the-money options, sized as a ticket that can go to zero.",
+        "X as a source: the RSA rumor ran there four days before the notice."
+      ],
+      "headlines": [
+        { "at": "2026-12-02T14:34:00Z", "feed": "nsa-gn", "source": "National Security Agency", "title": "Joint Statement from ONCD, NSA, and CISA on Recent Advances in Cryptographic and Cybersecurity Capabilities - National Security Agency (NSA) (.gov)" },
+        { "at": "2026-12-02T14:34:00Z", "feed": "nsa-gn", "source": "National Security Agency", "title": "NSA Advises Immediate Transition to Post-Quantum Cryptography to Protect National Security Systems - National Security Agency (NSA) (.gov)" },
+        { "at": "2026-12-02T17:10:00Z", "source": "The Quantum Insider", "title": "NSA Urges National Security Systems to Accelerate Post-Quantum Cryptography Migration - The Quantum Insider" },
+        { "at": "2026-12-02T20:37:00Z", "source": "CNBC", "title": "NSA urges faster encryption upgrades as AI discovery raises security risks - CNBC" },
+        { "at": "2026-12-02T21:00:00Z", "source": "Scientific American", "title": "The NSA wants everyone handling vital data to get ready for a postquantum encryption world - Scientific American" },
+        { "at": "2026-12-02T21:59:00Z", "source": "The Register", "title": "NSA pushes post-quantum cryptography, but quantum computers not the cause - The Register" },
+        { "at": "2026-12-03T01:51:00Z", "source": "SiliconANGLE", "title": "NSA urges faster post-quantum cryptography rollouts amid AI advances - SiliconANGLE" },
+        { "at": "2026-12-03T03:00:00Z", "source": "Fortune", "title": "Days after Anthropic's cryptography breakthrough, NSA calls for speeding up quantum-safe upgrades - Fortune" },
+        { "at": "2026-12-03T07:03:00Z", "source": "The Hacker News", "title": "NSA Urges Immediate Post-Quantum Migration After Undisclosed AI Cryptography Discoveries - The Hacker News" },
+        { "at": "2026-12-03T07:43:00Z", "source": "Fox Business", "title": "Major tech companies urge immediate action following alarming NSA advisory - Fox Business" },
+        { "at": "2026-12-03T08:01:00Z", "source": "Al Jazeera", "title": "Tech giants urge shift to post-quantum encryption after US gov't warning - Al Jazeera" },
+        { "at": "2026-12-03T08:19:00Z", "source": "Technology Org", "title": "NSA Says AI Discoveries Threaten Encryption, Urges Faster Post-Quantum Shift - Technology Org" },
+        { "at": "2026-12-03T09:00:00Z", "source": "Infosecurity Magazine", "title": "NSA Calls for \"Immediate\" Transition to Post-Quantum Cryptography - Infosecurity Magazine" },
+        { "at": "2026-12-03T09:44:00Z", "source": "Digital Trends", "title": "Big Tech joins the NSA in pushing post-quantum encryption after AI math breakthroughs - Digital Trends" },
+        { "at": "2026-12-03T10:00:00Z", "source": "CNBC", "title": "'Do not ignore this': Tech giants urge post-quantum encryption after NSA cybersecurity warning - CNBC" }
+      ],
+      "checks": [
+        {
+          "at": "2026-12-02T17:15:00Z",
+          "note": "12:15 PM New York on the day of the notice: three headlines, two of them the NSA's own. Quotes are that day's closing figures.",
+          "quotes": [
+            { "symbol": "CRWD", "price": 239.25, "change_pct": 2.7, "volume": 11029700, "avg_volume": 10677059, "type": "EQUITY", "market_state": "POST" },
+            { "symbol": "PANW", "price": 404.58, "change_pct": 1.76, "volume": 5731500, "avg_volume": 6819968, "type": "EQUITY", "market_state": "POST" },
+            { "symbol": "ZS", "price": 264.94, "change_pct": 2.73, "volume": 3308600, "avg_volume": 3454899, "type": "EQUITY", "market_state": "POST" },
+            { "symbol": "NET", "price": 329.98, "change_pct": -0.76, "volume": 2671400, "avg_volume": 3608961, "type": "EQUITY", "market_state": "POST" },
+            { "symbol": "FTNT", "price": 147.84, "change_pct": 1.61, "volume": 4572200, "avg_volume": 4871707, "type": "EQUITY", "market_state": "POST" },
+            { "symbol": "CIBR", "price": 102.22, "change_pct": 0.9, "volume": 3030900, "avg_volume": 2266412, "type": "ETF", "market_state": "POST" },
+            { "symbol": "IONQ", "price": 28.79, "change_pct": 3.23, "volume": 20441000, "avg_volume": 24352274, "type": "EQUITY", "market_state": "POST" }
+          ],
+          "expect": {
+            "tags": ["CYBER", "QUANTUM"],
+            "primary": true,
+            "reading": "early",
+            "ai_answer": { "direction": "up", "tickers": ["CRWD", "PANW", "ZS", "IONQ"] },
+            "pick": { "symbols": ["CRWD", "PANW", "ZS"], "right": "call" }
+          }
+        },
+        {
+          "at": "2026-12-03T14:50:00Z",
+          "note": "9:50 AM New York the next morning: the gap is in, with the first half hour's price and volume.",
+          "quotes": [
+            { "symbol": "CRWD", "price": 270.77, "change_pct": 13.17, "volume": 6413930, "avg_volume": 10677059, "type": "EQUITY", "market_state": "REGULAR" },
+            { "symbol": "PANW", "price": 464.98, "change_pct": 14.93, "volume": 4907744, "avg_volume": 6819968, "type": "EQUITY", "market_state": "REGULAR" },
+            { "symbol": "ZS", "price": 300.62, "change_pct": 13.47, "volume": 1943044, "avg_volume": 3454899, "type": "EQUITY", "market_state": "REGULAR" }
+          ],
+          "expect": { "tags": ["CYBER"], "move": { "tag": "CYBER", "legs": ["CRWD", "PANW", "ZS"] } }
+        }
+      ]
+    },
+    {
+      "id": "2026-12-03-bitcoin-quantum-selloff",
+      "date": "2026-12-03",
+      "title": "Bitcoin sinks 12% overnight and takes MSTR down 15%",
+      "what": "The same encryption scare that lifted security stocks hit bitcoin, whose signatures are what a code-breaking machine would break. It started sinking at midnight New York on Thursday Dec 3. MSTR printed 74 at the 4 AM pre-market, against a close of 83.97, and opened the session at 71.",
+      "tell": { "at": "2026-12-03T05:00:00Z", "what": "Bitcoin's own price: down 3.6% by 1 AM New York, 4.8% by 3 AM and 10% by 5 AM, on four times its usual volume. On Nov 29 outlets were already asking what a cracked RSA-2048 would do to bitcoin." },
+      "window": "Two hours between bitcoin passing 4% down and MSTR's first pre-market print. By the 9:30 open the move was spent: MSTR opened at 71 and closed at 71.",
+      "moved": [
+        { "symbol": "BTC-USD", "from": 58867.99, "to": 52114.96, "pct": -11.5, "when": "Dec 2 close to Dec 3 close" },
+        { "symbol": "MSTR", "from": 83.97, "to": 70.99, "pct": -15.5, "when": "Dec 2 close to Dec 3 close" },
+        { "symbol": "IBIT", "from": 33.72, "to": 29.48, "pct": -12.6, "when": "Dec 2 close to Dec 3 close" },
+        { "symbol": "COIN", "from": 108.10, "to": 97.11, "pct": -10.2, "when": "Dec 2 close to Dec 3 close" }
+      ],
+      "paid": "Nothing bought at the open: puts taken at 9:45 AM sat on a stock that ended where it opened. The money was in being short before 4 AM, or in puts held from Dec 2, when the notice that caused it was already out.",
+      "blind": [
+        "Nothing watches prices outside the stock session, and nothing pushes an alert to a phone.",
+        "The server's news desk had the story at 12:48 AM New York and read it confirmed, with MSTR linked and falling on four times its volume. But a bitcoin story is read against BTC-USD, which has no listed options here, so the finder stopped there and never reached MSTR, IBIT or COIN.",
+        "The link from an encryption scare to bitcoin was on no map."
+      ],
+      "fixed": [
+        "The move board (newsd /api/moves) reads every linked instrument around the clock; a chain past its bar raises an alert, and m24d pushes it to Telegram when a bot is set (Dec 3).",
+        "The finder carries a story to the linked stock moving furthest its way: a bearish bitcoin story now plays MSTR puts (Dec 3).",
+        "The QUANTUM tag links bitcoin and MSTR, against the story (Dec 3)."
+      ],
+      "open": [
+        "The alert arrives at 3 AM and options are shut until 9:30: an overnight play needs the stock itself on a broker with a 24-hour session.",
+        "One cause, two legs: the desk still treats the security rally and the bitcoin drop as two stories. An AI read of the Dec 2 notice should have named bitcoin as the short side the day before."
+      ],
+      "headlines": [
+        { "at": "2026-12-03T07:00:00Z", "source": "CoinDesk", "title": "BTC news: Below $57,000 as 50-basis-point Fed rate hike talk returns - CoinDesk" },
+        { "at": "2026-12-03T08:14:00Z", "source": "Yahoo Finance", "title": "Bitcoin Falls Below $56,000 as Crypto Remains Under Pressure - Yahoo Finance" },
+        { "at": "2026-12-03T08:30:00Z", "source": "Anadolu Ajansı", "title": "Bitcoin falls more than 6% as quantum security concerns weigh on crypto - Anadolu Ajansı" },
+        { "at": "2026-12-03T09:05:00Z", "source": "CryptoPotato", "title": "Bitcoin Plunges Below $56K, but the Bigger Problem Is Elsewhere - CryptoPotato" },
+        { "at": "2026-12-03T10:03:00Z", "source": "The Defiant", "title": "Bitcoin Falls Below $53,000, Outpacing Ether's Drop - The Defiant" },
+        { "at": "2026-12-03T10:05:00Z", "source": "Breakingthenews.net", "title": "Bitcoin plunges 10% to lowest since August 2024 - Breakingthenews.net" },
+        { "at": "2026-12-03T10:18:00Z", "source": "Crypto Briefing", "title": "Bitcoin plunges over 11% as tech giants urge post-quantum cryptography - Crypto Briefing" },
+        { "at": "2026-12-03T10:19:00Z", "source": "CNBC", "title": "Bitcoin drops 13% as quantum security worries grow - CNBC" },
+        { "at": "2026-12-03T10:55:00Z", "source": "Mashable", "title": "Bitcoin plunges more than 10% on AI cryptography fears - Mashable" },
+        { "at": "2026-12-03T11:14:00Z", "source": "Yahoo Finance", "title": "Bitcoin slumps over 10% on US encryption alert - Yahoo Finance" },
+        { "at": "2026-12-03T11:20:00Z", "source": "TRT World", "title": "Bitcoin plunges 12 percent to lowest level since September 2024 - TRT World" },
+        { "at": "2026-12-03T11:38:00Z", "source": "Euronews.com", "title": "Bitcoin sinks to two-year low after NSA warning on AI and cryptography - Euronews.com" },
+        { "at": "2026-12-03T12:58:00Z", "source": "Coinpedia", "title": "MSTR Stock Crashes 16% as Bitcoin Plunge Exposes Strategy - Coinpedia" },
+        { "at": "2026-12-03T12:59:00Z", "source": "Bitcoin Magazine", "title": "Strategy Stock (MSTR) Plunges 18% to Lowest Since Early 2024 as Bitcoin Crashes - Bitcoin Magazine" },
+        { "at": "2026-12-03T13:00:00Z", "source": "Semafor", "title": "Bitcoin plunges after encryption warnings - Semafor" },
+        { "at": "2026-12-03T13:07:00Z", "source": "The Telegraph", "title": "Bitcoin suffers worst sell-off in four years after AI security warning - The Telegraph" },
+        { "at": "2026-12-03T13:27:00Z", "source": "CNBC", "title": "Crypto plunges on security fears: VanEck's Matthew Sigel on encryption risks - CNBC" },
+        { "at": "2026-12-03T14:13:00Z", "source": "The Defiant", "title": "Bitcoin Falls Below $51,000 on Coinbase, Lowest Since August 2024 - The Defiant" },
+        { "at": "2026-12-03T14:14:00Z", "source": "Business Insider", "title": "Bitcoin crashes on warnings of AI threatening encryption - Business Insider" },
+        { "at": "2026-12-03T14:16:00Z", "source": "The New York Times", "title": "Bitcoin Plunges on Fears of A.I. Attacks on Foundations of Encryption - The New York Times" },
+        { "at": "2026-12-03T14:21:00Z", "source": "SNJ Today", "title": "Bitcoin Plunges 13% to a Two-Year Low After NSA and Big Tech Warn About Encryption - SNJ Today" },
+        { "at": "2026-12-03T14:33:00Z", "source": "Investing.com", "title": "Bitcoin Plunges 14.5% Intraday as Quantum Threat Intensifies Pressure on - Investing.com" },
+        { "at": "2026-12-03T14:47:00Z", "source": "Share Talk", "title": "Bitcoin Plunges 13.7% to $51,085 in Biggest Daily Fall Since 2022 - Share Talk" },
+        { "at": "2026-12-03T14:49:00Z", "source": "The Block", "title": "Strategy, Coinbase shares plunge as bitcoin hits realized price for first time since 2023 - The Block" }
+      ],
+      "checks": [
+        {
+          "at": "2026-12-03T08:05:00Z",
+          "note": "3:05 AM New York: bitcoin is 4.8% under its last daily close and the stocks are shut. Their figures are Wednesday's close.",
+          "quotes": [
+            { "symbol": "BTC-USD", "price": 56053.15, "change_pct": -4.78, "type": "CRYPTOCURRENCY", "market_state": "REGULAR" },
+            { "symbol": "MSTR", "price": 83.97, "change_pct": -1.66, "ext_pct": -1.93, "volume": 13429500, "avg_volume": 22579621, "type": "EQUITY", "market_state": "CLOSED" },
+            { "symbol": "IBIT", "price": 33.72, "change_pct": -1.37, "volume": 28300500, "avg_volume": 50809675, "type": "ETF", "market_state": "CLOSED" },
+            { "symbol": "COIN", "price": 108.10, "change_pct": -1.36, "volume": 6275300, "avg_volume": 9178678, "type": "EQUITY", "market_state": "CLOSED" }
+          ],
+          "expect": { "move": { "tag": "BTC", "lead": "BTC-USD", "legs": ["MSTR", "IBIT", "COIN"] } }
+        },
+        {
+          "at": "2026-12-03T14:50:00Z",
+          "note": "9:50 AM New York: the first half hour's price and volume.",
+          "quotes": [
+            { "symbol": "BTC-USD", "price": 52729.46, "change_pct": -10.43, "volume": 75000000000, "avg_volume": 30633185172, "type": "CRYPTOCURRENCY", "market_state": "REGULAR" },
+            { "symbol": "MSTR", "price": 71.08, "change_pct": -15.35, "volume": 32417792, "avg_volume": 22579621, "type": "EQUITY", "market_state": "REGULAR" },
+            { "symbol": "IBIT", "price": 29.79, "change_pct": -11.65, "volume": 107204350, "avg_volume": 50809675, "type": "ETF", "market_state": "REGULAR" },
+            { "symbol": "COIN", "price": 98.15, "change_pct": -9.2, "volume": 8299548, "avg_volume": 9178678, "type": "EQUITY", "market_state": "REGULAR" }
+          ],
+          "expect": {
+            "tags": ["BTC"],
+            "reading": "confirmed",
+            "move": { "tag": "BTC", "legs": ["MSTR", "IBIT", "COIN"] },
+            "pick": { "symbols": ["MSTR"], "right": "put" }
+          }
+        }
+      ]
+    }
+  ]
+}

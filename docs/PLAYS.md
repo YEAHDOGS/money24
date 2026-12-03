@@ -124,6 +124,17 @@ Rules for the AI layer:
    the story's id, and show a Found chip on the board. The finder pauses for the day once the
    plays closed that day have lost $150. Settings are on the Rules tab; its last pass, with what it
    decided about each loud story and why, is at `GET /api/plays/finder` (not on a page yet).
+   Since Dec 3, 2026 (the tuning events, docs/TUNING.md) it also:
+   - **plays through the link map** (`through_links`): a story with no direct stock that has options
+     (a sector notice, or bitcoin) is played on the linked stock moving furthest among those trading
+     above their pace. A bearish bitcoin story becomes MSTR puts.
+   - **treats a primary source as early** (`primary_attention`): a story holding an agency's own notice
+     reads `early` for eight hours and clears an attention bar of 20 instead of 50.
+   - **asks the AI apps** (`ai_read`, `engine/plays/finder_read.go`): when a story clears every bar but
+     its headlines take no side, or the stock is moving against them, the story's headlines go to every
+     signed-in app at once. Two must agree on a direction and a ticker. The answer only chooses among
+     the stocks the link map already ties to the story, never against the price, and is filed on the
+     play as unverified AI evidence. 40 stories a day at most, one a pass, each answer kept three hours.
 7. **The flow desk** (built Nov 21, 2026, `engine/plays/flow.go`; no model in it): every five minutes of
    the stock session (after a 15-minute wait at the open, stopping 15 minutes before the close) it reads
    the option chains of the most traded names (SPY, QQQ, IWM, NVDA, TSLA, AAPL, AMD, META, AMZN, MSFT,
@@ -137,8 +148,14 @@ Rules for the AI layer:
    reads each new play; the read changes nothing. Its last pass is at `GET /api/plays/flow` and on Home.
    Option volume has no free history, so this desk cannot be replayed: it is proven or not by its own
    record, and its trades can be hedges it is following rather than bets.
-8. **Where AI goes next** (not built): a model reading each loud story once to replace the word-count
-   angle, and a scan of the catalyst calendar for scheduled events (a launch date, an earnings day)
+8. **Alerts** (built Dec 3, 2026, `engine/plays/alerts.go`; no model in it): every two minutes, at every
+   hour, m24d reads newsd's move board (`GET /api/moves`): each watchlist tag whose instruments are past
+   their bar (a stock or a future 5%, a coin or a fund 4%, a currency 1.5%, counted from the last regular
+   close, so a pre-market gap counts). A chain of two or more instruments raises an alert once a day each
+   way, and again when its lead has gone twice as far. Every play the finder opens or drafts raises one
+   too. Alerts are served at `GET /api/alerts`, shown by the bell, and pushed to Telegram when a bot is
+   set (docs/RUNNING.md).
+9. **Where AI goes next** (not built): a scan of the catalyst calendar for scheduled events (a launch date, an earnings day)
    so a play can be opened before the coverage starts (the "middle agent" in
    notes/catalyst-and-filings.md). Both stay desk first and are scored like any source.
 

@@ -36,6 +36,7 @@ SQLite, and streams new items live over Server-Sent Events. The same binary runs
 | `GET /api/stories?limit=&category=&tag=&country=&q=&tradable=1&lang=` | the stories board: loudest first, with category counts and unexplained movers. English stories only unless `lang` names another language or `all` |
 | `GET /api/stories/map?lang=` | coverage per country, counted two ways: where it is broadcast from, and what it is about. English stories unless `lang` says otherwise |
 | `GET /api/stories/{id}` | one story with its articles (English first, each with its `lang`) and its recorded numbers |
+| `GET /api/moves` | the move board: every watchlist tag whose instruments are past their bar right now, each with its lead, its legs and the story that explains it |
 | `GET /api/network?since=` | network meter snapshot (live counters plus this month's ledger) |
 | `GET /api/settings` · `PUT /api/settings` `{"poll_every_ms": n}` | the global poll interval |
 | `GET /healthz` | `ok` |
@@ -87,9 +88,10 @@ involved: every number on the Stories page can be traced to the rule file or the
 | **Links** | A fixed, hand-written map from watchlist tag to instruments, each with a relation and a sign (`-1` moves against the story). | `news/links.json` |
 | **Places** | Where the outlet publishes from (the source's `country`, or the name GDELT sends) and the countries the headline names. | `news/countries.json`, built by `scripts/build-world.js` |
 | **Attention** | 0 to 100 from the outlets that covered it in the last six hours and the articles in the last hour. Rising, steady or fading compares this hour with the one before. | `news/story_read.go` |
-| **Validity** | 0 to 100: independent outlets (the same wire copy counts once), a primary source in the story, an outlet from our own list. | `news/story_read.go` |
+| **Validity** | 0 to 100: independent outlets (the same wire copy counts once), a primary source in the story (a filing, a central bank or macro release, or a source marked `"primary": true`: an agency's own feed), an outlet from our own list. | `news/story_read.go` |
 | **Volume** | One batch of quotes every five minutes for every linked instrument (Yahoo, through `engine/market`): the day's move and volume against the three-month average pace. | `news/story_service.go` |
-| **Reading** | Coverage against volume for the first direct instrument: `early` (coverage rising, volume not yet), `confirmed` (both up), `exhausted` (moved and fading), `quiet`. | `news/story_read.go` |
+| **Reading** | Coverage against volume for the first direct instrument, or the busiest linked one when the story names none: `early` (coverage rising, volume not yet; or a primary source in its first eight hours), `confirmed` (both up), `exhausted` (moved and fading), `quiet`. | `news/story_read.go` |
+| **Moves** | Price leading the news: every linked instrument against its bar (stock and future 5%, coin and fund 4%, currency 1.5%) from the last regular close, at every hour. A tag with a leg past its bar is a move; m24d turns chains into alerts. | `news/moves.go` |
 | **Prediction markets** | Polymarket questions that share words with the story. The loudest tradable stories are also looked up by name, twice a pass at most. | `news/story_bets.go` |
 | **Record** | Every ten minutes each story's numbers are written to `story_metrics` and kept 30 days, so whether coverage led volume can be measured later. | `migrations/20261118_001_stories.sql` |
 

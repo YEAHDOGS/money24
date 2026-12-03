@@ -1,10 +1,10 @@
 <script>
   /**
-   * The Pit: a bell in the header that counts, and a panel that lists, every new play and every change
-   * of phase on the desk, newest first. The watcher is ./pit.svelte.js. Opening the panel reads them.
+   * The Pit: a bell in the header that counts, and a panel that lists, every new play, every change of
+   * phase and every move alert on the desk, newest first. The watcher is ./pit.svelte.js. Opening the panel reads them.
    */
   import strings from './pit.json';
-  import { pit, describe } from './pit.svelte.js';
+  import { pit, describe, linkOf } from './pit.svelte.js';
   import { demoFirst } from './demo.js';
   import HeaderPopover from './HeaderPopover.svelte';
   import Bell from '@lucide/svelte/icons/bell';
@@ -37,10 +37,10 @@
       {#each pit.events.slice(0, SHOWN) as e (e.id + e.at)}
         <li class="border-b border-line px-3 py-2 last:border-b-0 tv:px-5 tv:py-3">
           <p class="flex items-baseline justify-between gap-2 text-xs tv:text-base">
-            <a href="plays.html?play={encodeURIComponent(e.play)}" class="truncate font-semibold text-white hover:underline focus-visible:underline focus-visible:outline-none">{e.title}</a>
+            <a href={linkOf(e)} class="truncate font-semibold text-white hover:underline focus-visible:underline focus-visible:outline-none">{e.title}</a>
             <time class="shrink-0 font-mono text-[0.65rem] text-muted tabular-nums" datetime={new Date(e.at).toISOString()}>{new Date(e.at).toLocaleTimeString([], TIME_FORMAT)}</time>
           </p>
-          <p class="mt-0.5 text-xs text-white/70 tv:text-sm">{describe(e)}</p>
+          <p class="mt-0.5 text-xs whitespace-pre-line text-white/70 tv:text-sm">{describe(e)}</p>
         </li>
       {/each}
     </ul>

@@ -503,7 +503,7 @@ func main() {
 	playService := &plays.Service{Store: playStore, HTTP: http.DefaultClient, MayWrite: mayLoad, AI: aiDesk,
 		Resolver: plays.Resolver{HTTP: http.DefaultClient, Market: prices},
 		Paper:    func(sig signals.Signal, plan signals.Plan) (int64, error) { return runner.Adopt(sig, plan, time.Now()) },
-		Lines:    journal.Lines, NewsURL: newsURL,
+		Lines:    journal.Lines, NewsURL: newsURL, Notify: plays.TelegramFromEnv(http.DefaultClient),
 		Funds: func(now time.Time) plays.Funds {
 			account := runner.Account(now)
 			return plays.Funds{EquityUSD: account.EquityUSD, BuyingPowerUSD: account.BuyingPowerUSD}
@@ -514,6 +514,9 @@ func main() {
 	}
 	// The finder opens plays on its own from the stories newsd groups; the rulebook can turn it off.
 	go playService.RunFinder(ctx)
+	// The alert watch reads newsd's move board at every hour: a chain of linked instruments past its bar
+	// is filed for the bell and pushed to the phone when a Telegram bot is set.
+	go playService.RunAlerts(ctx)
 	// The crypto desk does the same for coins from their own candles, around the clock.
 	go playService.RunCrypto(ctx)
 	// The flow desk follows the most premium traded in the most traded options, through the stock session.

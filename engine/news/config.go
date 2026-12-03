@@ -32,6 +32,7 @@ type Source struct {
 	Country     string        `json:"country,omitempty"` // where a single outlet publishes from: a country id from countries.json
 	Lang        string        `json:"lang,omitempty"`    // the language it publishes in, when not English; Google News feeds say it in hl
 	Bundle      bool          `json:"bundle,omitempty"`  // the feed carries many outlets: each item names its own and lists related coverage
+	Primary     bool          `json:"primary,omitempty"` // the body that makes the news publishes here itself: an agency's own notices
 	MinEveryRaw string        `json:"min_every,omitempty"`
 	MinEvery    time.Duration `json:"-"`
 }

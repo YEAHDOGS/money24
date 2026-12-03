@@ -15,6 +15,8 @@ type fakeAdvisor struct {
 	mu     sync.Mutex
 	asked  map[string]aicli.Question
 	answer string
+	impact *aicli.Impact // what two agreeing apps say about a story; nil: they did not agree
+	news   string        // the last story put to them
 }
 
 func (f *fakeAdvisor) Snapshot() aicli.Snapshot {
@@ -23,6 +25,12 @@ func (f *fakeAdvisor) Snapshot() aicli.Snapshot {
 		{App: aicli.App{ID: aicli.APP_GEMINI, Name: "Gemini"}, Installed: true, State: aicli.STATE_OK},
 		{App: aicli.App{ID: aicli.APP_CODEX, Name: "ChatGPT", Web: true}, Installed: true, State: aicli.STATE_SIGN_IN},
 	}}
+}
+
+// Impact answers with the consensus the test set, as two agreeing apps would.
+func (f *fakeAdvisor) Impact(_ context.Context, news string) aicli.ImpactRun {
+	f.news = news
+	return aicli.ImpactRun{News: news, Agreed: f.impact != nil, Consensus: f.impact}
 }
 
 func (f *fakeAdvisor) Ask(_ context.Context, appID string, q aicli.Question) aicli.Answer {

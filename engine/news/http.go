@@ -65,6 +65,7 @@ func (s *Service) Handler(opts HTTPOptions) http.Handler {
 	mux.HandleFunc("GET "+ARCHIVE_GROUPS_PATH, a.archiveGroups)
 	mux.HandleFunc("GET /api/stories", a.storyBoard)
 	mux.HandleFunc("GET /api/stories/map", a.storyMap)
+	mux.HandleFunc("GET /api/moves", a.moveBoard)
 	mux.HandleFunc("GET /api/stories/{id}", a.storyDetail)
 	mux.HandleFunc("GET /api/settings", a.getSettings)
 	mux.HandleFunc("PUT /api/settings", a.putSettings)

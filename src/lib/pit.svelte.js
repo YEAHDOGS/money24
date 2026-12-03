@@ -1,6 +1,7 @@
 // The Pit's watcher: asks the runner for the plays and turns every new play and every change of phase into an
-// event, kept on this device (a log the header's bell shows, and an unread count). It runs on every page that
-// wears the header, but only against a real runner: the demo has nothing that moves. No data leaves the device.
+// event, kept on this device (a log the header's bell shows, and an unread count). It also reads the runner's
+// alerts: chains of linked instruments past their bar, at any hour. It runs on every page that wears the
+// header, but only against a real runner: the demo has nothing that moves. No data leaves the device.
 import { Poller } from '../home/poller.js';
 import { DEFAULT_RUNNER, STORE_RUNNER, demoFirst, stored } from './demo.js';
 import strings from './pit.json';
@@ -8,10 +9,15 @@ import strings from './pit.json';
 const STORE_LOG = 'm24.pit.log';
 const STORE_SEEN = 'm24.pit.seen';
 const STORE_READ = 'm24.pit.read';
+const STORE_ALERT = 'm24.pit.alert';
 const MAX_EVENTS = 100;
 const POLL_MS = 5000;
 const NEW_PLAY = 'new';
 const PLAYS_PATH = '/api/plays';
+const ALERTS_PATH = '/api/alerts';
+const ALERT_MOVE = 'move';
+const MARKET_PAGE = 'markets.html?s=';
+const PLAY_PAGE = 'plays.html?play=';
 
 function load(/** @type {string} */ key, /** @type {any} */ fallback) {
   try {
@@ -28,7 +34,10 @@ function save(/** @type {string} */ key, /** @type {any} */ value) {
   }
 }
 
-/** @typedef {{ id: string, at: number, play: string, title: string, from: string, to: string }} PitEvent */
+/**
+ * A play that started or changed phase, or an alert the runner raised (text and href set, no phases).
+ * @typedef {{ id: string, at: number, play: string, title: string, from: string, to: string, text?: string, href?: string }} PitEvent
+ */
 
 class Pit {
   /** @type {PitEvent[]} newest first */
@@ -38,6 +47,8 @@ class Pit {
   live = $state(false);
   /** The plays seen so far and the phase each was in, so only a change is news. @type {Record<string, string> | null} */
   #seen = load(STORE_SEEN, null);
+  /** When the newest alert already shown was raised; null until the first look, which is a baseline. @type {number | null} */
+  #alertAt = load(STORE_ALERT, null);
   #poller = new Poller(() => this.#poll(), () => POLL_MS);
   #started = false;
 
@@ -65,7 +76,28 @@ class Pit {
       this.live = true;
     } catch {
       this.live = false;
+      return;
     }
+    try {
+      // An older runner has no alerts: the plays above still show.
+      const res = await fetch(base + ALERTS_PATH);
+      if (res.ok) this.#alerts(await res.json());
+    } catch {
+      // Next poll.
+    }
+  }
+
+  /** Moves the runner raised since the last look. Plays it found are left to the plays themselves. */
+  #alerts(/** @type {{ id: string, at: string, kind: string, title: string, body: string, symbol?: string }[]} */ items) {
+    const since = this.#alertAt;
+    const newest = items.reduce((at, a) => Math.max(at, Date.parse(a.at)), since ?? 0);
+    this.#alertAt = newest;
+    save(STORE_ALERT, newest);
+    if (since === null) return;
+    const fresh = items
+      .filter((a) => a.kind === ALERT_MOVE && Date.parse(a.at) > since)
+      .map((a) => ({ id: a.id, at: Date.parse(a.at), play: '', title: a.title, from: '', to: '', text: a.body, href: MARKET_PAGE + encodeURIComponent(a.symbol ?? '') }));
+    this.#announce(fresh);
   }
 
   /** The first sight of the desk is a baseline, not news: only what happens after it is announced. */
@@ -81,6 +113,11 @@ class Pit {
     }
     this.#seen = seen;
     save(STORE_SEEN, seen);
+    this.#announce(fresh);
+  }
+
+  /** Files new events at the top of the log and raises a system notification for each. */
+  #announce(/** @type {PitEvent[]} */ fresh) {
     if (!fresh.length) return;
     this.events = [...fresh, ...this.events].slice(0, MAX_EVENTS);
     save(STORE_LOG, this.events);
@@ -94,8 +131,14 @@ class Pit {
   }
 }
 
-/** "New play" or "Armed to Open", in the Pit's own words. */
+/** Where an event leads: the alert's own page, or the play. */
+export function linkOf(/** @type {PitEvent} */ e) {
+  return e.href ?? PLAY_PAGE + encodeURIComponent(e.play);
+}
+
+/** An alert's own words, or "New play" and "Armed to Open" in the Pit's. */
 export function describe(/** @type {PitEvent} */ e) {
+  if (e.text) return e.text;
   const name = (/** @type {string} */ phase) => /** @type {Record<string, string>} */ (strings.phases)[phase] ?? phase;
   if (e.from === NEW_PLAY) return `${strings.new}: ${name(e.to)}`;
   return strings.moved.replace('{from}', name(e.from)).replace('{to}', name(e.to));

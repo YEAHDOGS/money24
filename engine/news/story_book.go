@@ -113,7 +113,8 @@ func (b *storyBook) add(e StoredEvent) {
 		if n < MIN_CANDIDATE {
 			continue
 		}
-		if fit, ok := c.fits(m); ok && fit > bestFit {
+		// Two groups that fit equally well: the older one, so the same headlines always group the same way.
+		if fit, ok := c.fits(m); ok && (fit > bestFit || (fit == bestFit && best != nil && c.members[0].ID < best.members[0].ID)) {
 			best, bestFit = c, fit
 		}
 	}

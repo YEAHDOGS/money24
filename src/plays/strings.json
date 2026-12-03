@@ -317,6 +317,9 @@
       "title": "The finder",
       "on": "Open plays from the news with nobody at the keyboard",
       "moveMustAgree": "Skip a story when the stock is moving against its angle",
+      "throughLinks": "Play a story on a linked stock when it names none with options (a sector notice, or bitcoin through the stocks that hold it)",
+      "aiRead": "Ask the AI apps which way a story moves its stocks when the headlines take no side. Two must agree",
+      "primaryAttention": "Min attention, primary source",
       "minAttention": "Min attention",
       "minValidity": "Min validity",
       "minSided": "Headlines on its side",
@@ -324,7 +327,7 @@
       "minDays": "Expiry at least (days)",
       "otmPct": "Strike past price (%)",
       "maxDayLoss": "Pause after losing ($)",
-      "note": "Every five minutes of the stock session the finder reads the stories board. A loud, well-sourced story that leans one way on a stock gets an option play: calls when bullish, puts when bearish. A found play is traded only when it passes every blocking rule; otherwise it waits as a draft."
+      "note": "Every five minutes of the stock session the finder reads the stories board. A loud, well-sourced story that leans one way on a stock gets an option play: calls when bullish, puts when bearish. A story holding a primary source (an agency's own notice) is read early and clears its own, lower attention bar. A found play is traded only when it passes every blocking rule; otherwise it waits as a draft."
     },
     "save": "Save rulebook",
     "saved": "Saved",

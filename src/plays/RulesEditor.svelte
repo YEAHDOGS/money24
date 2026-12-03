@@ -29,8 +29,11 @@
   const FINDER_NUMBERS = [
     ['min_attention', 'minAttention', '5'], ['min_validity', 'minValidity', '5'], ['min_sided', 'minSided', '1'],
     ['max_per_day', 'maxPerDay', '1'], ['min_days', 'minDays', '1'], ['otm_pct', 'otmPct', '0.5'],
-    ['max_day_loss_usd', 'maxDayLoss', '10'],
+    ['max_day_loss_usd', 'maxDayLoss', '10'], ['primary_attention', 'primaryAttention', '5'],
   ];
+
+  /** The finder's switches: rulebook key, label in strings.json. */
+  const FINDER_SWITCHES = [['move_must_agree', 'moveMustAgree'], ['through_links', 'throughLinks'], ['ai_read', 'aiRead']];
 
   /** @type {any} */
   let draft = $state(null);
@@ -110,7 +113,9 @@
         <section class="grid gap-2">
           <h3 class={LABEL}>{strings.rulesEditor.finder.title}</h3>
           <label class="flex items-start gap-2 text-sm text-white"><input type="checkbox" bind:checked={draft.finder.on} class="mt-1 accent-neon-red" />{strings.rulesEditor.finder.on}</label>
-          <label class="flex items-start gap-2 text-sm text-white"><input type="checkbox" bind:checked={draft.finder.move_must_agree} disabled={!draft.finder.on} class="mt-1 accent-neon-red" />{strings.rulesEditor.finder.moveMustAgree}</label>
+          {#each FINDER_SWITCHES as [key, label] (key)}
+            <label class="flex items-start gap-2 text-sm text-white"><input type="checkbox" bind:checked={draft.finder[key]} disabled={!draft.finder.on} class="mt-1 accent-neon-red" />{strings.rulesEditor.finder[label]}</label>
+          {/each}
           <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {#each FINDER_NUMBERS as [key, label, step] (key)}
               <label class={FIELD}>{strings.rulesEditor.finder[label]}<input bind:value={draft.finder[key]} type="number" min="0" {step} disabled={!draft.finder.on} class={INPUT} /></label>

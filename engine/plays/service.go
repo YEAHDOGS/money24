@@ -59,6 +59,10 @@ type Service struct {
 	scribe scribeRun
 	// finder is the finder's last pass, served so nothing it decides is hidden.
 	finder finderLog
+	// reads is what the AI apps said about each story the finder asked them about today.
+	reads finderReads
+	// Notify pushes an alert to the owner's phone. Nil: alerts are only kept for the bell.
+	Notify func(ctx context.Context, text string) error
 	// crypto is the crypto desk's last pass and the hourly candles it read.
 	crypto cryptoDesk
 	// flow is the flow desk's last pass.
@@ -342,6 +346,7 @@ func writeErr(w http.ResponseWriter, status int, err error) {
 //	GET    /api/plays/entries         the entry watcher's last pass: how many drafts wait, entered, lapsed
 //	GET    /api/plays/daily           the paper record by New York day: realized P&L, wins, losses, each day's plays
 //	GET    /api/plays/scout           the scout's board: open plays best first, closed ones, each setup's record
+//	GET    /api/alerts                moves past their bar and plays the desks found, newest first
 func (s *Service) Routes() map[string]http.Handler {
 	guard := func(h http.HandlerFunc) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -367,6 +372,10 @@ func (s *Service) Routes() map[string]http.Handler {
 	}
 
 	return map[string]http.Handler{
+		ALERTS_ROUTE: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			all := s.Store.Alerts()
+			writeJSON(w, http.StatusOK, all[:min(len(all), ALERTS_SERVED)])
+		}),
 		DAILY_ROUTE: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			s.sync()
 			writeJSON(w, http.StatusOK, BuildDaily(s.Store.Plays(), time.Now()))

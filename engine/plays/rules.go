@@ -225,6 +225,7 @@ func (r Rules) merged() Rules {
 	if r.Finder == nil {
 		r.Finder = d.Finder
 	}
+	r.Finder = r.Finder.current()
 	if r.Flow == nil {
 		r.Flow = d.Flow
 	}

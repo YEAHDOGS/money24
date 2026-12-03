@@ -25,15 +25,16 @@ const (
 
 var ErrNotFound = errors.New("play not found")
 
-// Store keeps plays, the link history and the rulebook as three small JSON files in the data
+// Store keeps plays, the link history, the rulebook and the alerts as small JSON files in the data
 // folder. Every change rewrites its file through a temp file and a rename, so a crash never
 // leaves half a file.
 type Store struct {
-	dir   string
-	mu    sync.Mutex
-	plays []Play
-	links []Link
-	rules Rules
+	dir    string
+	mu     sync.Mutex
+	plays  []Play
+	links  []Link
+	rules  Rules
+	alerts []Alert
 }
 
 // OpenStore reads the folder, creating it and the DOGS rulebook on first run.
@@ -42,7 +43,7 @@ func OpenStore(dir string) (*Store, error) {
 		return nil, err
 	}
 	s := &Store{dir: dir, rules: DOGSRules()}
-	for name, into := range map[string]any{PLAYS_FILE: &s.plays, LINKS_FILE: &s.links, RULES_FILE: &s.rules} {
+	for name, into := range map[string]any{PLAYS_FILE: &s.plays, LINKS_FILE: &s.links, RULES_FILE: &s.rules, ALERTS_FILE: &s.alerts} {
 		b, err := os.ReadFile(filepath.Join(dir, name))
 		if errors.Is(err, os.ErrNotExist) {
 			continue

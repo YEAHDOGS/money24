@@ -111,6 +111,8 @@
     ],
     "QUANTUM": [
       { "symbol": "IONQ", "relation": "sector", "sign": 1, "why": "Quantum computer maker" },
+      { "symbol": "BTC-USD", "relation": "macro", "sign": -1, "why": "A machine that breaks today's encryption breaks bitcoin's signatures" },
+      { "symbol": "MSTR", "relation": "macro", "sign": -1, "why": "Its treasury is bitcoin" },
       { "symbol": "RGTI", "relation": "sector", "sign": 1, "why": "Quantum computer maker" },
       { "symbol": "QBTS", "relation": "sector", "sign": 1, "why": "Quantum computer maker" }
     ],

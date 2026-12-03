@@ -126,7 +126,8 @@ type Bet struct {
 	Volume   float64 `json:"volume"`
 }
 
-// Reading sets coverage against trading volume for the story's first direct instrument.
+// Reading sets coverage against trading volume for the story's first direct instrument, or the
+// busiest one it links when it names none directly.
 type Reading struct {
 	Label  string `json:"label"`
 	Symbol string `json:"symbol"`
@@ -262,6 +263,7 @@ type storyReader struct {
 	placeNames map[string]string // lowercase country name -> id, for sources that send a name
 	feedPlace  map[string]string // feed id -> country id
 	knownFeed  map[string]bool   // feeds that are one named outlet, not a worldwide search
+	primary    map[string]bool   // feeds where the body that makes the news publishes it: an agency's own notices
 	links      map[string][]Link
 	langs      *langGuesser
 }
@@ -294,7 +296,7 @@ func loadStoryReader(sources []Source) (*storyReader, error) {
 	r := &storyReader{langs: langs,
 		stop: map[string]bool{}, categories: phraseSet{}, order: map[string]int{}, fallback: rules.Fallback,
 		kinds: rules.KindCategories, lexicon: phraseSet{}, places: phraseSet{}, placeNames: map[string]string{},
-		feedPlace: map[string]string{}, knownFeed: map[string]bool{}, links: linkDoc.Links,
+		feedPlace: map[string]string{}, knownFeed: map[string]bool{}, primary: map[string]bool{}, links: linkDoc.Links,
 	}
 	for _, w := range rules.Stopwords {
 		r.stop[w] = true
@@ -319,6 +321,7 @@ func loadStoryReader(sources []Source) (*storyReader, error) {
 	}
 	for _, s := range sources {
 		r.knownFeed[s.ID] = s.Type == TYPE_RSS && !s.Bundle
+		r.primary[s.ID] = s.Primary
 		if s.Country != "" {
 			r.feedPlace[s.ID] = s.Country
 		}
