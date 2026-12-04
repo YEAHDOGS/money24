@@ -115,6 +115,14 @@
     "connected": "Connected places",
     "mapLabel": "World map of news coverage"
   },
+  "sagas": {
+    "markets": "The six stock markets",
+    "short": { "us": "United States", "europe": "Europe", "uk": "United Kingdom", "japan": "Japan", "china": "China · Hong Kong", "india": "India" },
+    "quiet": "Nothing new",
+    "moreOn": "{n} more on {subject} · {outlets} outlets",
+    "more": "{n} more on this · {outlets} outlets",
+    "hide": "Hide them"
+  },
   "lines": {
     "mine": "Storylines",
     "group": "Group",

@@ -232,6 +232,7 @@ type Board struct {
 	UpdatedAt  time.Time       `json:"updated_at"`
 	QuotesAt   *time.Time      `json:"quotes_at"`
 	Categories []CategoryCount `json:"categories"`
+	Markets    []MarketCount   `json:"markets"`
 	Stories    []Story         `json:"stories"`
 	Movers     []Mover         `json:"movers"`
 }
@@ -283,13 +284,14 @@ func (b *storyBook) board(q StoryQuery) Board {
 		q.Limit = DEFAULT_STORIES
 	}
 	q.Search = strings.ToLower(strings.TrimSpace(q.Search))
-	board := Board{UpdatedAt: b.updatedAt, Categories: []CategoryCount{}, Stories: []Story{}, Movers: []Mover{}}
+	board := Board{UpdatedAt: b.updatedAt, Categories: []CategoryCount{}, Markets: []MarketCount{}, Stories: []Story{}, Movers: []Mover{}}
 	if !b.quotesAt.IsZero() {
 		at := b.quotesAt
 		board.QuotesAt = &at
 	}
 	counts := map[string]int{}
 	explained := map[string]bool{}
+	inMarket, shown, floor := map[string]int{}, map[string]int{}, []Story{}
 	for _, s := range b.stories() {
 		for _, l := range s.Links {
 			explained[l.Symbol] = explained[l.Symbol] || (l.Relation == RELATION_SELF && s.Attention.Score >= MOVER_QUIET)
@@ -298,9 +300,23 @@ func (b *storyBook) board(q StoryQuery) Board {
 			continue
 		}
 		counts[s.Category]++
-		if len(board.Stories) < q.Limit && q.allows(s) {
+		s.Market = b.reader.market(s)
+		inMarket[s.Market]++
+		switch {
+		case !q.allows(s):
+		case len(board.Stories) < q.Limit:
 			board.Stories = append(board.Stories, s)
+			shown[s.Market]++
+		case s.Market != "" && shown[s.Market] < MARKET_FLOOR:
+			// Past the limit a market still keeps its loudest few, so no market is ever off the board.
+			floor = append(floor, s)
+			shown[s.Market]++
 		}
+	}
+	board.Stories = append(board.Stories, floor...)
+	b.reader.sagas(board.Stories)
+	for _, m := range b.reader.markets {
+		board.Markets = append(board.Markets, MarketCount{ID: m.ID, Name: m.Name, Stories: inMarket[m.ID]})
 	}
 	for id, n := range counts {
 		board.Categories = append(board.Categories, CategoryCount{ID: id, Stories: n})

@@ -1,0 +1,12 @@
+{
+  "_about": "The stock markets the stories board always shows, whatever is loudest that hour. A story belongs to the market whose countries its headlines name most; when they name none, to the market its outlets publish from. A story about one listed company belongs to the market in \"listed\", where every stock on the link map trades, whatever countries its headlines name. Order is the order they are shown in.",
+  "listed": "us",
+  "markets": [
+    { "id": "us", "name": "United States", "countries": ["US"] },
+    { "id": "europe", "name": "Europe", "countries": ["DE", "FR", "NL", "IT", "ES", "CH", "SE", "IE", "BE", "DK", "NO", "FI", "AT", "PT", "PL", "GR"] },
+    { "id": "uk", "name": "United Kingdom", "countries": ["GB"] },
+    { "id": "japan", "name": "Japan", "countries": ["JP"] },
+    { "id": "china", "name": "China and Hong Kong", "countries": ["CN", "HK"] },
+    { "id": "india", "name": "India", "countries": ["IN"] }
+  ]
+}

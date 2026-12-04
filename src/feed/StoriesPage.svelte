@@ -2,14 +2,16 @@
   /**
    * Stories page: every article about the same event as one row, loudest first. Under Storylines, your own
    * storylines come first, then every story Money 24 grouped by itself, most articles first, with the words
-   * that tie each one's articles together.
+   * that tie each one's articles together. Stories on one subject fold into one row under the loudest,
+   * and the six stock markets each keep a tile above the board.
    * Tablet: story types | board. Desktop and up: story types | board | the open story.
    * Phones, phones on their side and portrait desktops: one column; a story opens in place.
    */
-  import { untrack } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { slide } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import Search from '@lucide/svelte/icons/search';
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
   import strings from './stories.json';
   import feedStrings from './strings.json';
   import { marketHref, pace, signedPct } from './story-format.js';
@@ -19,6 +21,8 @@
   import StorylineRow from './StorylineRow.svelte';
   import GroupMenu from './GroupMenu.svelte';
   import { storylines } from './storylines.svelte.js';
+  import MarketStrip from './MarketStrip.svelte';
+  import { sagaRows, marketLeads } from './story-sagas.js';
 
   const CATEGORY_ALL = 'all';
   const CATEGORY_MINE = 'mine'; // your own storylines
@@ -43,6 +47,12 @@
   const visible = $derived(mine
     ? all.filter((s) => !grouped.has(s.id) && matches(s)).sort((a, b) => b.articles - a.articles).slice(0, MAX_ENGINE)
     : all.filter((s) => !grouped.has(s.id) && (category === CATEGORY_ALL || s.category === category) && matches(s)));
+  /** One row a subject: its loudest story, with the rest folded under it. Storylines lists every story alone. */
+  const rows = $derived(mine ? visible.map((head) => ({ key: `story:${head.id}`, head, more: [], label: '' })) : sagaRows(visible));
+  /** @type {string[]} the subjects whose folded stories are showing */
+  let openSagas = $state([]);
+  /** What each market leads with, shown while nothing narrows the board. */
+  const leads = $derived(category === CATEGORY_ALL && !wanted ? marketLeads(all, board?.markets ?? []) : []);
   /** Your storylines that match the search, shown above the board (under All and under Storylines). */
   const lineRows = $derived([CATEGORY_ALL, CATEGORY_MINE].includes(category)
     ? storylines.list.filter((l) => !wanted || l.title.toLowerCase().includes(wanted)).map((line) => ({ line, members: all.filter((s) => line.members.includes(s.id)) }))
@@ -68,6 +78,15 @@
   /** @param {number} id */
   function toggle(id) {
     storyId = storyId === id ? 0 : id;
+  }
+
+  /** Opens a market's leading story and brings its row into view, unfolding its subject when it sits under one. */
+  async function pick(/** @type {import('./stories-client.svelte.js').Story} */ story) {
+    storyId = story.id;
+    const row = rows.find((r) => r.more.some((s) => s.id === story.id));
+    if (row && !openSagas.includes(row.key)) openSagas = [...openSagas, row.key];
+    await tick();
+    document.getElementById(`story-row-${story.id}`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }
 </script>
 
@@ -130,7 +149,7 @@
         <input type="search" bind:value={query} placeholder={strings.search} aria-label={strings.search}
           class="min-w-0 flex-1 bg-transparent py-1 text-xs text-white placeholder:text-muted focus-visible:outline-none" />
       </label>
-      <span class="shrink-0 font-mono text-xs tabular-nums text-muted">{visible.length + lineRows.length}</span>
+      <span class="shrink-0 font-mono text-xs tabular-nums text-muted">{rows.length + lineRows.length}</span>
     </div>
 
     <!-- Unexplained volume, where the rail is hidden: one fixed line, so it never moves the board -->
@@ -140,6 +159,8 @@
         {#each movers as m (m.symbol)}<a href={marketHref(m.symbol)} class="mr-3 hover:text-neon-red">{m.symbol} <span class="text-neon-red">{pace(m.rel_volume)}</span></a>{:else}<span class="font-sans text-muted">{strings.moversNone}</span>{/each}
       </span>
     </p>
+
+    {#if leads.length}<MarketStrip {leads} openId={storyId} onPick={pick} />{/if}
 
     <ol class="list-scroll min-h-0 flex-1 overflow-y-auto">
       {#if mine}
@@ -155,8 +176,25 @@
           <span class="mt-1 block text-xs leading-snug text-muted">{strings.lines.engineNote}</span>
         </li>
       {/if}
-      {#each visible as story, i (story.id)}
-        <li class="row-far border-b border-line {i < MAX_STAGGER ? 'cal-rise' : ''}" style:--i={i}>{@render storyItem(story, i)}</li>
+      {#each rows as row, i (row.key)}
+        {@const shown = openSagas.includes(row.key)}
+        <li id="story-row-{row.head.id}" class="row-far border-b border-line {i < MAX_STAGGER ? 'cal-rise' : ''}" style:--i={i}>
+          {@render storyItem(row.head, i)}
+          {#if row.more.length}
+            <button type="button" aria-expanded={shown} onclick={() => { openSagas = shown ? openSagas.filter((k) => k !== row.key) : [...openSagas, row.key]; }}
+              class="spring flex w-full items-center gap-2 border-t border-line bg-card px-4 py-1.5 text-left text-[0.68rem] font-bold tracking-wide text-white/75 uppercase hover:bg-card-hover hover:text-white focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-neon-red lg:px-6 tv:py-2.5 tv:text-sm">
+              <ChevronDown class="size-3.5 shrink-0 transition-transform duration-200 {shown ? 'rotate-180 text-neon-red' : ''}" aria-hidden="true" />
+              <span class="truncate">{shown ? strings.sagas.hide : row.label}</span>
+            </button>
+            {#if shown}
+              <ol class="border-l-2 border-neon-red/50" transition:slide={{ duration: OPEN_MS, easing: cubicOut }}>
+                {#each row.more as story (story.id)}
+                  <li id="story-row-{story.id}" class="border-t border-line">{@render storyItem(story, 0)}</li>
+                {/each}
+              </ol>
+            {/if}
+          {/if}
+        </li>
       {/each}
       {#if !visible.length && !lineRows.length}
         <li class="px-6 py-16 text-center text-sm text-muted">{emptyText}</li>

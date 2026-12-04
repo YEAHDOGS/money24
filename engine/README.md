@@ -33,7 +33,7 @@ SQLite, and streams new items live over Server-Sent Events. The same binary runs
 | `GET /api/events?limit=&before=&kind=&tag=&primary=1` | newest events (max 500). `primary=1` keeps the notices: what a primary-source feed published itself, and every filing, central bank and macro event |
 | `GET /api/stream?after=` | SSE: `settings`, `stats` (meter changes), and one message per new event |
 | `GET /api/calendar?from=&to=` | scheduled events between two Unix-ms times (default: last week to four weeks ahead) |
-| `GET /api/stories?limit=&category=&tag=&country=&q=&tradable=1&lang=` | the stories board: loudest first, with category counts and unexplained movers. English stories only unless `lang` names another language or `all` |
+| `GET /api/stories?limit=&category=&tag=&country=&q=&tradable=1&lang=` | the stories board: loudest first, with category counts, the six stock markets and unexplained movers. Each story carries its `saga` and `market`; each market keeps its three loudest stories on the board past `limit`. English stories only unless `lang` names another language or `all` |
 | `GET /api/stories/map?lang=` | coverage per country, counted two ways: where it is broadcast from, and what it is about. English stories unless `lang` says otherwise |
 | `GET /api/stories/{id}` | one story with its articles (English first, each with its `lang`) and its recorded numbers |
 | `GET /api/moves` | the move board: every watchlist tag whose instruments are past their bar right now, each with its lead, its legs and the story that explains it |
@@ -93,6 +93,8 @@ involved: every number on the Stories page can be traced to the rule file or the
 | **Reading** | Coverage against volume for the first direct instrument, or the busiest linked one when the story names none: `early` (coverage rising, volume not yet; or a primary source in its first eight hours), `confirmed` (both up), `exhausted` (moved and fading), `quiet`. | `news/story_read.go` |
 | **Moves** | Price leading the news: every linked instrument against its bar (stock and future 5%, coin and fund 4%, currency 1.5%) from the last regular close, at every hour. A tag with a leg past its bar is a move; m24d turns chains into alerts. | `news/moves.go` |
 | **Prediction markets** | Polymarket questions that share words with the story. The loudest tradable stories are also looked up by name, twice a pass at most. | `news/story_bets.go` |
+| **Saga** | Every story on one subject shares a `saga`, so the page shows one row with the rest folded under it and one company's week cannot fill the screen. A story tagged with a single instrument (a stock, a coin) is in that instrument's saga; any other story follows a louder one it shares a tag and three grouping words with. | `news/story_groups.go` |
+| **Market** | Which of the six stock markets in `news/markets.json` a story belongs to: the one its company is listed on, else the one its headlines name most, else the one its outlets publish from. | `news/story_groups.go` |
 | **Record** | Every ten minutes each story's numbers are written to `story_metrics` and kept 30 days, so whether coverage led volume can be measured later. | `migrations/20261118_001_stories.sql` |
 
 A direct instrument trading at twice its pace with no story on the board is listed as a mover:

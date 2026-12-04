@@ -154,6 +154,10 @@ type Story struct {
 	Markets   []Bet     `json:"markets"`
 	Reading   Reading   `json:"reading"`
 	Spark     []float64 `json:"spark"`
+	// Saga and Market are set on a board: the subject the story is one of several on, and the stock
+	// market it belongs to (markets.json), empty when its places name none.
+	Saga   string `json:"saga,omitempty"`
+	Market string `json:"market,omitempty"`
 	// Image is the first picture any of the story's articles came with, and ImageBy the outlet it belongs to.
 	Image   string `json:"image,omitempty"`
 	ImageBy string `json:"image_by,omitempty"`
@@ -266,6 +270,10 @@ type storyReader struct {
 	primary    map[string]bool   // feeds where the body that makes the news publishes it: an agency's own notices
 	links      map[string][]Link
 	langs      *langGuesser
+	markets    []MarketRegion    // the stock markets a board always shows, in their order
+	marketOf   map[string]string // country id -> market id
+	listed     string            // the market every stock on the link map trades on
+	subjects   map[string]bool   // tags that name one instrument
 }
 
 func loadStoryReader(sources []Source) (*storyReader, error) {
@@ -280,7 +288,11 @@ func loadStoryReader(sources []Source) (*storyReader, error) {
 			Terms []string `json:"terms"`
 		} `json:"countries"`
 	}
-	for file, into := range map[string]any{STORY_RULES_FILE: &rules, LINKS_FILE: &linkDoc, COUNTRIES_FILE: &placeDoc} {
+	var marketDoc struct {
+		Listed  string         `json:"listed"`
+		Markets []MarketRegion `json:"markets"`
+	}
+	for file, into := range map[string]any{STORY_RULES_FILE: &rules, LINKS_FILE: &linkDoc, COUNTRIES_FILE: &placeDoc, MARKETS_FILE: &marketDoc} {
 		raw, err := defaults.ReadFile(file)
 		if err != nil {
 			return nil, err
@@ -297,6 +309,12 @@ func loadStoryReader(sources []Source) (*storyReader, error) {
 		stop: map[string]bool{}, categories: phraseSet{}, order: map[string]int{}, fallback: rules.Fallback,
 		kinds: rules.KindCategories, lexicon: phraseSet{}, places: phraseSet{}, placeNames: map[string]string{},
 		feedPlace: map[string]string{}, knownFeed: map[string]bool{}, primary: map[string]bool{}, links: linkDoc.Links,
+		markets: marketDoc.Markets, listed: marketDoc.Listed, marketOf: map[string]string{}, subjects: subjects(linkDoc.Links),
+	}
+	for _, m := range marketDoc.Markets {
+		for _, country := range m.Countries {
+			r.marketOf[country] = m.ID
+		}
 	}
 	for _, w := range rules.Stopwords {
 		r.stop[w] = true
