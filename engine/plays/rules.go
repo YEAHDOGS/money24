@@ -138,6 +138,8 @@ type Rules struct {
 	Flow *FlowRules `json:"flow,omitempty"`
 	// Scout is how the scout looks for short-term option plays every minute. Nil in an older rulebook: the defaults apply.
 	Scout *ScoutRules `json:"scout,omitempty"`
+	// Penny is how the penny desk buys cents-cheap contracts on names whose RSI just broke. Nil in an older rulebook: the defaults apply.
+	Penny *PennyRules `json:"penny,omitempty"`
 }
 
 // DOGSRules is the default rulebook.
@@ -194,6 +196,7 @@ func DOGSRules() Rules {
 		Crypto:             DefaultCrypto(),
 		Flow:               DefaultFlow(),
 		Scout:              DefaultScout(),
+		Penny:              DefaultPenny(),
 	}
 }
 
@@ -239,6 +242,9 @@ func (r Rules) merged() Rules {
 	}
 	if r.Scout == nil {
 		r.Scout = d.Scout
+	}
+	if r.Penny == nil {
+		r.Penny = d.Penny
 	}
 	if r.Crypto == nil {
 		r.Crypto = d.Crypto

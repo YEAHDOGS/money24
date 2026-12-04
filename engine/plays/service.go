@@ -67,6 +67,8 @@ type Service struct {
 	crypto cryptoDesk
 	// flow is the flow desk's last pass.
 	flow flowDesk
+	// penny is the penny desk's last pass, in the flow desk's shape.
+	penny flowDesk
 	// scout is the scout's board and record; ScoutDry keeps a dry run from writing the record.
 	scout    scoutDesk
 	ScoutDry bool
@@ -612,6 +614,9 @@ func (s *Service) Routes() map[string]http.Handler {
 		}),
 		"GET /api/plays/flow": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusOK, s.FlowStatus())
+		}),
+		"GET /api/plays/penny": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			writeJSON(w, http.StatusOK, s.PennyStatus())
 		}),
 		"GET /api/plays/entries": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusOK, s.EntryStatus())

@@ -87,6 +87,29 @@ A play of one contract sells whole at its first exit. A high-risk play of one co
 enters. With the budget at the 10% cap nearly every play is medium or high; a smaller `budget_usd` makes more, smaller,
 low-risk plays. Crypto and scout plays keep their own brackets. The list shows the level and the share on every card.
 
+### The penny desk
+
+The owner's way of picking a lottery ticket, automated (`engine/plays/penny.go`, `GET /api/plays/penny`): a name
+everybody trades, whose daily RSI(14) has just broken out, and an out-of-the-money contract days from expiry that
+costs cents. The model is the CRWD 272.50 call of Dec 2, 2026: a few cents with two days left, 8.20 the next day.
+
+- **Names**: `penny.symbols`, 26 of the most traded stocks.
+- **The break**: RSI at or over `rsi_up` (60) now and under it within the last `break_days` (3) sessions buys a call;
+  at or under `rsi_down` (40) after being over it buys a put.
+- **The contract**: `min_days` to `max_days` (1 to 9) from expiry, `min_otm_pct` to `max_otm_pct` (2% to 15%) out of
+  the money, asking no more than `max_premium` ($0.30) and no more than one contract's worth of the stake, bidding at
+  least `min_bid`, on a spread under `max_spread_pct` of the ask. Of those, the strike nearest the money.
+- **The stake**: `stake_pct` (2%) of the account, so every penny play is a low-risk stake and keeps the template's
+  wide exits: sell at +100% and +300%, runner to +700%. The stop is `stop_pct` (−70%), wide enough to sit under a
+  penny contract's bid. The desk pays the ask.
+- **Limits**: `max_per_day` 4, `max_open` 6, one play a name a day, paused for the day after `max_day_loss_usd` ($40).
+
+It trades through `lotto_guard`, `time_left` and `liquidity`, because a cents-cheap contract days from expiry breaks
+all three by definition; each play carries them in `broke_rules`, so the scoreboard shows whether those rules were
+right. Every other blocking rule still stops it. Most contracts like these expire worthless: the desk exists to find
+out, on paper, whether the few that pay cover the rest. `M24_PENNY_LIVE=1 go test ./plays/ -run TestPennyLive -v`
+prints what it would do with each name right now.
+
 ### Desk switches
 
 - **Auto trade** (on): a pasted link is planned and traded in the same moment.

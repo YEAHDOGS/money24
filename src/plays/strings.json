@@ -723,6 +723,7 @@
       "finder": "Opened by the news finder from this story",
       "ideas": "Suggested by the idea desk: the AI apps voted for it",
       "flow": "Opened by the order-flow desk from the day's option volume. No AI reads it",
+      "penny": "Opened by the penny desk: a popular name whose daily RSI just broke, and a cents-cheap contract on it. Small stake, wide exits; most expire worthless",
       "scout": "Opened by the scout from the day's price and volume",
       "crypto-desk": "Opened by the crypto desk from a coin's hourly candles"
     },
