@@ -44,7 +44,7 @@ const (
 	WHY_FLOW_PICKED    = "top %s: %s, %s contracts, $%s premium, %.1fx open interest"
 	WHY_FLOW_RUNNER_UP = "%s: %s, $%s premium, behind the pass's pick"
 	EVIDENCE_FLOW      = "%s contracts traded today on this strike, %.1fx its open interest: about $%s of premium. %s calls %s, puts %s today"
-	THESIS_FLOW        = "The most premium traded today on %s %s was this contract: %s contracts, %.1fx its open interest, $%s. The crowd is on the %s side (calls %s, puts %s across the next expiries). Entry at the mid with the rulebook's bracket."
+	THESIS_FLOW        = "The most premium traded today on %s %s was this contract: %s contracts, %.1fx its open interest, $%s. More contracts traded on the %s side (calls %s, puts %s across the next expiries). Direction needs independent catalyst confirmation."
 	SIDE_CALLS         = "call"
 	SIDE_PUTS          = "put"
 	THOUSAND           = 1e3
@@ -247,7 +247,7 @@ func (s *Service) openFlow(ctx context.Context, pick flowPick, rules Rules, now 
 	p.ID, p.FoundBy, p.Category, p.Theme = NewID(now), FOUND_BY_FLOW, FLOW_CATEGORY, FLOW_THEME_PREFIX+pick.Symbol
 	p.Thesis = fmt.Sprintf(THESIS_FLOW, pick.Symbol, pick.side()+"s", short(float64(pick.Volume)), pick.volumeOI(), short(pick.PremiumUSD),
 		pick.side(), short(float64(pick.CallVolume)), short(float64(pick.PutVolume)))
-	p.Evidence = append(p.Evidence, Evidence{Kind: EV_VOLUME, Stance: STANCE_FOR, Source: FLOW_SOURCE, Verified: true, At: now.UTC(),
+	p.Evidence = append(p.Evidence, Evidence{Kind: EV_VOLUME, Stance: STANCE_NEUTRAL, Source: FLOW_SOURCE, Verified: true, At: now.UTC(),
 		Value: float64(pick.Volume), Label: fmt.Sprintf(EVIDENCE_FLOW, short(float64(pick.Volume)), pick.volumeOI(), short(pick.PremiumUSD),
 			pick.Symbol, short(float64(pick.CallVolume)), short(float64(pick.PutVolume)))})
 	if err := s.Store.Save(p); err != nil {
@@ -262,11 +262,7 @@ func (s *Service) openFlow(ctx context.Context, pick flowPick, rules Rules, now 
 	if len(blocked) > 0 {
 		return p, FINDER_DRAFTED, WHY_BLOCKED + strings.Join(blocked, ", ")
 	}
-	armed, err := s.paper(p, now)
-	if err != nil {
-		return p, FINDER_DRAFTED, err.Error()
-	}
-	return armed, FINDER_OPENED, ""
+	return p, FINDER_DRAFTED, "Flow-only candidate requires independent directional review"
 }
 
 // scanFlow runs one pass: every name's top contract, then the best call and the best put get a play.
@@ -353,8 +349,7 @@ func (s *Service) scanFlow(ctx context.Context, now time.Time) FlowStatus {
 		if why != "" {
 			note.Why += "; " + why
 		}
-		if outcome == FINDER_OPENED {
-			st.Open++
+		if outcome == FINDER_DRAFTED {
 			s.askAI(p, *f)
 		}
 		log.Printf(FLOW_LOG_PREFIX+"%s %s %s", pick.label(), outcome, why)

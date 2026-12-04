@@ -27,6 +27,15 @@ export class IdeasClient {
     this.#secret = secret;
   }
 
+  async observations(/** @type {string | undefined} */ thesis = undefined) {
+    if (demoFirst()) throw new Error('Connect to a live desk to save observations.');
+    const headers = new Headers(JSON_HEADERS);
+    if (this.#secret) headers.set('Authorization', 'Bearer ' + this.#secret);
+    const response = await fetch(this.#base + '/api/plays/opportunities', { headers, ...(thesis ? {method: 'POST', body: JSON.stringify({thesis})} : {}) });
+    if (!response.ok) throw new Error('The desk could not load or save the notebook (' + response.status + ').');
+    return response.json();
+  }
+
   start() {
     if (demoFirst()) {
       this.status = IDEAS_STATUS.demo;

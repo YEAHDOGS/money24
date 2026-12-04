@@ -7,6 +7,7 @@ import (
 	"log"
 	"slices"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -176,7 +177,11 @@ func (s *Service) deliberate(ctx context.Context, board ideaBoard, now time.Time
 		return apps[ans.App]
 	}
 	proposals := map[string][]aicli.Thought{}
-	for app, ans := range s.askApps(ctx, aicli.IdeasQuestion(board.Text)) {
+	notes := s.Store.observations()
+	research := string(opportunityCases) + "\n" + strings.Join(notes[:min(len(notes), opportunityContext)], "\n")
+	proposal := aicli.IdeasQuestion(board.Text)
+	proposal.WithObservations(research)
+	for app, ans := range s.askApps(ctx, proposal) {
 		line := note(ans)
 		if thoughts, ok := aicli.ReadThoughts(ans.JSON); ok && ans.State == aicli.STATE_OK {
 			proposals[app], line.Proposed = thoughts, len(thoughts)
@@ -190,7 +195,9 @@ func (s *Service) deliberate(ctx context.Context, board ideaBoard, now time.Time
 	cands = quoted(cands, s.quotes(ctx, symbols))
 	votes := map[string][]aicli.Vote{}
 	if len(cands) > 0 {
-		for app, ans := range s.askApps(ctx, aicli.VoteQuestion(board.Text, ballotText(board, cands))) {
+		vote := aicli.VoteQuestion(board.Text, ballotText(board, cands))
+		vote.WithObservations(research)
+		for app, ans := range s.askApps(ctx, vote) {
 			line := note(ans)
 			list, ok := aicli.ReadVotes(ans.JSON, len(cands))
 			if !ok || ans.State != aicli.STATE_OK {

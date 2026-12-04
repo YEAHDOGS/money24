@@ -1,0 +1,47 @@
+[
+  {
+    "title": "FAA ground stop · airline puts",
+    "exposure": "AAL and other affected US carriers",
+    "thesis": "A broad ground stop can interrupt departures and revenue. Verify the FAA order, affected airports, duration and reopening time. Compare exposed carriers with the airline basket. Scope and outcome are user-reported."
+  },
+  {
+    "title": "Nvidia leadership removal · NVDA puts",
+    "exposure": "NVDA · semiconductors",
+    "thesis": "A CEO departure can raise succession risk. Timestamp the first public notice, compare NVDA with chip peers, and check whether the overnight gap already absorbed the news."
+  },
+  {
+    "title": "Nvidia reinstatement · NVDA calls",
+    "exposure": "NVDA · semiconductors",
+    "thesis": "Reinstatement can unwind a succession discount. Test calls from the first tradable quote after confirmation. The reported 30% rebound needs a dated reference price."
+  },
+  {
+    "title": "Senate hearing and rebound reversal · NVDA puts",
+    "exposure": "NVDA · semiconductors",
+    "thesis": "Reconstruct what was public by Monday, including scheduling, and test whether the prior rebound left downside into Thursday’s testimony. The December 4 $150 put printed $4.55 Monday at 4 p.m. ET and $10.75 Friday at 1:44 p.m. ET. Monday expiry-specific volume was 310,962 calls and 150,811 puts. Gross activity cannot identify bullish buyers. Source: Alpaca historical options bars."
+  },
+  {
+    "title": "December 4 intraday weakness · MSTR puts",
+    "exposure": "MSTR · bitcoin treasury",
+    "thesis": "Interpreting “Master” as Strategy. The December 4 $70 put printed $1.97 at Friday’s open and $5.60 at 1:45 p.m. ET. Separate bitcoin exposure from company-specific moves. Source: Alpaca historical options bars."
+  },
+  {
+    "title": "December 4 index weakness · SPY puts",
+    "exposure": "SPY · broad US equities",
+    "thesis": "The December 4 $734 put printed $2.43 at Friday’s open and $5.42 at 1:45 p.m. ET. Compare breadth and constituent weights before attributing index weakness to Nvidia. Source: Alpaca historical options bars."
+  },
+  {
+    "title": "Reported encryption failure · bitcoin downside",
+    "exposure": "Bitcoin · crypto-linked options",
+    "thesis": "Identify the claimed algorithm and affected implementations. A reported RSA failure alone does not establish a Bitcoin signing compromise. Verify a technical advisory and the market reaction before considering downside exposure."
+  },
+  {
+    "title": "Reported encryption failure · bitcoin-treasury puts",
+    "exposure": "MSTR · bitcoin treasury",
+    "thesis": "If a verified issue affects bitcoin and price confirms weakness, test a second-order move in Strategy. Compare MSTR with BTC and its treasury premium. The intraday put example does not prove this cause."
+  },
+  {
+    "title": "Reported encryption failure · cybersecurity calls",
+    "exposure": "CRWD · cybersecurity",
+    "thesis": "Test the proposed rotation into security vendors. Verify which products address the problem, compare CRWD with cybersecurity peers and check for earnings or unrelated news. The reported weekly surge and its cause require separate verification."
+  }
+]

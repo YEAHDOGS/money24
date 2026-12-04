@@ -5,6 +5,7 @@
    * did, and everything it considered on its last look, the skipped ones included.
    * One column in a narrow pane, two when the pane is wide; only the list scrolls.
    */
+  import OpportunityNotebook from './OpportunityNotebook.svelte';
   import strings from './ideas.json';
   import { IDEAS_STATUS } from './ideas-client.svelte.js';
   import { age, fill, fromNow, price, shortWhen, signedPct } from './play-format.js';
@@ -132,10 +133,11 @@
       <span class="ml-auto font-mono text-[0.7rem] tabular-nums text-muted">{fill(strings.askedToday, { n: desk.asked_today })}</span>
     {/if}
   </header>
+  <div class="list-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
+  {#key client}<OpportunityNotebook {client} />{/key}
   {#if NOTE[client.status]}
     <p class="px-4 py-6 text-sm leading-snug text-muted" role="status">{NOTE[client.status]}</p>
   {:else if desk}
-    <div class="list-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
       <p class="border-b border-line px-4 py-2 text-xs leading-snug text-muted">{fill(strings.lead, { need: desk.need, bar: desk.bar })}</p>
       {#if desk.why}<p class="border-b border-line px-4 py-2 text-xs leading-snug text-white/75" role="status">{desk.why}</p>{/if}
       {#if client.error}<p class="border-b border-line px-4 py-2 text-xs leading-snug text-bad" role="alert">{client.error}</p>{/if}
@@ -194,6 +196,6 @@
           {#each earlier as x, i (x.id)}{@render card(x, i)}{/each}
         </ul>
       {/if}
-    </div>
   {/if}
+  </div>
 </div>

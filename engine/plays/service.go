@@ -594,6 +594,8 @@ func (s *Service) Routes() map[string]http.Handler {
 			}
 			writeJSON(w, http.StatusOK, out)
 		}),
+		opportunityRead: guard(func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, http.StatusOK, s.Store.observations()) }),
+		opportunityAdd:  guard(s.addObservation),
 		IDEAS_ROUTE: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 			writeJSON(w, http.StatusOK, s.IdeaStatus())
 		}),
