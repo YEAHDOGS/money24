@@ -338,7 +338,7 @@ func (x *Idea) score(now time.Time) {
 		odds += b.Odds / float64(len(x.Backers))
 		priced += b.Priced / float64(len(x.Backers))
 	}
-	x.Parts = []IdeaPart{{PART_ODDS, odds}}
+	x.Parts = []IdeaPart{{PART_ODDS, math.Round(odds)}}
 	add := func(on bool, label string, points float64) {
 		if on {
 			x.Parts = append(x.Parts, IdeaPart{label, points})
