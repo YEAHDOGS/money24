@@ -262,6 +262,8 @@ func Draft(c Contract, m Market, t Template, now time.Time) Play {
 	if entry > 0 {
 		p.Qty = math.Max(1, math.Floor(t.BudgetUSD/(entry*mult)))
 	}
+	// The bigger the play against the account, the tighter its stop and exits.
+	t, p.Stake = t.staked(entry * p.Qty * mult)
 	p.Stop = math.Max(PRICE_TICK, math.Round(entry*(1-t.StopPct/PERCENT)*CENT)/CENT)
 	left := p.Qty
 	for _, r := range t.Ladder {

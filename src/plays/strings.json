@@ -53,6 +53,8 @@
     "rulesFailing": "rules failing",
     "active": "Active",
     "found": "Found",
+    "risk": { "low": "Low risk", "medium": "Medium risk", "high": "High risk" },
+    "riskNote": "This play costs {pct} of the account. The bigger the bet, the tighter its stop and the sooner it sells.",
     "foundNote": "Opened by Money 24 from a news story, with nobody at the keyboard"
   },
   "detail": {

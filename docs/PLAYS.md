@@ -71,6 +71,22 @@ $150 budget, entry at the mid, stop −50%, sell ⅓ at +100%, ⅓ at +300%, run
 trading day before expiry at 3 PM New York, sideways exit after a day, glitch plan after 15 minutes
 without a quote, calamity flatten on a 10% gap. All editable.
 
+**Every play has a risk level: its stake against the account** (`stake` on the play, `engine/plays/stake.go`).
+The bigger the bet, the tighter the bracket, so a large play takes its money early instead of waiting for a double.
+The template's `stakes` list holds the tiers, and each replaces the stop, the ladder's gains and the runner's target:
+
+| Stake (cost ÷ account) | Risk | Stop | Exits | Runner |
+| --- | --- | --- | --- | --- |
+| under 3% | low | the template's (−50%) | the template's (+100%, +300%) | +700% |
+| 3% to under 7% | medium | −35% | +40%, +100% | +250% |
+| 7% and up | high | −25% | +20%, +40% | +100% |
+
+A play of one contract sells whole at its first exit. A high-risk play of one contract therefore risks 25% to make
+20%, which the `reward_risk` rule reports: it has to win more than half the time to pay. The stop is no tighter than
+−25% because an option's bid sits under its ask by the spread, and a stop inside the spread fills the moment the play
+enters. With the budget at the 10% cap nearly every play is medium or high; a smaller `budget_usd` makes more, smaller,
+low-risk plays. Crypto and scout plays keep their own brackets. The list shows the level and the share on every card.
+
 ### Desk switches
 
 - **Auto trade** (on): a pasted link is planned and traded in the same moment.

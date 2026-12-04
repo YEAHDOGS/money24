@@ -4,7 +4,7 @@
    * make and lose, and how many rules it is failing or broke on its way to the desk.
    */
   import strings from './strings.json';
-  import { entryLine, needsLine, failing, pct, pnl, usd, realized } from './play-format.js';
+  import { entryLine, fill, needsLine, failing, pct, pnl, usd, realized } from './play-format.js';
   import TriangleAlert from '@lucide/svelte/icons/triangle-alert';
   import PlaySchedule from './PlaySchedule.svelte';
 
@@ -12,6 +12,8 @@
   let { item, selected, onPick } = $props();
 
   const STATUS_CLASS = { draft: 'border-line text-white/70', armed: 'border-paper text-paper', closed: 'border-muted text-muted' };
+
+  const RISK_CLASS = { low: 'border-ok/60 text-ok', medium: 'border-paper/70 text-paper', high: 'border-bad/70 text-bad' };
 
   const play = $derived(item.play);
   const report = $derived(item.report);
@@ -44,6 +46,10 @@
     {#if entry}<span class={play.entry_order?.lapsed ? 'text-muted' : 'text-warn'} title={play.entry_order?.why}>{entry}</span>{/if}
     <span class="text-ok">{strings.card.maxProfit} +{usd(report.payoff.max_profit_usd)}</span>
     <span class="text-bad">{strings.card.plannedLoss} −{usd(report.payoff.planned_loss_usd)}</span>
+    {#if play.stake}
+      <span class="rounded-sm border px-1.5 text-[0.62rem] font-bold tracking-wider whitespace-nowrap uppercase {RISK_CLASS[play.stake.risk] ?? RISK_CLASS.high}"
+        title={fill(strings.card.riskNote, { pct: pct(play.stake.pct_of_account) })}>{strings.card.risk[play.stake.risk] ?? play.stake.risk} · {pct(play.stake.pct_of_account)}</span>
+    {/if}
     {#if play.found_by}<span class="rounded-sm border border-neon-red/60 px-1.5 text-[0.62rem] font-bold tracking-wider text-neon-red uppercase" title={strings.card.foundNote}>{strings.card.found}</span>{/if}
     {#if play.category}<span class="truncate rounded-sm bg-white/8 px-1.5 text-[0.62rem] font-bold tracking-wider text-white/80 uppercase">{play.category}</span>{/if}
     {#if broke || fails.blocks}

@@ -87,6 +87,10 @@ type Item struct {
 }
 
 func (s *Service) item(p Play, all []Play, rules Rules, now time.Time) Item {
+	// A play from before stakes were kept is measured against the account as it stands.
+	if p.Stake == nil {
+		p.Stake, _ = stakeOf(p.Entry*p.Qty*p.Multiplier(), s.account(now), rules.Template.Stakes)
+	}
 	return Item{Play: p, Report: Build(p, rules, Book{Others: all, Now: now})}
 }
 
@@ -136,7 +140,7 @@ func (s *Service) paper(p Play, now time.Time) (Play, error) {
 	if err := entryAllowed(p, now); err != nil {
 		return p, err
 	}
-	if cost, limit := p.Qty*p.Entry*p.Multiplier(), s.playCap(now); cost > limit {
+	if cost, limit := p.Qty*p.Entry*p.Multiplier(), s.account(now)*MAX_PLAY_PCT/PERCENT; cost > limit {
 		return p, fmt.Errorf(WHY_PLAY_TOO_BIG, cost, MAX_PLAY_PCT, limit)
 	}
 	if s.Paper == nil {

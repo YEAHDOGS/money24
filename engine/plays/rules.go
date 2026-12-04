@@ -110,6 +110,10 @@ type Template struct {
 	NoQuoteMinutes       int            `json:"no_quote_minutes"`
 	GapPct               float64        `json:"gap_pct"`
 	Calamity             string         `json:"calamity"`
+	// Stakes tighten the stop and the exits as a play costs more of the account. Nil: the defaults.
+	Stakes []StakeTier `json:"stakes"`
+	// AccountUSD is the account a desk sizes the play against. Set when a play is drafted, never saved.
+	AccountUSD float64 `json:"-"`
 }
 
 // Rules is the whole rulebook: checks, weights, the news filter, the starting bracket and the
@@ -182,6 +186,7 @@ func DOGSRules() Rules {
 			ExitDaysBeforeExpiry: 1, ExitHour: 15, HoldDays: 5,
 			SidewaysMinutes: 1440, SidewaysMinGainPct: 0, NoQuoteMinutes: 15, GapPct: 10,
 			Calamity: "Halt, gap or broken feed: cancel every resting exit, flatten at the bid when a two-sided market returns, and take no new plays on the symbol for a day.",
+			Stakes:   DefaultStakes(),
 		},
 		AutoPaper:          true,
 		PaperIgnoresBlocks: true,
@@ -218,6 +223,9 @@ func (r Rules) merged() Rules {
 	}
 	if r.Template.BudgetUSD <= 0 {
 		r.Template = d.Template
+	}
+	if r.Template.Stakes == nil {
+		r.Template.Stakes = d.Template.Stakes
 	}
 	if r.Version == 0 {
 		r.Version = RULES_VERSION
