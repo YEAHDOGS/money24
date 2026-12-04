@@ -1,0 +1,70 @@
+{
+  "title": "Ideas",
+  "lead": "The desk reads every fresh notice, story and move, and asks the AI apps which stock it moves that the headline does not name. Every app proposes, then every app votes. An idea is suggested only when {need} or more would take it, it scores {bar} or better, and the stock has not already made the move.",
+  "demo": "The idea desk runs on a live desk only. The demo has no AI apps to ask.",
+  "offline": "The desk is not answering. Ideas show here once it does.",
+  "older": "This desk has no idea desk yet. Install the latest update on the server.",
+  "state": {
+    "thought": "Thought {ago}",
+    "thinking": "Asking the AI apps now",
+    "waiting": "Last thought {ago}",
+    "never": "Has not thought yet",
+    "off": "Off",
+    "no AI": "No AI app is connected",
+    "full": "Done for today",
+    "error": "Could not think"
+  },
+  "next": "looks again {when}",
+  "askedToday": "{n} thinking passes today",
+  "record": {
+    "title": "How its suggestions did",
+    "none": "No suggestion has run its course yet. Each one is scored when its days are up: it paid if the stock went 3% its way.",
+    "line": "{suggested} suggested, {hit} paid, {miss} did not, {open} still running"
+  },
+  "sections": {
+    "suggested": "Suggested",
+    "watching": "Watching",
+    "earlier": "Earlier",
+    "ballot": "Last look: everything it considered",
+    "apps": "The AI apps on the last look"
+  },
+  "empty": {
+    "suggested": "Nothing clears the bar right now. Most hours have nothing, and that is the point: it only speaks when more than one AI app would put money on it.",
+    "watching": "Nothing is waiting on a second vote.",
+    "ballot": "It has not asked the apps yet."
+  },
+  "side": { "up": "Calls", "down": "Puts" },
+  "score": "Score",
+  "scoreNote": "The apps' own odds, moved by what the desk can check itself. It is a ranking, not a probability.",
+  "status": {
+    "suggested": "Suggested",
+    "watching": "Watching",
+    "spent": "Already moved",
+    "played": "Drafted",
+    "dropped": "Dismissed",
+    "expired": "Ran its course"
+  },
+  "outcome": { "hit": "Paid", "miss": "Did not pay" },
+  "from": "From the news",
+  "kill": "Wrong if",
+  "backers": "{n} of {asked} apps would take it",
+  "primary": "Primary source",
+  "onMap": "On the map",
+  "offMap": "Off the map",
+  "price": "{symbol} was {then} when it was {word}, now {now}",
+  "priceWord": { "suggested": "suggested", "other": "first thought of" },
+  "since": "{pct} its way since, best {best}",
+  "today": "{pct} today",
+  "horizon": "{days} trading days, to {date}",
+  "why": "Why this score",
+  "appOdds": "{odds}% odds, thinks {priced}% is priced in",
+  "proposed": "proposed it",
+  "play": "Draft the play",
+  "playing": "Drafting",
+  "openPlay": "Open the play",
+  "dismiss": "Dismiss",
+  "ballotLine": "{takes} of {asked} would take it",
+  "ballotBy": "proposed by {apps}",
+  "ballotMap": "from the desk's map",
+  "appLine": "{state}, {seconds}s, proposed {proposed}, would take {took}"
+}

@@ -3,7 +3,8 @@
    * Money 24 Plays: everything that is active, in one place. The paper profit and loss across the top (by
    * day, week, month, year or all time; every play is paper traded), every play with what has to happen
    * for it to pay, the same plays by day, a link inbox that turns a pasted Robinhood or Webull link into a
-   * trade at once, and the rulebook.
+   * trade at once, the rulebook, and the idea desk: the plays the runner thought of on its own, which is
+   * what the page opens on.
    * Wide screens: plays | detail, split by 1px lines; the inbox (paste a link, its history, the runner)
    * slides in over the list from the Inbox button and out again.
    * Phones: one pane at a time with tabs at the bottom. Phones on their side: icon rail | list | detail.
@@ -24,6 +25,10 @@
   import pnlStrings from './pnl.json';
   import { PERIODS, PERIOD_DAY, STORE_PERIOD, demoDaily, readDaily } from './pnl.js';
   import RulesEditor from './RulesEditor.svelte';
+  import IdeaBoard from './IdeaBoard.svelte';
+  import { IdeasClient } from './ideas-client.svelte.js';
+  import ideaStrings from './ideas.json';
+  import Lightbulb from '@lucide/svelte/icons/lightbulb';
   import AppHeader from '../lib/AppHeader.svelte';
   import AppFooter from '../lib/AppFooter.svelte';
   import RunnerSettings from '../trading/RunnerSettings.svelte';
@@ -50,7 +55,9 @@
   const TAB_INBOX = 'inbox';
   const TAB_RULES = 'rules';
   const TAB_SCRIBE = 'scribe';
+  const TAB_IDEAS = 'ideas';
   const PHONE_TABS = [
+    { id: TAB_IDEAS, icon: Lightbulb },
     { id: TAB_PLAYS, icon: Zap },
     { id: TAB_PLAY, icon: Crosshair },
     { id: TAB_INBOX, icon: Inbox },
@@ -71,10 +78,11 @@
   let runnerUrl = $state(stored(STORE_RUNNER, DEFAULT_RUNNER));
   let runnerSecret = $state(stored(STORE_SECRET, ''));
   let client = $state(untrack(() => new PlaysClient(runnerUrl, runnerSecret)));
+  let ideas = $state(untrack(() => new IdeasClient(runnerUrl, runnerSecret)));
   let now = $state(Date.now());
   let mode = $state(MODE_WIDE);
   const linkedId = new URLSearchParams(location.search).get(PLAY_PARAM) ?? '';
-  let tab = $state(linkedId ? TAB_PLAY : TAB_PLAYS);
+  let tab = $state(linkedId ? TAB_PLAY : TAB_IDEAS);
   let filter = $state(FILTER_ALL);
   let selectedId = $state(linkedId);
   /** @type {import('./pnl.js').Daily | null} the paper record by day; null until it is read */
@@ -127,6 +135,9 @@
     runnerSecret = secret;
     client = new PlaysClient(runnerUrl, runnerSecret);
     client.start();
+    ideas.stop();
+    ideas = new IdeasClient(runnerUrl, runnerSecret);
+    ideas.start();
   }
 
   function pick(/** @type {string} */ id) {
@@ -141,6 +152,7 @@
 
   onMount(() => {
     client.start();
+    ideas.start();
     const phone = matchMedia(PHONE_QUERY);
     const landscape = matchMedia(LANDSCAPE_QUERY);
     const sync = () => {
@@ -153,6 +165,7 @@
     return () => {
       clearInterval(tick);
       client.stop();
+      ideas.stop();
       phone.removeEventListener('change', sync);
       landscape.removeEventListener('change', sync);
     };
@@ -165,8 +178,12 @@
   const visible = $derived(filter === FILTER_ALL ? client.items : client.items.filter((x) => x.play.status === filter));
   const selected = $derived(client.items.find((x) => x.play.id === selectedId) ?? client.items[0]);
   const showList = $derived(mode === MODE_WIDE || (mode === MODE_LANDSCAPE ? tab !== TAB_INBOX : tab === TAB_PLAYS));
-  const showDetail = $derived(mode !== MODE_PHONE || tab === TAB_PLAY || tab === TAB_RULES || tab === TAB_SCRIBE);
+  const showDetail = $derived(mode !== MODE_PHONE || tab === TAB_PLAY || tab === TAB_RULES || tab === TAB_SCRIBE || tab === TAB_IDEAS);
   const detailIsRules = $derived(tab === TAB_RULES);
+  /** The name each tab goes by: the idea desk and the scribe keep theirs with their own strings. */
+  const tabName = (/** @type {string} */ id) => ({ [TAB_SCRIBE]: scribeStrings.title, [TAB_IDEAS]: ideaStrings.title })[id] ?? strings.tabs[id];
+  /** Ideas the desk suggests right now: the count on the Ideas button. */
+  const suggestedCount = $derived((ideas.desk?.ideas ?? []).filter((/** @type {any} */ x) => x.status === 'suggested').length);
 </script>
 
 <svelte:head><title>{strings.title}</title></svelte:head>
@@ -189,6 +206,12 @@
         <button type="button" aria-expanded={railOpen} aria-controls="inbox-rail" title={railOpen ? strings.tabs.hideInbox : strings.tabs.showInbox} onclick={() => { railOpen = !railOpen; }}
           class="spring flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:border-neon-red {railOpen ? 'border-neon-red text-neon-red' : 'border-line text-white/70 hover:text-white'}">
           <Inbox class="size-3" aria-hidden="true" />{strings.tabs.inbox} <span class="font-mono tabular-nums text-muted">{client.links.length}</span>
+        </button>
+      {/if}
+      {#if mode === MODE_WIDE}
+        <button type="button" aria-pressed={tab === TAB_IDEAS} onclick={() => { tab = tab === TAB_IDEAS ? TAB_PLAY : TAB_IDEAS; }}
+          class="spring flex items-center gap-1 rounded-sm border px-2 py-0.5 text-[0.68rem] font-bold uppercase tracking-wider focus-visible:outline-none focus-visible:border-neon-red {tab === TAB_IDEAS ? 'border-neon-red text-neon-red' : 'border-line text-white/70 hover:text-white'}">
+          <Lightbulb class="size-3" aria-hidden="true" />{ideaStrings.title} <span class="font-mono tabular-nums text-muted">{suggestedCount}</span>
         </button>
       {/if}
       {#each FILTERS as f (f)}
@@ -224,7 +247,7 @@
       <ul class="list-scroll min-h-0 flex-1 divide-y divide-line overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
         {#each visible as item (item.play.id)}
           <li>
-            <PlayCard {item} selected={!detailIsRules && selected?.play.id === item.play.id} onPick={() => pick(item.play.id)} />
+            <PlayCard {item} selected={!detailIsRules && tab !== TAB_IDEAS && selected?.play.id === item.play.id} onPick={() => pick(item.play.id)} />
           </li>
         {:else}
           <li class="px-5 py-10 text-sm text-muted">{client.status === 'offline' ? strings.offlineHint : strings.empty}</li>
@@ -241,8 +264,10 @@
 {/snippet}
 
 {#snippet detail()}
-  <section aria-label={tab === TAB_SCRIBE ? scribeStrings.title : detailIsRules ? strings.tabs.rules : strings.tabs.play} class="@container flex min-h-0 flex-col border-line">
-    {#if tab === TAB_SCRIBE}
+  <section aria-label={tab === TAB_PLAYS || tab === TAB_INBOX ? strings.tabs.play : tabName(tab)} class="@container flex min-h-0 flex-col border-line">
+    {#if tab === TAB_IDEAS}
+      <IdeaBoard client={ideas} {now} onPlay={(id) => { client.refreshPlays().catch(() => {}); pick(id); }} />
+    {:else if tab === TAB_SCRIBE}
       {#key client}
         <ScribePanel {runnerUrl} {runnerSecret} providers={client.providers} status={client.status} />
       {/key}
@@ -294,8 +319,8 @@
   <div class="grid min-h-0 w-full flex-1 grid-cols-[3rem_15rem_minmax(0,1fr)] select-text">
     <nav class="theme-flip bg-app text-white flex flex-col items-center gap-1 border-r border-line py-2" aria-label="Sections">
       {#each PHONE_TABS.filter((t) => t.id !== TAB_PLAY) as t (t.id)}
-        <button type="button" aria-pressed={tab === t.id || (t.id === TAB_PLAYS && tab === TAB_PLAY)} aria-label={t.id === TAB_SCRIBE ? scribeStrings.title : strings.tabs[t.id]} onclick={() => { tab = t.id; }}
-          class="spring grid size-10 place-items-center rounded-sm focus-visible:outline focus-visible:outline-neon-red {tab === t.id || (t.id === TAB_PLAYS && tab === TAB_PLAY) ? 'bg-white/5 text-neon-red' : 'text-white/55'}">
+        <button type="button" aria-pressed={tab === t.id || (t.id === TAB_PLAYS && tab === TAB_PLAY)} aria-label={tabName(t.id)} onclick={() => { tab = t.id; }}
+          class="spring grid size-9 place-items-center rounded-sm focus-visible:outline focus-visible:outline-neon-red {tab === t.id || (t.id === TAB_PLAYS && tab === TAB_PLAY) ? 'bg-white/5 text-neon-red' : 'text-white/55'}">
           <t.icon class="size-5" aria-hidden="true" />
         </button>
       {/each}
@@ -319,13 +344,13 @@
         {@render detail()}
       {/if}
     </div>
-    <nav data-tour="plays-tabs" class="theme-flip bg-app text-white grid grid-cols-5 border-t border-line" aria-label="Sections">
+    <nav data-tour="plays-tabs" class="theme-flip bg-app text-white grid grid-cols-6 border-t border-line" aria-label="Sections">
       {#each PHONE_TABS as t (t.id)}
         {@const alert = t.id === TAB_PLAY && selected ? failing(selected.report).blocks : 0}
         <button type="button" aria-pressed={tab === t.id} onclick={() => { tab = t.id; }}
-          class="spring relative flex flex-col items-center gap-0.5 py-2.5 text-[0.65rem] font-bold uppercase tracking-wider focus-visible:bg-white/5 focus-visible:outline-none {tab === t.id ? 'text-neon-red' : 'text-white/55'}">
+          class="spring relative flex min-w-0 flex-col items-center gap-0.5 py-2.5 text-[0.6rem] font-bold uppercase tracking-wide focus-visible:bg-white/5 focus-visible:outline-none {tab === t.id ? 'text-neon-red' : 'text-white/55'}">
           <t.icon class="size-5" aria-hidden="true" />
-          {t.id === TAB_SCRIBE ? scribeStrings.title : strings.tabs[t.id]}
+          {tabName(t.id)}
           {#if alert}<span class="absolute top-1.5 right-[calc(50%-1.4rem)] size-1.5 rounded-full bg-warn" aria-hidden="true"></span>{/if}
         </button>
       {/each}

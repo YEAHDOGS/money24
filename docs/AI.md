@@ -87,6 +87,22 @@ never moves the odds until you verify it, and applying a suggested bracket is a 
 The same reads run when a pasted link has **AI read** ticked, and when the flow desk opens a play with
 its rulebook's AI read turned on.
 
+## More than one free model
+
+OpenCode serves free models from several labs with no account. Each one named in
+`M24D_AI_OPENCODE_MORE` (by default `opencode/hy4-flash-free` and `opencode/iceman-free`, beside the
+first, `opencode/deepseek-v4.1-flash-free`) is asked as an app of its own, so a machine with no
+subscription signed in still has three independent opinions and can reach a quorum of two. Set it to
+`off` to ask only the first. Free models come and go: one that stops answering shows as failed on the AI
+panel, and the list is yours to change (`opencode models` prints what is on offer).
+
+## The idea desk
+
+The idea desk (docs/PLAYS.md, item 9) asks every connected app twice per thinking pass: once to propose
+plays from the whole board, once to vote on the pooled list. Both are deep asks with no web, up to three
+minutes each, and at most 90 passes a day. On the server's free models a pass takes two to five minutes;
+on Claude and ChatGPT about thirty seconds.
+
 ## Routes
 
 | Route | Who | What |

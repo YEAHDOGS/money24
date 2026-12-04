@@ -33,6 +33,13 @@ const (
 	CODEX_EFFORT   = "low"
 	GEMINI_MODEL   = "gemini-3.8-flash-low"
 	OPENCODE_MODEL = "opencode/deepseek-v4.1-flash-free"
+	// OpenCode serves free models from several labs, and each is a second opinion of its own: a
+	// machine with no subscription signed in still has more than one AI to agree. Each model here is
+	// asked as its own app. M24D_AI_OPENCODE_MORE replaces the list; "off" asks only the first model.
+	OPENCODE_MORE        = "opencode/hy4-flash-free,opencode/iceman-free"
+	OPENCODE_MORE_OFF    = "off"
+	OPENCODE_MODEL_PATH  = "opencode/"
+	OPENCODE_FREE_SUFFIX = "-free"
 	// Deep asks (advice on one play, asked by a person) trade speed for a stronger read.
 	CLAUDE_DEEP_MODEL = "sonnet"
 	GEMINI_DEEP_MODEL = "gemini-3.8-flash-medium"
@@ -47,6 +54,7 @@ const (
 	ENV_CODEX_MODEL    = "M24D_AI_CODEX_MODEL"
 	ENV_GEMINI_MODEL   = "M24D_AI_GEMINI_MODEL"
 	ENV_OPENCODE_MODEL = "M24D_AI_OPENCODE_MODEL"
+	ENV_OPENCODE_MORE  = "M24D_AI_OPENCODE_MORE"
 	ENV_APPS           = "M24D_AI_APPS" // comma-separated app ids to use; empty uses every one that is installed
 
 	SCHEMA_FILE   = "schema.json"
@@ -158,6 +166,21 @@ func Apps() []App {
 	for i := range apps {
 		apps[i].Model = cmp.Or(os.Getenv(apps[i].envName), apps[i].Model)
 		apps[i].DeepModel = cmp.Or(os.Getenv(apps[i].envName+ENV_DEEP_SUFFIX), apps[i].DeepModel, apps[i].Model)
+	}
+	more := cmp.Or(strings.TrimSpace(os.Getenv(ENV_OPENCODE_MORE)), OPENCODE_MORE)
+	if more == OPENCODE_MORE_OFF {
+		return apps
+	}
+	first := apps[len(apps)-1]
+	for _, model := range strings.Split(more, ",") {
+		model = strings.TrimSpace(model)
+		if model == "" || model == first.Model {
+			continue
+		}
+		short := strings.TrimSuffix(strings.TrimPrefix(model, OPENCODE_MODEL_PATH), OPENCODE_FREE_SUFFIX)
+		next := first
+		next.ID, next.Name, next.Model, next.DeepModel = APP_OPENCODE+"-"+short, first.Name+" "+short, model, model
+		apps = append(apps, next)
 	}
 	return apps
 }

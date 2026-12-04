@@ -517,6 +517,8 @@ func main() {
 	// The alert watch reads newsd's move board at every hour: a chain of linked instruments past its bar
 	// is filed for the bell and pushed to the phone when a Telegram bot is set.
 	go playService.RunAlerts(ctx)
+	// The idea desk thinks at every hour: it asks the AI apps what the board moves that nobody has named yet.
+	go playService.RunIdeas(ctx)
 	// The crypto desk does the same for coins from their own candles, around the clock.
 	go playService.RunCrypto(ctx)
 	// The flow desk follows the most premium traded in the most traded options, through the stock session.

@@ -187,12 +187,24 @@ func queryInt(r *http.Request, key string, fallback int64) int64 {
 
 func (a *api) events(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	events, err := a.svc.store.events(r.Context(), EventQuery{
+	query := EventQuery{
 		Limit:    int(queryInt(r, "limit", DEFAULT_LIMIT)),
 		BeforeID: queryInt(r, "before", 0),
 		Kind:     q.Get("kind"),
 		Tag:      q.Get("tag"),
-	})
+	}
+	if q.Get("primary") == "1" {
+		// Only notices: what an agency, a central bank or a filing desk published itself.
+		feeds := []string{}
+		for feed, primary := range a.svc.stories.reader.primary {
+			if primary {
+				feeds = append(feeds, feed)
+			}
+		}
+		list, _ := json.Marshal(feeds)
+		query.Primary = string(list)
+	}
+	events, err := a.svc.store.events(r.Context(), query)
 	if err != nil {
 		writeJSON(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
 		return

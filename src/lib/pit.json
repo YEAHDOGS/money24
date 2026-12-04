@@ -1,7 +1,7 @@
 {
   "button": "The Pit: play alerts",
   "title": "The Pit",
-  "empty": "Nothing yet. A play that starts or changes phase shows up here, and so does a chain of linked markets that moves past its bar.",
+  "empty": "Nothing yet. A play that starts or changes phase shows up here, and so do a chain of linked markets that moves past its bar and every idea the idea desk suggests.",
   "demo": "The demo has no live desk, so no play moves. On the desk, every new play and phase change lands here.",
   "new": "New play",
   "moved": "{from} to {to}",

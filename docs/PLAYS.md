@@ -155,7 +155,36 @@ Rules for the AI layer:
    way, and again when its lead has gone twice as far. Every play the finder opens or drafts raises one
    too. Alerts are served at `GET /api/alerts`, shown by the bell, and pushed to Telegram when a bot is
    set (docs/RUNNING.md).
-9. **Where AI goes next** (not built): a scan of the catalyst calendar for scheduled events (a launch date, an earnings day)
+9. **The idea desk** (built Dec 3, 2026, `engine/plays/ideas.go`, `ideas_board.go`, `ideas_desk.go`): the
+   part that thinks. Every five minutes, at every hour, m24d builds a board from newsd: the fresh notices
+   primary sources published themselves (`GET /api/events?primary=1`), the stories of the last day with
+   their further headlines and what the link map ties to each (with today's move), and the chains on the
+   move board. It then asks every connected AI app in two rounds:
+   - **Propose.** Each app names up to five plays: a board item, a US stock or fund with listed options,
+     a side, the chain from the news to the stock, its own odds, how much it thinks is priced in, and what
+     would prove it wrong. The prompt asks for the second-order stock: who is helped or hurt that the
+     headline does not name, what the news threatens, what is now forced to happen.
+   - **Vote.** The proposals are pooled with the stocks the map ties to the board's biggest items (a story
+     holding a primary source, a story gaining articles, a chain). Every candidate gets a live quote, and
+     every app votes take or skip on each one, its own and the others'. Left alone each app names a
+     different stock for the same news and nothing ever agrees; a vote on one list is what makes a quorum.
+
+   An idea is **suggested** only when `IDEA_NEED` (2) or more apps would take it on the same side, its score
+   reaches `IDEA_BAR` (55), the stock has not already moved 6% its way today, and it is not moving 2% the
+   other way. The score is the backing apps' average odds, plus points for a third app, a primary source, a
+   stock already on the map and a tape starting its way, minus points when the apps think the move is mostly
+   priced in. It is a ranking, not a probability. An idea one app would take is kept as **watching**.
+   A suggestion raises an alert (the bell, and Telegram when a bot is set). Nothing here trades: **Draft
+   the play** on an idea picks the contract the finder would and files a draft with the chain as its thesis
+   and each app's reasoning as unverified AI evidence.
+
+   It paces itself: it asks at once when a notice, a story holding one or a chain is new; ordinary new
+   stories wait for the next half hour; an unchanged board is thought over again every two hours; at most
+   90 thinking passes a day. Every idea is followed to its horizon and marked **paid** when the stock went
+   3% its way from the price at the suggestion, so the desk's record (`record` on `GET /api/plays/ideas`)
+   is measured, not claimed. The same route serves the last ballot with every candidate that was skipped.
+   The replay of the four tuning events against real apps is in docs/TUNING.md.
+10. **Where AI goes next** (not built): a scan of the catalyst calendar for scheduled events (a launch date, an earnings day)
    so a play can be opened before the coverage starts (the "middle agent" in
    notes/catalyst-and-filings.md). Both stay desk first and are scored like any source.
 
@@ -178,6 +207,10 @@ Every input is kept in the link history with what it became, or why it failed.
 
 See `Routes()` in `engine/plays/service.go`. Reads are open to the allowed origins; writes need
 the local desk or the webhook secret, like the rest of m24d.
+
+`GET /api/plays/ideas` is the idea desk: its last pass, the ballot, each app's part in it, its record and
+every idea on file. `POST /api/plays/ideas/{id}/play` drafts the option play for one, and
+`POST /api/plays/ideas/{id}/dismiss` takes one off the list. The Plays page opens on it (`IdeaBoard.svelte`).
 
 `GET /api/plays/daily` (`engine/plays/daily.go`) is the paper record by day, read by the Plays page
 (`src/plays/pnl.js`). The bar across its top (`PnlBar.svelte`) sums it over a period: press the figure to

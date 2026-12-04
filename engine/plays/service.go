@@ -74,6 +74,10 @@ type Service struct {
 	entries entryDesk
 	// snapshot stands in for Resolver.Snapshot when set, so the entry watcher can be checked with no network.
 	snapshot func(context.Context, Contract, time.Time) Market
+	// ideas is the idea desk's last pass and what it last thought about.
+	ideas ideaDesk
+	// ticks stands in for the market's live quotes when set, so the idea desk can be checked with no network.
+	ticks func(context.Context, []string) ([]market.Tick, error)
 }
 
 // Item is a play with its report, as the UI reads it.
@@ -346,7 +350,10 @@ func writeErr(w http.ResponseWriter, status int, err error) {
 //	GET    /api/plays/entries         the entry watcher's last pass: how many drafts wait, entered, lapsed
 //	GET    /api/plays/daily           the paper record by New York day: realized P&L, wins, losses, each day's plays
 //	GET    /api/plays/scout           the scout's board: open plays best first, closed ones, each setup's record
-//	GET    /api/alerts                moves past their bar and plays the desks found, newest first
+//	GET    /api/alerts                moves past their bar, plays the desks found and ideas, newest first
+//	GET    /api/plays/ideas           the idea desk: its last pass, the ballot, its record and every idea
+//	POST   /api/plays/ideas/{id}/play draft the option play for an idea
+//	POST   /api/plays/ideas/{id}/dismiss take an idea off the list
 func (s *Service) Routes() map[string]http.Handler {
 	guard := func(h http.HandlerFunc) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -571,6 +578,24 @@ func (s *Service) Routes() map[string]http.Handler {
 				return
 			}
 			writeJSON(w, http.StatusOK, out)
+		}),
+		IDEAS_ROUTE: http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			writeJSON(w, http.StatusOK, s.IdeaStatus())
+		}),
+		IDEA_PLAY_ROUTE: guard(func(w http.ResponseWriter, r *http.Request) {
+			p, err := s.playIdea(r.Context(), r.PathValue("id"), time.Now())
+			if err != nil {
+				writeErr(w, map[bool]int{true: http.StatusNotFound, false: http.StatusBadGateway}[errors.Is(err, ErrNoIdea)], err)
+				return
+			}
+			reply(w, p)
+		}),
+		IDEA_DROP_ROUTE: guard(func(w http.ResponseWriter, r *http.Request) {
+			if err := s.dropIdea(r.PathValue("id"), time.Now()); err != nil {
+				writeErr(w, http.StatusNotFound, err)
+				return
+			}
+			writeJSON(w, http.StatusOK, s.IdeaStatus())
 		}),
 		"GET /api/plays/finder": http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, http.StatusOK, s.FinderStatus())

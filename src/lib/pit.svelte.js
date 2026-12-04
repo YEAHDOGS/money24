@@ -16,6 +16,8 @@ const NEW_PLAY = 'new';
 const PLAYS_PATH = '/api/plays';
 const ALERTS_PATH = '/api/alerts';
 const ALERT_MOVE = 'move';
+const ALERT_IDEA = 'idea';
+const IDEAS_PAGE = 'plays.html'; // the Plays page opens on the idea desk
 const MARKET_PAGE = 'markets.html?s=';
 const PLAY_PAGE = 'plays.html?play=';
 
@@ -87,7 +89,7 @@ class Pit {
     }
   }
 
-  /** Moves the runner raised since the last look. Plays it found are left to the plays themselves. */
+  /** Moves and ideas the runner raised since the last look. Plays it found are left to the plays themselves. */
   #alerts(/** @type {{ id: string, at: string, kind: string, title: string, body: string, symbol?: string }[]} */ items) {
     const since = this.#alertAt;
     const newest = items.reduce((at, a) => Math.max(at, Date.parse(a.at)), since ?? 0);
@@ -95,8 +97,9 @@ class Pit {
     save(STORE_ALERT, newest);
     if (since === null) return;
     const fresh = items
-      .filter((a) => a.kind === ALERT_MOVE && Date.parse(a.at) > since)
-      .map((a) => ({ id: a.id, at: Date.parse(a.at), play: '', title: a.title, from: '', to: '', text: a.body, href: MARKET_PAGE + encodeURIComponent(a.symbol ?? '') }));
+      .filter((a) => (a.kind === ALERT_MOVE || a.kind === ALERT_IDEA) && Date.parse(a.at) > since)
+      .map((a) => ({ id: a.id, at: Date.parse(a.at), play: '', title: a.title, from: '', to: '', text: a.body,
+        href: a.kind === ALERT_IDEA ? IDEAS_PAGE : MARKET_PAGE + encodeURIComponent(a.symbol ?? '') }));
     this.#announce(fresh);
   }
 

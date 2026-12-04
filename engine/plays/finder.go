@@ -102,6 +102,7 @@ type foundLink struct {
 	Relation  string  `json:"relation"`
 	Sign      int     `json:"sign"`
 	Angle     string  `json:"angle"`
+	Why       string  `json:"why"`
 	Quoted    bool    `json:"quoted"`
 	RelVolume float64 `json:"rel_volume"`
 	MovePct   float64 `json:"move_pct"`
@@ -114,16 +115,20 @@ func (l foundLink) against(right string) bool {
 
 // foundStory is the part of a newsd story the finder reads.
 type foundStory struct {
-	ID      int64    `json:"id"`
-	Title   string   `json:"title"`
-	Tags    []string `json:"tags"`
-	Outlets int      `json:"outlets"`
-	Angle   struct {
+	ID        int64     `json:"id"`
+	FirstSeen time.Time `json:"first_seen"`
+	Title     string    `json:"title"`
+	Tags      []string  `json:"tags"`
+	Articles  int       `json:"articles"`
+	Outlets   int       `json:"outlets"`
+	Angle     struct {
 		Bullish int `json:"bullish"`
 		Bearish int `json:"bearish"`
 	} `json:"angle"`
 	Attention struct {
-		Score float64 `json:"score"`
+		Score    float64 `json:"score"`
+		LastHour int     `json:"last_hour"`
+		Trend    string  `json:"trend"`
 	} `json:"attention"`
 	Validity struct {
 		Score       float64 `json:"score"`

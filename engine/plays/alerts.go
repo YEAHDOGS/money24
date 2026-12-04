@@ -29,6 +29,7 @@ const (
 	ALERTS_MOVES    = "/api/moves"
 	ALERT_MOVE      = "move"
 	ALERT_PLAY      = "play"
+	ALERT_IDEA      = "idea"
 	MOVE_IN_SESSION = "regular" // newsd's word for a move inside the regular session
 	// A chain alerts once a day each way, and again only when its lead has gone this many times further.
 	ALERT_AGAIN = 2.0
@@ -43,7 +44,7 @@ const (
 type Alert struct {
 	ID      string    `json:"id"`
 	At      time.Time `json:"at"`
-	Kind    string    `json:"kind"` // move or play
+	Kind    string    `json:"kind"` // move, play or idea
 	Title   string    `json:"title"`
 	Body    string    `json:"body"`
 	Key     string    `json:"key,omitempty"`    // what makes a move the same move: its tag, day and direction

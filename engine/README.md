@@ -30,7 +30,7 @@ SQLite, and streams new items live over Server-Sent Events. The same binary runs
 
 | Route | Returns |
 |---|---|
-| `GET /api/events?limit=&before=&kind=&tag=` | newest events (max 500) |
+| `GET /api/events?limit=&before=&kind=&tag=&primary=1` | newest events (max 500). `primary=1` keeps the notices: what a primary-source feed published itself, and every filing, central bank and macro event |
 | `GET /api/stream?after=` | SSE: `settings`, `stats` (meter changes), and one message per new event |
 | `GET /api/calendar?from=&to=` | scheduled events between two Unix-ms times (default: last week to four weeks ahead) |
 | `GET /api/stories?limit=&category=&tag=&country=&q=&tradable=1&lang=` | the stories board: loudest first, with category counts and unexplained movers. English stories only unless `lang` names another language or `all` |

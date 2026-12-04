@@ -253,6 +253,9 @@ type EventQuery struct {
 	AfterID  int64
 	Kind     string
 	Tag      string
+	// Primary keeps what the body that makes the news published itself: the feeds named here (a JSON
+	// array of feed ids) and every event of a primary kind. Empty: no filter.
+	Primary string
 }
 
 // events reads stored events newest first (or, with AfterID, the newest ones after it).
@@ -266,7 +269,8 @@ func (s *Store) events(ctx context.Context, q EventQuery) ([]StoredEvent, error)
 		FROM events
 		WHERE (?1 = 0 OR id < ?1) AND id > ?2 AND (?3 = '' OR kind = ?3)
 			AND (?4 = '' OR EXISTS (SELECT 1 FROM json_each(events.tags) WHERE value = ?4))
-		ORDER BY id DESC LIMIT ?5`, q.BeforeID, q.AfterID, q.Kind, q.Tag, q.Limit)
+			AND (?6 = '' OR kind <> ?7 OR feed IN (SELECT value FROM json_each(?6)))
+		ORDER BY id DESC LIMIT ?5`, q.BeforeID, q.AfterID, q.Kind, q.Tag, q.Limit, q.Primary, KIND_NEWS)
 	if err != nil {
 		return nil, err
 	}

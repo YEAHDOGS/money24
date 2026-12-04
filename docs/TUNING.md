@@ -41,6 +41,41 @@ go test ./plays -run Tuning -v
 6. **By the open it can be over.** MSTR was at 71 fifteen minutes after the open and at 71 near the
    close. The record says so: a tuning event states what would have paid and what would not.
 
+## The idea desk against the four
+
+The idea desk (docs/PLAYS.md, item 9) was put in front of the same four hours with real AI apps on
+Dec 3: each event's headlines and quotes as they stood, among a day's unrelated stories, with every
+story that touches an event removed so nothing tells the apps how it ended.
+
+```sh
+cd engine
+M24_IDEAS_LIVE=1 M24_IDEAS_BOARD=stories.json go test ./plays -run TestIdeasLive -v
+```
+
+`stories.json` is a saved `GET /api/stories` answer. The run spends the plans of the apps signed in on
+the machine, so it never runs on its own.
+
+| Event, and the minute asked | What the apps did | What happened |
+|---|---|---|
+| FAA ground stop, Nov 13, 3:30 PM | Both proposed UAL puts, then both voted skip: "ground stops usually clear quickly" | Airlines fell 7 to 10% over the next week. Missed |
+| Nvidia, Nov 17, 11:00 AM | One proposed NVDA calls; both voted skip: no board decision yet | NVDA +31.5% six days later. Missed, as the finder misses it |
+| NSA notice, Dec 2, 12:15 PM | Claude and ChatGPT proposed LAES, ARQQ, QBTS, NET, PANW, FTNT up and MSTR down. Suggested: **LAES** (both would take it). Watching: ARQQ, NET | From noon to the next open: LAES 2.42 to 3.96 (+64%), ARQQ 14.85 to 27.31 (+84%), NET +11.6%. CRWD, the stock the ticket named, +12% |
+| The same notice, six free models on the server | Suggested: **NET** (4 of 6), **FTNT** (3), **PANW** (2), **LAES** (2) | NET +11.6%, FTNT +9.3% and LAES +64% to the next open |
+| Bitcoin, Dec 3, 3:05 AM | Both proposed MSTR puts from the chain, then both voted skip: "MSTR will gap to match at the open before the desk can trade" | MSTR opened at 73.14 and was at 71 near the close: the open was too late. The skip was right |
+
+What it shows, and what it does not:
+
+- The apps found the stocks with the theme in their own story (two small post-quantum names) that
+  no headline and no row of the link map held, and on Dec 2 those moved five times as far as the
+  security leaders. One app tied the notice to bitcoin's signatures and proposed MSTR puts twelve
+  hours before bitcoin fell; the vote turned it down.
+- They are cautious. An event whose size depends on a fact not yet known (how long a ground stop
+  lasts, whether a board acts) is voted down. That is the "decent chance" bar working, and it is also
+  two misses.
+- Answers differ from run to run: an earlier run suggested both ARQQ and LAES. One replay an event
+  is not a record. The record is the one the desk keeps on itself: every suggestion is followed to
+  its horizon and marked paid or not (`GET /api/plays/ideas`).
+
 ## Still open
 
 - **Open questions** (Nvidia): a named decision that has not been made. The desk has no way to find
