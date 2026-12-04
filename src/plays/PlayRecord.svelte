@@ -5,7 +5,7 @@
    * over the whole timeline of prices: since its own entry, or backtested from the close of any day.
    */
   import strings from './strings.json';
-  import { entryLine, price, usd, pnl } from './play-format.js';
+  import { entryLine, fill, price, usd, pnl } from './play-format.js';
   import { curveShape } from './curve-shape.js';
 
   const T = strings.record;
@@ -54,6 +54,7 @@
     [T.actualAmount, record.actual_amount_usd ? usd(record.actual_amount_usd) : T.amountWaiting],
     ...record.exits.map((/** @type {number} */ x, /** @type {number} */ i) => [`${T.exit} ${i + 1}`, x ? price(x) : T.none, 'text-ok']),
     ...record.stops.map((/** @type {number} */ x, /** @type {number} */ i) => [`${T.stop} ${i + 1}`, x ? price(x) : T.none, 'text-bad']),
+    ...(record.locks ?? []).map((/** @type {{ at: number, stop: number }} */ l, /** @type {number} */ i) => [`${T.lock} ${i + 1}`, fill(T.lockLine, { at: price(l.at), stop: price(l.stop) }), 'text-paper']),
     [T.override, T.overrides[record.stop_override] ?? T.overrides.none, record.stop_override ? 'text-warn' : ''],
   ]);
 

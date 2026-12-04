@@ -138,15 +138,17 @@ type Play struct {
 	Stop  float64 `json:"stop"`  // stop-loss 1: in force until the first exit fills
 	// StopsAfter are stop-loss 2 and 3: where the stop moves once exit 1 and then exit 2 have filled.
 	// Empty leaves it to the stop ladder rule (the entry, then exit 1's price) or, with the rule off, unmoved.
-	StopsAfter []float64  `json:"stops_after,omitempty"`
-	Ladder     []Rung     `json:"ladder"`
-	Runner     Runner     `json:"runner"`
-	Failsafes  Failsafes  `json:"failsafes"`
-	Evidence   []Evidence `json:"evidence"`
-	Market     *Market    `json:"market,omitempty"`
-	Links      []string   `json:"links,omitempty"`
-	Analyses   []Analysis `json:"analyses,omitempty"`
-	Analyzing  string     `json:"analyzing,omitempty"` // the provider reading it right now
+	StopsAfter []float64 `json:"stops_after,omitempty"`
+	Ladder     []Rung    `json:"ladder"`
+	// Locks raise the stop as the price runs, before any exit fills: the play's protection for a gain.
+	Locks     []Lock     `json:"locks,omitempty"`
+	Runner    Runner     `json:"runner"`
+	Failsafes Failsafes  `json:"failsafes"`
+	Evidence  []Evidence `json:"evidence"`
+	Market    *Market    `json:"market,omitempty"`
+	Links     []string   `json:"links,omitempty"`
+	Analyses  []Analysis `json:"analyses,omitempty"`
+	Analyzing string     `json:"analyzing,omitempty"` // the provider reading it right now
 
 	JournalID  int64     `json:"journal_id,omitempty"` // the plan's journal id once armed
 	ArmedAt    time.Time `json:"armed_at,omitzero"`

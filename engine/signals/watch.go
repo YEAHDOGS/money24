@@ -1,6 +1,7 @@
 package signals
 
 import (
+	"fmt"
 	"math"
 	"sort"
 	"strings"
@@ -10,6 +11,8 @@ import (
 const (
 	ACTION_FILL        = "fill" // one take-profit rung sold; the position is still open
 	ACTION_VOID        = "void" // dropped unscored: there was never a price to close it at
+	ACTION_LOCK        = "lock" // the price reached a profit lock: the stop moved up, nothing sold
+	NOTE_LOCK          = "the bid reached %g: the stop is now %g"
 	REASON_STOP        = "stop"
 	REASON_TARGET      = "target"
 	REASON_TIME        = "time"
@@ -27,16 +30,22 @@ type position struct {
 	plan       Plan
 	left       float64 // units not sold yet
 	next       int     // index of the next unfilled target
+	locked     int     // profit locks reached so far
 	realized   float64 // USD banked by filled targets
 	exitCalled bool    // the source said it is out, and we follow its exits
 }
 
-// stop is the stop in force once that many targets have filled: the plan's own, then its ladder.
+// stop is the stop in force once that many targets have filled: the plan's own, then its ladder,
+// and never under the last profit lock the price reached.
 func (p *position) stop(filled int) float64 {
-	if filled == 0 || len(p.plan.StopsAfter) == 0 {
-		return p.plan.Stop
+	stop := p.plan.Stop
+	if filled > 0 && len(p.plan.StopsAfter) > 0 {
+		stop = p.plan.StopsAfter[min(filled, len(p.plan.StopsAfter))-1]
 	}
-	return p.plan.StopsAfter[min(filled, len(p.plan.StopsAfter))-1]
+	if p.locked > 0 {
+		stop = max(stop, p.plan.Locks[min(p.locked, len(p.plan.Locks))-1].Stop)
+	}
+	return stop
 }
 
 func (p *position) pnl(price, qty float64) float64 {
@@ -88,6 +97,10 @@ func (p *position) step(q Quote, priced bool, now time.Time) []Entry {
 		}
 		out = append(out, p.line(ACTION_FILL, now, &Result{PnLUSD: gain, Reason: REASON_TARGET, Qty: qty, Price: t.Price}, ""))
 	}
+	// A lock the bid has reached moves the stop from the next tick on; nothing is sold for it.
+	for i := p.locked; i < len(p.plan.Locks) && q.Bid >= p.plan.Locks[i].At; i++ {
+		out = append(out, p.line(ACTION_LOCK, now, nil, fmt.Sprintf(NOTE_LOCK, p.plan.Locks[i].At, p.plan.Locks[i].Stop)))
+	}
 	stopAt := p.plan.TimeStopAt
 	switch {
 	case p.exitCalled:
@@ -108,6 +121,8 @@ func (r *Runner) hold(e Entry) {
 	case e.Action == ACTION_FILL && e.Result != nil && r.held[e.PlanID] != nil:
 		p := r.held[e.PlanID]
 		p.left, p.next, p.realized = p.left-e.Result.Qty, p.next+1, p.realized+e.Result.PnLUSD
+	case e.Action == ACTION_LOCK && r.held[e.PlanID] != nil:
+		r.held[e.PlanID].locked++
 	case e.Action == ACTION_CLOSE || e.Action == ACTION_VOID:
 		delete(r.held, e.PlanID)
 		delete(r.open, positionKey(e.Signal))

@@ -50,6 +50,7 @@ type Record struct {
 	Exits          []float64 `json:"exits"`               // exit 1, 2 and 3: the ladder, then the runner's target
 	Stops          []float64 `json:"stops"`               // stop-loss 1, 2 and 3: the stop before any exit, after exit 1, after exit 2
 	StopsByRule    bool      `json:"stops_by_rule"`       // stop-losses 2 and 3 come from the stop ladder rule, not from the play
+	Locks          []Lock    `json:"locks"`               // profit locks: the price that raises the stop, and where to
 	StopOverride   string    `json:"stop_override"`       // extremely_volatile or time_sl when that, not the stop, closed it
 }
 
@@ -119,6 +120,7 @@ func record(p Play, r Rules) Record {
 		Exits:          firstN(p.exits(), EXITS_SHOWN),
 		Stops:          firstN(p.stops(r), STOPS_SHOWN),
 		StopsByRule:    len(p.StopsAfter) == 0,
+		Locks:          append([]Lock{}, p.Locks...),
 	}
 	switch {
 	case p.Filled != nil:
@@ -183,12 +185,20 @@ type replay struct {
 	targets  []Rung
 	left     float64
 	next     int
+	locked   int // profit locks the price has reached
 	realized float64
 	curve    *Curve
 	direct   bool // the candles are the play's own prices: nothing to work out
 }
 
-func (rp *replay) stop() float64 { return rp.stops[min(rp.next, len(rp.stops)-1)] }
+// stop is the stop in force: the ladder's, and never under the last profit lock reached.
+func (rp *replay) stop() float64 {
+	stop := rp.stops[min(rp.next, len(rp.stops)-1)]
+	if rp.locked > 0 {
+		stop = max(stop, rp.play.Locks[rp.locked-1].Stop)
+	}
+	return stop
+}
 
 func (rp *replay) sell(t int64, kind string, qty, price float64) {
 	gain := math.Round((price-rp.play.Entry)*qty*rp.play.Multiplier()*CENT) / CENT
@@ -261,12 +271,15 @@ func (p Play) scaled(k float64) Play {
 	tick := func(v float64) float64 { return math.Round(v*k*CENT) / CENT }
 	q := p
 	q.Entry, q.Stop, q.Runner.Target = tick(p.Entry), tick(p.Stop), tick(p.Runner.Target)
-	q.Ladder, q.StopsAfter = make([]Rung, len(p.Ladder)), nil
+	q.Ladder, q.StopsAfter, q.Locks = make([]Rung, len(p.Ladder)), nil, nil
 	for i, rung := range p.Ladder {
 		q.Ladder[i] = Rung{Qty: rung.Qty, Price: tick(rung.Price)}
 	}
 	for _, s := range p.StopsAfter {
 		q.StopsAfter = append(q.StopsAfter, tick(s))
+	}
+	for _, l := range p.Locks {
+		q.Locks = append(q.Locks, Lock{At: tick(l.At), Stop: tick(l.Stop)})
 	}
 	return q
 }
@@ -310,6 +323,10 @@ func replayFrom(p Play, r Rules, candles []market.Candle, from, now time.Time, d
 			}
 			if rp.left <= 0 {
 				curve.Reason = REASON_TARGET
+			}
+			// A lock the candle reached holds from the next candle on.
+			for rp.locked < len(p.Locks) && high >= p.Locks[rp.locked].At {
+				rp.locked++
 			}
 		}
 		open := math.Round((last-p.Entry)*rp.left*p.Multiplier()*CENT) / CENT

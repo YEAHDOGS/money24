@@ -62,7 +62,7 @@ func (s *Service) scoutBook(now time.Time) (open, today int, dayPnL float64) {
 
 // playFrom turns a scout candidate into a play with its whole bracket: half at target 1, the rest
 // riding to target 2, the stop, and the time exit.
-func playFrom(c Candidate, now time.Time) Play {
+func playFrom(c Candidate, locks []TemplateLock, now time.Time) Play {
 	half := math.Floor(float64(c.Qty) / 2)
 	p := Play{ID: NewID(now), CreatedAt: now.UTC(), UpdatedAt: now.UTC(), Status: STATUS_DRAFT, FoundBy: FOUND_BY_SCOUT,
 		Category: SCOUT_CATEGORY, Theme: FLOW_THEME_PREFIX + c.Symbol, Contract: c.Contract, Qty: float64(c.Qty), Entry: c.Entry, Stop: c.Stop,
@@ -77,6 +77,7 @@ func playFrom(c Candidate, now time.Time) Play {
 	} else {
 		p.Ladder = []Rung{{Qty: p.Qty, Price: c.Target1}}
 	}
+	p.Locks = locksFor(p.Entry, locks, func(v float64) float64 { return math.Round(v*CENT) / CENT })
 	p.Evidence = []Evidence{{Kind: EV_VOLUME, Stance: STANCE_FOR, Source: FLOW_SOURCE, Verified: true, At: now.UTC(),
 		Value: float64(c.Liquidity.Volume), Label: joinReasons(c.Reasons)}}
 	return immediateSchedule(p, now)
@@ -115,7 +116,7 @@ func (s *Service) tradeBest(fresh []int, f *ScoutTrade, now time.Time) string {
 		if c.Qty < 1 || c.OddsTarget < f.MinOddsPct || c.EdgeUSD < f.MinEdgeUSD {
 			continue
 		}
-		p := playFrom(*c, now)
+		p := playFrom(*c, s.Store.Rules().Template.Locks, now)
 		if err := s.Store.Save(p); err != nil {
 			return err.Error()
 		}

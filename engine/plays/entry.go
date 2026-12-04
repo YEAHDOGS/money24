@@ -119,6 +119,7 @@ func (s *Service) checkEntries(ctx context.Context, now time.Time) EntryStatus {
 			s.Store.Update(p.ID, func(q *Play) {
 				q.EntryOrder = &order
 				q.Entry, q.Stop, q.StopsAfter, q.Ladder, q.Runner = lifted.Entry, lifted.Stop, lifted.StopsAfter, lifted.Ladder, lifted.Runner
+				q.Locks = lifted.Locks
 				if market != before {
 					withMarket(q, *market)
 				}
@@ -159,6 +160,9 @@ func (p *Play) lift(ask float64) {
 	}
 	for i := range p.Ladder {
 		p.Ladder[i].Price = scale(p.Ladder[i].Price)
+	}
+	for i := range p.Locks {
+		p.Locks[i] = Lock{At: scale(p.Locks[i].At), Stop: scale(p.Locks[i].Stop)}
 	}
 }
 

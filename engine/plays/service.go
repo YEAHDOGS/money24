@@ -162,6 +162,9 @@ func (s *Service) paper(p Play, now time.Time) (Play, error) {
 	if p.Qty <= 0 || p.Entry <= 0 || p.Stop <= 0 || p.Stop >= p.Entry {
 		return p, errors.New("a trade needs a quantity, an entry and a stop below it")
 	}
+	if gaps := planGaps(p); len(gaps) > 0 {
+		return p, fmt.Errorf(WHY_NO_PLAN, strings.Join(gaps, ", "))
+	}
 	sig := signals.Signal{SourceID: SOURCE_ID, PostID: p.ID, Kind: signals.KIND_ENTRY, Symbol: p.Contract.Symbol,
 		Right: p.Contract.Right, Strike: p.Contract.Strike, Expiry: p.Contract.Expiry, Price: p.Entry,
 		Confidence: 1, SeenAt: now, Raw: p.Title, Manual: true}
@@ -175,6 +178,9 @@ func (s *Service) paper(p Play, now time.Time) (Play, error) {
 		CostUSD: math.Round(p.Entry*p.Qty*p.Multiplier()*CENT) / CENT, ExitBy: p.Failsafes.ExitBy, StopsAfter: p.stopsAfter(rules)}
 	for _, r := range p.Ladder {
 		plan.Targets = append(plan.Targets, signals.Target{Qty: r.Qty, Price: r.Price})
+	}
+	for _, l := range p.Locks {
+		plan.Locks = append(plan.Locks, signals.Lock{At: l.At, Stop: l.Stop})
 	}
 	// The runner rides to its target as the last resting sell; otherwise it waits for the stop or clock.
 	if p.Runner.Qty > 0 && p.Runner.Target > 0 {

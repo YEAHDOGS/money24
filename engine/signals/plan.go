@@ -76,15 +76,24 @@ type Target struct {
 	Price float64 `json:"price"`
 }
 
+// Lock is a profit lock: once the bid has reached At, the stop is never under Stop again. It is how
+// a trade that ran and came back still banks part of the run.
+type Lock struct {
+	At   float64 `json:"at"`
+	Stop float64 `json:"stop"`
+}
+
 // Plan is the whole order, entry and exits together. It is never sent without its exits.
 type Plan struct {
-	Signal  Signal   `json:"signal"`
-	Qty     float64  `json:"qty"`
-	Entry   float64  `json:"entry"`
-	Stop    float64  `json:"stop"`
+	Signal Signal  `json:"signal"`
+	Qty    float64 `json:"qty"`
+	Entry  float64 `json:"entry"`
+	Stop   float64 `json:"stop"`
 	// StopsAfter moves the stop as targets fill: StopsAfter[0] is in force once the first target
 	// has sold, StopsAfter[1] once the second has, and the last one from then on. Empty: Stop never moves.
 	StopsAfter []float64 `json:"stops_after,omitempty"`
+	// Locks raise the stop as the price runs, in order, whether or not a target has filled.
+	Locks   []Lock   `json:"locks,omitempty"`
 	Targets []Target `json:"targets"`
 	Runner  float64  `json:"runner"`
 	CostUSD float64  `json:"cost_usd"`

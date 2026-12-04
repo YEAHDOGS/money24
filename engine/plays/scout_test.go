@@ -14,7 +14,7 @@ func TestPlayFromSplitsTheBracket(t *testing.T) {
 	for _, c := range []struct{ qty, ladder, runner float64 }{{3, 1, 2}, {1, 1, 0}, {4, 2, 2}} {
 		cand := base
 		cand.Qty = int(c.qty)
-		p := playFrom(cand, now)
+		p := playFrom(cand, DefaultLocks(), now)
 		if p.Ladder[0].Qty != c.ladder || p.Runner.Qty != c.runner || p.Ladder[0].Qty+p.Runner.Qty != p.Qty {
 			t.Errorf("qty %g: ladder %g runner %g", c.qty, p.Ladder[0].Qty, p.Runner.Qty)
 		}

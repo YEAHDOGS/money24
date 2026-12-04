@@ -2,7 +2,6 @@ package plays
 
 import (
 	"fmt"
-	"math"
 	"strings"
 	"time"
 )
@@ -110,6 +109,8 @@ type Template struct {
 	NoQuoteMinutes       int            `json:"no_quote_minutes"`
 	GapPct               float64        `json:"gap_pct"`
 	Calamity             string         `json:"calamity"`
+	// Locks raise a play's stop as it runs, so a gain that comes back is not all given back. Nil: the defaults.
+	Locks []TemplateLock `json:"locks"`
 	// Stakes tighten the stop and the exits as a play costs more of the account. Nil: the defaults.
 	Stakes []StakeTier `json:"stakes"`
 	// AccountUSD is the account a desk sizes the play against. Set when a play is drafted, never saved.
@@ -189,6 +190,7 @@ func DOGSRules() Rules {
 			SidewaysMinutes: 1440, SidewaysMinGainPct: 0, NoQuoteMinutes: 15, GapPct: 10,
 			Calamity: "Halt, gap or broken feed: cancel every resting exit, flatten at the bid when a two-sided market returns, and take no new plays on the symbol for a day.",
 			Stakes:   DefaultStakes(),
+			Locks:    DefaultLocks(),
 		},
 		AutoPaper:          true,
 		PaperIgnoresBlocks: true,
@@ -229,6 +231,9 @@ func (r Rules) merged() Rules {
 	}
 	if r.Template.Stakes == nil {
 		r.Template.Stakes = d.Template.Stakes
+	}
+	if r.Template.Locks == nil {
+		r.Template.Locks = d.Template.Locks
 	}
 	if r.Version == 0 {
 		r.Version = RULES_VERSION
@@ -319,36 +324,7 @@ func evaluate(p Play, r Rules, rep Report, b Book) []Check {
 
 		switch rule.ID {
 		case RULE_EXITS:
-			missing := []string{}
-			if p.Stop <= 0 || p.Stop >= p.Entry {
-				missing = append(missing, "stop loss below the entry")
-			}
-			if len(p.Ladder) == 0 {
-				missing = append(missing, "ladder exits")
-			}
-			if p.Runner.Qty > 0 && p.Runner.Target <= p.Entry {
-				missing = append(missing, "runner target")
-			}
-			f := p.Failsafes
-			if f.ExitBy.IsZero() {
-				missing = append(missing, "time exit")
-			}
-			if f.SidewaysMinutes <= 0 {
-				missing = append(missing, "sideways exit")
-			}
-			if f.NoQuoteMinutes <= 0 {
-				missing = append(missing, "glitch plan")
-			}
-			if f.GapPct <= 0 || strings.TrimSpace(f.Calamity) == "" {
-				missing = append(missing, "calamity plan")
-			}
-			sold := p.Runner.Qty
-			for _, x := range p.Ladder {
-				sold += x.Qty
-			}
-			if p.Qty <= 0 || math.Abs(sold-p.Qty) > 1e-9 {
-				missing = append(missing, fmt.Sprintf("exits for every unit (%g of %g planned)", sold, p.Qty))
-			}
+			missing := planGaps(p)
 			if len(missing) > 0 {
 				fail("Missing: %s.", strings.Join(missing, ", "))
 				break

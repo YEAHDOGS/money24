@@ -71,6 +71,17 @@ $150 budget, entry at the mid, stop −50%, sell ⅓ at +100%, ⅓ at +300%, run
 trading day before expiry at 3 PM New York, sideways exit after a day, glitch plan after 15 minutes
 without a quote, calamity flatten on a 10% gap. All editable.
 
+**No play trades without a full plan** (`planGaps`, `engine/plays/plan.go`). Not a rule: nothing switches it off and
+paper trades do not go through it. A plan is whole when it has the reason for the trade (a desk's play), a stop under
+the entry, exits for every unit, profit locks, a time exit, a sideways exit when it holds over a day, a glitch plan
+and a calamity plan. `exits_required` reports the same list.
+
+**Profit locks** (`locks` on the template and on every play) raise the stop as a play runs, before any exit fills: up
+25% and the stop is the entry, up 40% and it keeps 20%, up 70% and it keeps 40%. The watcher journals each one as a
+`lock` line and never lowers the stop again. They exist because of the NVDA 147 call of Nov 30, 2026: bought at 9.68
+with one exit at 19.36, it ran to about 14 and came back under its entry with nothing sold. With locks it sells at
+11.62. Coin plays keep their own stop ladder.
+
 **Every play has a risk level: its stake against the account** (`stake` on the play, `engine/plays/stake.go`).
 The bigger the bet, the tighter the bracket, so a large play takes its money early instead of waiting for a double.
 The template's `stakes` list holds the tiers, and each replaces the stop, the ladder's gains and the runner's target:

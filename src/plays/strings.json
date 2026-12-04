@@ -523,6 +523,8 @@
       "time_sl": "Time stop-loss"
     },
     "none": "None",
+    "lock": "Profit lock",
+    "lockLine": "at {at}, the stop moves to {stop}",
     "stopsByRule": "Stop-losses 2 and 3 come from the \"stop climbs\" rule: the entry after exit 1, then exit 1 after exit 2.",
     "curve": "How the play went",
     "modes": {
