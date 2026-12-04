@@ -70,7 +70,7 @@ func (f CryptoRules) size(b cryptoBracket, funds Funds, now time.Time) (qty floa
 		share = f.WeekendSizePct / PERCENT
 	}
 	atRisk := funds.EquityUSD * f.RiskPct / PERCENT * share / b.R * b.Entry
-	usd := math.Min(atRisk, math.Min(funds.EquityUSD*f.MaxPositionPct/PERCENT*share, funds.BuyingPowerUSD))
+	usd := math.Min(atRisk, math.Min(funds.EquityUSD*math.Min(f.MaxPositionPct, MAX_PLAY_PCT)/PERCENT*share, funds.BuyingPowerUSD))
 	// Whole cents, rounded down, so the cost never passes what the account has by a rounding.
 	usd = math.Floor(usd*CENT) / CENT
 	if usd < f.MinTradeUSD || usd <= 0 {

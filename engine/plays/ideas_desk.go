@@ -397,7 +397,7 @@ func (s *Service) playIdea(ctx context.Context, id string, now time.Time) (Play,
 	if err != nil {
 		return Play{}, err
 	}
-	p := Draft(c, s.Resolver.Snapshot(ctx, c, now), rules.Template, now)
+	p := Draft(c, s.Resolver.Snapshot(ctx, c, now), s.template(rules, now), now)
 	p.ID, p.StoryID, p.FoundBy, p.Category, p.Theme = NewID(now), x.StoryID, FOUND_BY_IDEAS, IDEAS_CATEGORY, IDEAS_THEME+x.Symbol
 	p.Thesis = fmt.Sprintf(THESIS_IDEA, x.Chain, x.Story, len(x.Backers), x.Asked, x.Score)
 	p.Evidence = append(p.Evidence, Evidence{Kind: EV_NEWS, Label: x.Story, Stance: STANCE_FOR, Source: IDEAS_SOURCE,

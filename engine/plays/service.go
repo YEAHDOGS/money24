@@ -136,6 +136,9 @@ func (s *Service) paper(p Play, now time.Time) (Play, error) {
 	if err := entryAllowed(p, now); err != nil {
 		return p, err
 	}
+	if cost, limit := p.Qty*p.Entry*p.Multiplier(), s.playCap(now); cost > limit {
+		return p, fmt.Errorf(WHY_PLAY_TOO_BIG, cost, MAX_PLAY_PCT, limit)
+	}
 	if s.Paper == nil {
 		return p, errors.New("the runner is not connected")
 	}
@@ -646,7 +649,7 @@ func (s *Service) link(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	rules := s.Store.Rules()
-	p := Draft(c, s.Resolver.Snapshot(ctx, c, now), rules.Template, now)
+	p := Draft(c, s.Resolver.Snapshot(ctx, c, now), s.template(rules, now), now)
 	p.ID, p.Links, p.Theme = NewID(now), []string{entry.URL}, strings.TrimSpace(in.Theme)
 	if in.Draft || !rules.AutoPaper {
 		p.ExpectedEntryAt, p.ScheduleMode = time.Time{}, SCHEDULE_PLANNED

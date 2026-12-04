@@ -8,7 +8,10 @@ import (
 	"github.com/YEAHDOGS/money24/engine/signals"
 )
 
-const TEST_JOURNAL_ID = 11
+const (
+	TEST_JOURNAL_ID  = 11
+	TEST_BIG_ACCOUNT = 1000000.0
+)
 
 // entryDesk is a service whose market answers with the ask the test sets, and whose runner takes every plan.
 func entryService(t *testing.T, ask *float64) *Service {
@@ -18,6 +21,8 @@ func entryService(t *testing.T, ask *float64) *Service {
 		t.Fatal(err)
 	}
 	s := &Service{Store: store, Paper: func(signals.Signal, signals.Plan) (int64, error) { return TEST_JOURNAL_ID, nil }}
+	// An account big enough that the play cap is not what these tests are about.
+	s.Funds = func(time.Time) Funds { return Funds{EquityUSD: TEST_BIG_ACCOUNT, BuyingPowerUSD: TEST_BIG_ACCOUNT} }
 	s.snapshot = func(_ context.Context, _ Contract, now time.Time) Market {
 		return Market{Bid: *ask - 0.02, Ask: *ask, Last: *ask, Spot: *ask, Source: "test", At: now}
 	}
@@ -104,5 +109,44 @@ func TestAFoundPlayNeverEntersThroughABlock(t *testing.T) {
 	held, _ := s.Store.Play(p.ID)
 	if st.Entered != 0 || held.Status != STATUS_DRAFT || held.EntryOrder == nil || held.EntryOrder.Why == "" {
 		t.Fatalf("pass %+v, status %s, order %+v: a blocked find must wait and say which rule holds it", st, held.Status, held.EntryOrder)
+	}
+}
+
+// One play may never cost more than a tenth of the account, whoever made it and whatever the rules say.
+func TestNoPlayCostsMoreThanATenthOfTheAccount(t *testing.T) {
+	p, _ := coinPlay(TEST_WEEKDAY)
+	ask := p.Entry
+	s := entryService(t, &ask)
+	if err := s.Store.Save(p); err != nil {
+		t.Fatal(err)
+	}
+	cost := p.Qty * p.Entry * p.Multiplier()
+	s.Funds = func(time.Time) Funds { return Funds{EquityUSD: cost * 5, BuyingPowerUSD: cost * 5} }
+	if _, err := s.paper(p, TEST_WEEKDAY); err == nil {
+		t.Fatalf("a play costing $%.2f entered a $%.2f account", cost, cost*5)
+	}
+	s.Funds = func(time.Time) Funds { return Funds{EquityUSD: cost * 10, BuyingPowerUSD: cost * 10} }
+	if _, err := s.paper(p, TEST_WEEKDAY); err != nil {
+		t.Fatalf("a play costing a tenth of the account was refused: %v", err)
+	}
+}
+
+// A play a desk found pays the ask while it is close to its limit, instead of resting at the mid until it lapses.
+func TestAFoundPlayPaysTheAskInsideItsBand(t *testing.T) {
+	p, _ := coinPlay(TEST_WEEKDAY)
+	limit := p.Entry
+	ask := limit * 1.2
+	s := entryService(t, &ask)
+	if err := s.Store.Save(p); err != nil {
+		t.Fatal(err)
+	}
+	if st := s.checkEntries(context.Background(), TEST_WEEKDAY.Add(time.Minute)); st.Entered != 0 {
+		t.Fatalf("entered with the ask 20%% past the limit: %+v", st)
+	}
+	ask = limit * 1.05
+	st := s.checkEntries(context.Background(), TEST_WEEKDAY.Add(2*time.Minute))
+	got, _ := s.Store.Play(p.ID)
+	if st.Entered != 1 || got.Entry <= limit {
+		t.Fatalf("pass %+v, entry %.4f against a limit of %.4f: the play pays the ask 5%% past its limit (%s)", st, got.Entry, limit, got.EntryOrder.Why)
 	}
 }

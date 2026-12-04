@@ -226,6 +226,15 @@ while the scoreboard holds only the plays a desk found. Not in it yet: what open
 
 ### Entry orders: no play without a way in
 
+**One play never costs more than 10% of the account** (`MAX_PLAY_PCT`, `engine/plays/stake.go`). It is not a rule in
+the rulebook: nothing switches it off, and it is checked where a play enters trading, whoever made it. The desks size
+inside it too: the flow desk and the finder only pick a contract that one unit of fits under it, so a $1,000 account
+plays contracts of $100 or less. It exists because a found play once put $968 of a $1,000 account into one contract.
+
+**A play a desk found pays the ask** while the ask is within 10% of its limit (`ENTRY_CHASE_PCT`): the limit is lifted
+to the ask and the stop and every exit move with it, keeping their distance in percent. Resting at the mid, 21 of the
+first 28 found plays never filled. A play made by hand still waits for its own limit.
+
 A draft never sits with no way in (`engine/plays/entry.go`). It waits on an **entry order**:
 
 | Order | Enters when | Rests until |

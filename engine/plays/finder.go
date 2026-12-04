@@ -326,9 +326,12 @@ func (s *Service) pickContract(ctx context.Context, symbol, right string, f Find
 	if right == RIGHT_PUT {
 		rows, target = chain.Puts, chain.Spot*(1-f.OTMPct/PERCENT)
 	}
+	// One contract has to fit the play budget: past it the nearest strike is passed over for the
+	// nearest one the account can hold.
+	budget := s.template(s.Store.Rules(), now).BudgetUSD
 	var best *market.OptionRow
 	for i, row := range rows {
-		if row.Bid <= 0 || row.Ask <= 0 {
+		if row.Bid <= 0 || row.Ask <= 0 || row.Ask*OPTION_MULT > budget {
 			continue
 		}
 		if best == nil || math.Abs(row.Strike-target) < math.Abs(best.Strike-target) {
@@ -336,7 +339,7 @@ func (s *Service) pickContract(ctx context.Context, symbol, right string, f Find
 		}
 	}
 	if best == nil || chain.Spot <= 0 {
-		return Contract{}, errors.New("no strike with a two-sided quote")
+		return Contract{}, errors.New("no strike with a two-sided quote inside the play budget")
 	}
 	return Contract{Symbol: symbol, Market: MARKET_OPTION, Right: right, Strike: best.Strike,
 		Expiry: time.Unix(chain.Expiry, 0).UTC().Format(market.EXPIRY_LAYOUT)}, nil
@@ -349,7 +352,7 @@ func (s *Service) open(ctx context.Context, story foundStory, pick finderPick, r
 	if err != nil {
 		return Play{}, "", err
 	}
-	p := Draft(c, s.Resolver.Snapshot(ctx, c, now), rules.Template, now)
+	p := Draft(c, s.Resolver.Snapshot(ctx, c, now), s.template(rules, now), now)
 	p.ID, p.StoryID, p.FoundBy, p.Category = NewID(now), story.ID, FOUND_BY_FINDER, FINDER_CATEGORY
 	if len(story.Tags) > 0 {
 		p.Theme = story.Tags[0]

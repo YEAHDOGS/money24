@@ -64,10 +64,13 @@ type FlowRules struct {
 	MinVolumeOI  float64  `json:"min_volume_oi"`  // today's volume over open interest: new money, not old positions trading
 	SideRatio    float64  `json:"side_ratio"`     // one side's volume over the other's before it counts as the crowd's side
 	MaxSpreadPct float64  `json:"max_spread_pct"` // bid-ask spread as a percent of the mid
-	OpenWaitMin  int      `json:"open_wait_min"`  // minutes after the open before it looks: spreads are wide at the bell
-	CloseWaitMin int      `json:"close_wait_min"`
-	MaxPerDay    int      `json:"max_per_day"`
-	MaxOpen      int      `json:"max_open"`
+	// MaxCostUSD is the most one contract may cost at the ask, under the play budget and the
+	// account's play cap, which always hold: the desk never drafts a contract the account cannot carry.
+	MaxCostUSD   float64 `json:"max_cost_usd"`
+	OpenWaitMin  int     `json:"open_wait_min"` // minutes after the open before it looks: spreads are wide at the bell
+	CloseWaitMin int     `json:"close_wait_min"`
+	MaxPerDay    int     `json:"max_per_day"`
+	MaxOpen      int     `json:"max_open"`
 	// MaxDayLossUSD pauses the desk for the day once flow plays closed today have lost this much. 0 never pauses.
 	MaxDayLossUSD float64 `json:"max_day_loss_usd"`
 	AskAI         bool    `json:"ask_ai"` // after a play opens, have the first connected AI provider read it
@@ -182,6 +185,10 @@ func (s *Service) flowBest(ctx context.Context, symbol string, f FlowRules, now 
 	if len(expiries) == 0 {
 		return flowPick{}, fmt.Sprintf(WHY_FLOW_NO_EXPIRY, f.MinDays, f.MaxDays)
 	}
+	maxCost := s.template(s.Store.Rules(), now).BudgetUSD
+	if f.MaxCostUSD > 0 {
+		maxCost = math.Min(maxCost, f.MaxCostUSD)
+	}
 	var best flowPick
 	calls, puts := 0, 0
 	candidates := map[string]*flowPick{}
@@ -200,7 +207,7 @@ func (s *Service) flowBest(ctx context.Context, symbol string, f FlowRules, now 
 			for _, row := range side.rows {
 				*side.total += row.Volume
 				mid := (row.Bid + row.Ask) / 2
-				if row.Bid <= 0 || row.Ask < row.Bid || row.Volume < f.MinVolume || mid <= 0 {
+				if row.Bid <= 0 || row.Ask < row.Bid || row.Volume < f.MinVolume || mid <= 0 || row.Ask*OPTION_MULT > maxCost {
 					continue
 				}
 				pick := flowPick{Symbol: symbol, Right: side.right, Strike: row.Strike, Expiry: expiry, Volume: row.Volume,
@@ -236,7 +243,7 @@ func (s *Service) flowBest(ctx context.Context, symbol string, f FlowRules, now 
 // openFlow drafts the play for one pick and trades it when no blocking rule fails.
 func (s *Service) openFlow(ctx context.Context, pick flowPick, rules Rules, now time.Time) (Play, string, string) {
 	c := Contract{Symbol: pick.Symbol, Market: MARKET_OPTION, Right: pick.Right, Strike: pick.Strike, Expiry: pick.Expiry}
-	p := Draft(c, s.Resolver.Snapshot(ctx, c, now), rules.Template, now)
+	p := Draft(c, s.Resolver.Snapshot(ctx, c, now), s.template(rules, now), now)
 	p.ID, p.FoundBy, p.Category, p.Theme = NewID(now), FOUND_BY_FLOW, FLOW_CATEGORY, FLOW_THEME_PREFIX+pick.Symbol
 	p.Thesis = fmt.Sprintf(THESIS_FLOW, pick.Symbol, pick.side()+"s", short(float64(pick.Volume)), pick.volumeOI(), short(pick.PremiumUSD),
 		pick.side(), short(float64(pick.CallVolume)), short(float64(pick.PutVolume)))

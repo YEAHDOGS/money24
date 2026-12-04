@@ -135,21 +135,22 @@ func TestCryptoSizeFitsACashAccount(t *testing.T) {
 		}
 		return qty * b.Entry
 	}
-	// 1% of $1,000 at risk over a 3.188 stop would buy $315 of it; the position cap stops at 25% of the account.
-	if got := cost(account, TEST_WEEKDAY); got > 250 || got < 249.99 {
-		t.Errorf("weekday cost $%.4f, want the $250 position cap", got)
+	// 1% of $1,000 at risk over a 3.188 stop would buy $315 of it; no play costs more than 10% of the account.
+	if got := cost(account, TEST_WEEKDAY); got > 100 || got < 99.99 {
+		t.Errorf("weekday cost $%.4f, want the $100 play cap", got)
 	}
-	if got := cost(account, TEST_WEEKEND); got > 125 || got < 124.99 {
-		t.Errorf("weekend cost $%.4f, want half: $125", got)
+	if got := cost(account, TEST_WEEKEND); got > 50 || got < 49.99 {
+		t.Errorf("weekend cost $%.4f, want half: $50", got)
 	}
 	if got := cost(Funds{EquityUSD: 1000, BuyingPowerUSD: 40}, TEST_WEEKDAY); got > 40 || got < 39.99 {
 		t.Errorf("cost $%.4f with $40 settled, want no more than the cash there is", got)
 	}
+	// Whatever the rulebook's own position cap says, the play cap holds.
 	uncapped := f
 	uncapped.MaxPositionPct = 100
 	qty, _ := uncapped.size(b, account, TEST_WEEKDAY)
-	if lost := qty * b.R; lost > 10 || lost < 9.99 {
-		t.Errorf("loses $%.4f at the stop, want 1%% of the account: $10", lost)
+	if got := qty * b.Entry; got > 100 || got < 99.99 {
+		t.Errorf("cost $%.4f with the rulebook cap at 100%%, want the $100 play cap", got)
 	}
 	if _, why := f.size(b, Funds{EquityUSD: 1000, BuyingPowerUSD: 5}, TEST_WEEKDAY); !strings.Contains(why, "minimum") {
 		t.Errorf("$5 of settled cash: %q, want a refusal naming the minimum", why)

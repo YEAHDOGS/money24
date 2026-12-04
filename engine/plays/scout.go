@@ -293,7 +293,7 @@ func (s *Service) candidate(hit setupHit, sess session, chain market.Chain, expi
 		c.Qty = int(math.Floor(funds.EquityUSD * f.RiskPct / PERCENT / perContractRisk))
 	}
 	unit := mid * OPTION_MULT
-	most := int(math.Floor(math.Min(funds.EquityUSD*f.MaxPositionPct/PERCENT, funds.BuyingPowerUSD) / unit))
+	most := int(math.Floor(math.Min(funds.EquityUSD*math.Min(f.MaxPositionPct, MAX_PLAY_PCT)/PERCENT, funds.BuyingPowerUSD) / unit))
 	// A small account still gets one contract when one fits inside the position cap.
 	c.Qty = max(0, min(max(c.Qty, min(1, most)), most, c.Liquidity.MaxQty))
 	c.CostUSD = math.Round(float64(c.Qty)*mid*OPTION_MULT*CENT) / CENT

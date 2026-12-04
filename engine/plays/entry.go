@@ -3,6 +3,7 @@ package plays
 import (
 	"context"
 	"fmt"
+	"math"
 	"slices"
 	"strings"
 	"sync"
@@ -22,6 +23,9 @@ const (
 	ENTRY_EVERY   = 5 * time.Minute  // each pass reloads every waiting play's market, from a free feed
 	ENTRY_TIMEOUT = 90 * time.Second // one pass over every waiting play
 	ENTRY_WATCHED = 12               // the newest waiting plays a pass reloads; older ones wait their turn
+	// A play a desk found pays the ask while it is within this percent of its limit: resting at the
+	// mid, 21 of the first 28 found plays never filled because the ask ran from them.
+	ENTRY_CHASE_PCT = 10.0
 
 	WHY_ENTRY_LAPSED  = "The entry order lapsed: the price never came to the limit."
 	WHY_ENTRY_CLOCK   = "Waiting for the expected entry time."
@@ -111,9 +115,10 @@ func (s *Service) checkEntries(ctx context.Context, now time.Time) EntryStatus {
 		order.Why = why
 		// Nothing new to say (a closed market, a full pass): the play file is left alone.
 		if p.EntryOrder == nil || *p.EntryOrder != order || p.Market != before {
-			market := p.Market
+			market, lifted := p.Market, p
 			s.Store.Update(p.ID, func(q *Play) {
 				q.EntryOrder = &order
+				q.Entry, q.Stop, q.StopsAfter, q.Ladder, q.Runner = lifted.Entry, lifted.Stop, lifted.StopsAfter, lifted.Ladder, lifted.Runner
 				if market != before {
 					withMarket(q, *market)
 				}
@@ -136,6 +141,25 @@ func (s *Service) checkEntries(ctx context.Context, now time.Time) EntryStatus {
 		st.Entered++
 	}
 	return st
+}
+
+// lift moves a waiting play's limit up to the ask and its whole bracket with it: the stop and every
+// exit keep their distance from the entry in percent, so the play that trades is the play that was found.
+func (p *Play) lift(ask float64) {
+	ratio := ask / p.Entry
+	scale := func(price float64) float64 {
+		if p.Contract.Market == MARKET_CRYPTO {
+			return price * ratio // a coin's price can be far under a cent
+		}
+		return math.Round(price*ratio*CENT) / CENT
+	}
+	p.Entry, p.Stop, p.Runner.Target = scale(p.Entry), scale(p.Stop), scale(p.Runner.Target)
+	for i := range p.StopsAfter {
+		p.StopsAfter[i] = scale(p.StopsAfter[i])
+	}
+	for i := range p.Ladder {
+		p.Ladder[i].Price = scale(p.Ladder[i].Price)
+	}
 }
 
 // entryDue says whether a waiting play may be entered now, and when it may not, why. It reloads the
@@ -166,7 +190,10 @@ func (s *Service) entryDue(ctx context.Context, p *Play, order *EntryOrder, watc
 		return false, WHY_ENTRY_QUOTE
 	}
 	if order.Kind == ENTRY_LIMIT && m.Ask > p.Entry {
-		return false, fmt.Sprintf(WHY_ENTRY_ABOVE, fmt.Sprintf(PRICE_FORMAT, m.Ask), fmt.Sprintf(PRICE_FORMAT, p.Entry))
+		if p.FoundBy == "" || m.Ask > p.Entry*(1+ENTRY_CHASE_PCT/PERCENT) {
+			return false, fmt.Sprintf(WHY_ENTRY_ABOVE, fmt.Sprintf(PRICE_FORMAT, m.Ask), fmt.Sprintf(PRICE_FORMAT, p.Entry))
+		}
+		p.lift(m.Ask)
 	}
 	// A play a desk found never trades through a block; one made by hand follows the rulebook in paper().
 	if p.FoundBy == "" {
