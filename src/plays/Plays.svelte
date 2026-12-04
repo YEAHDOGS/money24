@@ -19,6 +19,8 @@
   import scribeStrings from './scribe.json';
   import Terminal from '@lucide/svelte/icons/terminal';
   import PlayCard from './PlayCard.svelte';
+  import PlayGroup from './PlayGroup.svelte';
+  import { groupPlays, foldedGroups, toggleFolded } from './play-groups.js';
   import PlayDetail from './PlayDetail.svelte';
   import PnlBar from './PnlBar.svelte';
   import DayLedger from './DayLedger.svelte';
@@ -176,6 +178,9 @@
     return acc;
   }, /** @type {Record<string, number>} */ ({})));
   const visible = $derived(filter === FILTER_ALL ? client.items : client.items.filter((x) => x.play.status === filter));
+  // The list under headers: each group is one news story or one strategy, and folds.
+  const groups = $derived(groupPlays(visible));
+  let folded = $state(foldedGroups());
   const selected = $derived(client.items.find((x) => x.play.id === selectedId) ?? client.items[0]);
   const showList = $derived(mode === MODE_WIDE || (mode === MODE_LANDSCAPE ? tab !== TAB_INBOX : tab === TAB_PLAYS));
   const showDetail = $derived(mode !== MODE_PHONE || tab === TAB_PLAY || tab === TAB_RULES || tab === TAB_SCRIBE || tab === TAB_IDEAS);
@@ -244,11 +249,15 @@
     {#if filter === FILTER_DAYS}
       <DayLedger {record} offline={client.status === STATUS_OFFLINE} selectedId={detailIsRules ? '' : selected?.play.id ?? ''} onPick={pick} />
     {:else}
-      <ul class="list-scroll min-h-0 flex-1 divide-y divide-line overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
-        {#each visible as item (item.play.id)}
-          <li>
-            <PlayCard {item} selected={!detailIsRules && tab !== TAB_IDEAS && selected?.play.id === item.play.id} onPick={() => pick(item.play.id)} />
-          </li>
+      <ul class="list-scroll min-h-0 flex-1 overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
+        {#each groups as group, i (group.key)}
+          <PlayGroup {group} id="play-group-{i}" {i} folded={folded.includes(group.key)} onToggle={() => { folded = toggleFolded(folded, group.key); }}>
+            {#each group.items as item (item.play.id)}
+              <li>
+                <PlayCard {item} selected={!detailIsRules && tab !== TAB_IDEAS && selected?.play.id === item.play.id} onPick={() => pick(item.play.id)} />
+              </li>
+            {/each}
+          </PlayGroup>
         {:else}
           <li class="px-5 py-10 text-sm text-muted">{client.status === 'offline' ? strings.offlineHint : strings.empty}</li>
         {/each}

@@ -310,6 +310,11 @@ draft), *Working* or *Scheduled* (a live play), *Filled*, *Triggered* and *Cance
 - **Active** plays (trading now) are marked in the list and open on a panel that says when they
   began, the amount in, what they are worth right now (from the replay, read again every 30 seconds)
   and where they end for a win or a loss.
+- **The list is grouped under headers** (`play-groups.js`, `PlayGroup.svelte`). A play a desk opened from the news sits
+  under its story's headline; a play from a desk with no story (order flow, the crypto desk, the scout)
+  sits under that desk's strategy, named and explained as on the Strategies page; a play made by hand
+  sits under its own category. A header stays in view while its plays scroll, counts them, and folds
+  them away; the browser remembers what was folded.
 - **History** is the list of finished plays. One that lost says what went wrong: how it ended, the
   blocking rules it was let through as a trade, and any gap between the planned and actual loss.
 

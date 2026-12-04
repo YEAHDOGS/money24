@@ -31,31 +31,3 @@
   </div>
 </section>
 
-<style>
-  /* Opens by growing its one grid row from nothing: the content keeps its own height, so nothing inside reflows. */
-  .fold {
-    display: grid;
-    grid-template-rows: 0fr;
-    transition: grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .fold.is-open {
-    grid-template-rows: 1fr;
-  }
-  /* Folded content is hidden from the keyboard and screen readers too, once it has closed. */
-  .fold-inner {
-    min-height: 0;
-    overflow: hidden;
-    visibility: hidden;
-    transition: visibility 0s linear 260ms;
-  }
-  .fold.is-open .fold-inner {
-    visibility: visible;
-    transition-delay: 0s;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .fold,
-    .fold-inner {
-      transition: none;
-    }
-  }
-</style>
